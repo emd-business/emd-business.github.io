@@ -36447,7 +36447,7 @@ var n=0;(function tick(){var a=hookZ(),c=hookB();if(!(a&&c)&&n++<120)setTimeout(
 .emd317-item.rt:active{transform:scale(.985)}
 .emd317-item.rt .emd317-body:after{content:'اضغط لعرض التقييم كاملًا ›';display:block;margin-top:4px;font-size:12px;color:#d4af37;font-weight:700}
 #emdNotifyV317.light .emd317-item.rt .emd317-body:after{color:#a8820f}
-#emd296{position:fixed;inset:0;z-index:100012;background:rgba(6,14,30,.62);display:none;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
+#emd296{position:fixed;inset:0;z-index:2147483000;background:rgba(6,14,30,.62);display:none;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
 #emd296.show{display:flex}
 #emd296 .sh{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fff;color:#14213d;border-radius:22px 22px 0 0;padding:16px 16px 22px;box-shadow:0 -10px 40px rgba(0,0,0,.3);animation:emd296up .22s ease-out}
 @media(min-width:700px){#emd296{align-items:center}#emd296 .sh{border-radius:22px}}
@@ -36474,6 +36474,8 @@ var n=0;(function tick(){var a=hookZ(),c=hookB();if(!(a&&c)&&n++<120)setTimeout(
 #emd296 .img label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;margin:10px 0 4px;color:#14213d}
 #emd296 .img .bt{grid-template-columns:1fr 1fr}
 #emd296 .ok{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0b1c3d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:2}
+#emd296 .img label input{width:20px!important;height:20px!important;min-width:0!important;flex:0 0 auto!important;margin:0!important;padding:0!important;accent-color:#d4af37}
+#emd296 .img label{flex-direction:row;text-align:right}
 #emd296 .tl{font-size:13.5px;font-weight:700;margin-bottom:8px;text-align:right}
 #emd296 .ch{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
 #emd296 .ch::-webkit-scrollbar{display:none}
@@ -36481,7 +36483,7 @@ var n=0;(function tick(){var a=hookZ(),c=hookB();if(!(a&&c)&&n++<120)setTimeout(
 #emd296 .ch button.on{border-color:#d4af37;background:#fbf6e3}
 #emd296 .ch.sz{justify-content:center}
 #emd296 .sw{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
-#emd296 .sw.navy{background:linear-gradient(135deg,#0b1c3d,#d4af37)}#emd296 .sw.ivory{background:#f7f1e3;border-color:#b8962e}#emd296 .sw.chat{background:linear-gradient(135deg,#0b5c4d,#e9e2d6)}#emd296 .sw.brand{background:conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ef4444)}#emd296 .sw.bold{background:linear-gradient(135deg,#0d0d0f 55%,#d4af37)}
+#emd296 .sw.s-navy{background:linear-gradient(135deg,#0b1c3d,#d4af37)}#emd296 .sw.s-ivory{background:#f7f1e3;border-color:#b8962e}#emd296 .sw.s-chat{background:linear-gradient(135deg,#0b5c4d,#e9e2d6)}#emd296 .sw.s-brand{background:conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ef4444)}#emd296 .sw.s-bold{background:linear-gradient(135deg,#0d0d0f 55%,#d4af37)}
 </style>
 <div id="emd296" aria-hidden="true"><div class="sh" role="dialog" aria-label="تقييم العميل"></div><div class="ok" id="emd296ok"></div></div>
 <script id="EMD-V296-rate">
@@ -36520,7 +36522,7 @@ function paint(){var x=cur,m=$('emd296');if(!x||!m)return;var sh=m.querySelector
   var nm=$('emd296nm');if(nm)nm.onchange=function(){showName=nm.checked;makeImg()};
   bindChips();
 }
-function bindChips(){var box=$('emd296ch');if(!box)return;box.querySelectorAll('[data-st],[data-sz]').forEach(function(b){b.onclick=function(){if(b.hasAttribute('data-st'))setPref('emd296_style',b.getAttribute('data-st'));else setPref('emd296_size',b.getAttribute('data-sz'));box.innerHTML=chips();bindChips();makeImg()}})}
+function bindChips(){var box=$('emd296ch');if(!box)return;box.querySelectorAll('[data-st],[data-sz]').forEach(function(b){b.onclick=function(){if(b.hasAttribute('data-st'))setPref('emd296_style',b.getAttribute('data-st'));else setPref('emd296_size',b.getAttribute('data-sz'));box.innerHTML=chips();bindChips();makeImg()}});var on=box.querySelector('.ch .on');if(on&&on.scrollIntoView){try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}}
 function copy(t){function fb(){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('✓ تم النسخ')}catch(e){toast('تعذر النسخ')}}
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('✓ تم النسخ')},fb);else fb()}catch(e){fb()}}
 function act(a){var x=cur;if(!x)return;
@@ -36607,7 +36609,7 @@ function makeImg(done){var x=cur;if(!x)return;var b=brand(),st=getPref('emd296_s
   if(b.logo){var im=new Image();im.crossOrigin='anonymous';var t=setTimeout(function(){im.onload=im.onerror=null;draw(null)},3000);im.onload=function(){clearTimeout(t);draw(im)};im.onerror=function(){clearTimeout(t);draw(null)};im.src=b.logo}else draw(null);
 }
 function chips(){var st=getPref('emd296_style','navy'),sz=getPref('emd296_size','post');
-  return '<div class="ch">'+STY.map(function(s){return '<button type="button" data-st="'+s[0]+'" class="'+(st===s[0]?'on':'')+'"><i class="sw '+s[0]+'"></i>'+s[1]+'</button>'}).join('')+'</div>'+
+  return '<div class="ch">'+STY.map(function(s){return '<button type="button" data-st="'+s[0]+'" class="'+(st===s[0]?'on':'')+'"><i class="sw s-'+s[0]+'"></i>'+s[1]+'</button>'}).join('')+'</div>'+
    '<div class="ch sz"><button type="button" data-sz="post" class="'+(sz!=='story'?'on':'')+'">▭ منشور</button><button type="button" data-sz="story" class="'+(sz==='story'?'on':'')+'">▯ ستوري</button></div>'}
 function open(id){var x=find(id);if(!x){toast('لم يعد هذا التقييم محفوظًا على هذا الجهاز');return}cur=x;showName=false;if(blobUrl){try{URL.revokeObjectURL(blobUrl)}catch(e){}blobUrl=''}lastBlob=null;paint();var m=$('emd296');m.classList.add('show');m.setAttribute('aria-hidden','false');markRead(x.id)}
 document.addEventListener('click',function(e){var m=$('emd296');if(m&&e.target===m)close()});
