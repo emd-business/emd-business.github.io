@@ -36392,7 +36392,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){'use strict';
 var K='emd295_dl';
 function get(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
-  return {on:!!o.on,mc:o.mc!==false,mo:o.mo!==false,co:[0,1,2].indexOf(+o.co)>-1?+o.co:0,cl:String(o.cl||'')}}
+  return {on:!!o.on,mc:o.mc!==false,mo:o.mo!==false,co:[0,1,2].indexOf(+o.co)>-1?+o.co:0,cl:String(o.cl||''),v:/^[abcd]$/.test(o.v)?o.v:'a'}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function St(){try{return window.EMDStoreV411&&window.EMDStoreV411.state()}catch(e){return null}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -36411,6 +36411,7 @@ function box(){var o=get(),S=St()||{};
     (o.mc!==o.mo?'<p class="hint">تظهر طريقة واحدة فقط، فيراها العميل مكتوبة دون أن يختار.</p>':'')+
     '<label class="op"><span>🏷️ خانة اسم شركة التوصيل<small>يكتب العميل الشركة التي يريدها أو يختارها من قائمتك.</small></span><select data-e295="co"><option value="0"'+(o.co===0?' selected':'')+'>مخفية</option><option value="1"'+(o.co===1?' selected':'')+'>اختيارية</option><option value="2"'+(o.co===2?' selected':'')+'>إلزامية</option></select></label>'+
     (o.co?'<label class="op" style="display:block"><span>الشركات التي تتعامل معها<small>افصل بينها بفاصلة ليختار العميل منها. إذا تركتها فارغة فسيكتب العميل اسم الشركة بنفسه.</small></span><input class="in" data-e295="cl" maxlength="400" placeholder="مثال: أرامكس، سمسا، مندوب الولاية" value="'+esc(o.cl)+'"></label>':'')+
+    '<label class="op"><span>🎨 شكل الخيارات عند العميل</span><select data-e295="v">'+[['a','كلاسيكي'],['b','بطاقات كبيرة'],['c','شريط تبديل'],['d','مسار الرحلة']].map(function(x){return '<option value="'+x[0]+'"'+(o.v===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
     '<p class="hint">يصل اختيار العميل إلى الطلب في التطبيق تلقائيًا في خانتي «طريقة التوصيل» و«شركة التوصيل».</p>';
   }
   if(S.pubAt)h+='<p class="hint w">اضغط «🚀 انشر متجري» في تبويب «الرابط» ليظهر التغيير في متجرك.</p>';
@@ -36418,13 +36419,13 @@ function box(){var o=get(),S=St()||{};
 function hookZ(){var f=window.EMD156Z;if(!f)return false;if(f.__e295)return true;var w=function(){return f.apply(this,arguments)+box()};w.__e295=1;window.EMD156Z=w;return true}
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('e295'))window.__e295o=d.open},true);
 document.addEventListener('change',function(e){var x=e.target;if(!x||!x.getAttribute)return;var k=x.getAttribute('data-e295');if(!k)return;var o=get();
-  if(k==='co')o.co=+x.value||0;else if(k==='cl'){o.cl=String(x.value||'').slice(0,400);put(o);return}else o[k]=!!x.checked;
+  if(k==='co')o.co=+x.value||0;else if(k==='v')o.v=/^[abcd]$/.test(x.value)?x.value:'a';else if(k==='cl'){o.cl=String(x.value||'').slice(0,400);put(o);return}else o[k]=!!x.checked;
   put(o);window.__e295o=true;try{window.EMDStoreV411.paint()}catch(z){}},true);
 document.addEventListener('input',function(e){var x=e.target;if(!x||!x.getAttribute||x.getAttribute('data-e295')!=='cl')return;var o=get();o.cl=String(x.value||'').slice(0,400);put(o)},true);
 
 /* بيانات المتجر المنشورة والمعاينة: dl={m:['c','o'],co:0|1|2,cl:[..]} */
 function addDl(e){e=e||{};delete e.dl;var o=get();if(!o.on)return e;var m=[];if(o.mc)m.push('c');if(o.mo)m.push('o');if(!m.length)m.push('c');
-  var d={m:m};if(o.co){d.co=o.co;var L=list(o);if(L.length)d.cl=L}e.dl=d;return e}
+  var d={m:m};if(o.v&&o.v!=='a')d.v=o.v;if(o.co){d.co=o.co;var L=list(o);if(L.length)d.cl=L}e.dl=d;return e}
 function hookB(){var E=window.E266;if(!E||typeof E.brand!=='function')return false;if(E.brand.__e295)return true;var b=E.brand;
   var w=function(){return addDl(b.apply(this,arguments))};w.__e295=1;E.brand=w;return true}
 window.E295={get:get,brand:addDl};
