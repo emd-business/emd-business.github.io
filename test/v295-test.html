@@ -36392,40 +36392,46 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){'use strict';
 var K='emd295_dl';
 function get(){var o=null;try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
-  return {on:!!o.on,mc:o.mc!==false,mo:o.mo!==false,co:[0,1,2].indexOf(+o.co)>-1?+o.co:0,cl:String(o.cl||''),v:/^[abcd]$/.test(o.v)?o.v:'a'}}
+  return {on:!!o.on,mc:o.mc!==false,mo:o.mo!==false,pk:!!o.pk,co:[0,1,2].indexOf(+o.co)>-1?+o.co:0,cl:String(o.cl||'')}}
 function put(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 function St(){try{return window.EMDStoreV411&&window.EMDStoreV411.state()}catch(e){return null}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function list(o){return String(o.cl||'').split(/[,،\n]/).map(function(x){return x.trim().slice(0,40)}).filter(Boolean).slice(0,20)}
-function sumTx(o){if(!o.on)return 'مطفأ: لا يظهر للعميل';var a=[];if(o.mc)a.push('مندوب');if(o.mo)a.push('مكتب');if(!a.length)a.push('مندوب');
-  return 'يظهر للعميل: '+a.join(' أو ')+(o.co?' · خانة الشركة '+(o.co===2?'إلزامية':'اختيارية'):'')}
+function ms(o){var m=[];if(o.mc)m.push('c');if(o.mo)m.push('o');if(o.pk)m.push('p');if(!m.length)m.push('c');return m}
+function sumTx(o){if(!o.on)return 'مطفأ: لا يظهر للعميل';var N={c:'مندوب',o:'مكتب الشركة',p:'استلام شخصي'},m=ms(o);
+  return 'يظهر للعميل: '+m.map(function(k){return N[k]}).join('، ')+(o.co&&(o.mc||o.mo)?' · خانة الشركة '+(o.co===2?'إلزامية':'اختيارية'):'')}
 
 /* أ) الإعداد في «🛍️ متجري ← التوصيل والدفع» */
+function sw(k,on,t,d){return '<label class="op"><span>'+t+(d?'<small>'+d+'</small>':'')+'</span><input type="checkbox" data-e295="'+k+'"'+(on?' checked':'')+'></label>'}
 function box(){var o=get(),S=St()||{};
-  var h='<details class="e156 e295"'+(window.__e295o?' open':'')+'><summary>🏢 شركة التوصيل: مندوب أو مكتب<small>'+esc(sumTx(o))+'</small></summary>'+
-   '<label class="op"><span>إظهار خيارات شركة التوصيل للعميل<small>يختار العميل عند الطلب: مندوب يوصل إلى بابه، أو يستلم من مكتب شركة التوصيل. يعمل مهما كان خيار رسوم التوصيل، حتى لو لم تحدد سعرًا.</small></span><input type="checkbox" data-e295="on"'+(o.on?' checked':'')+'></label>';
+  var h='<details class="e156 e295"'+(window.__e295o?' open':'')+'><summary>🚚 طريقة الاستلام وشركة التوصيل<small>'+esc(sumTx(o))+'</small></summary>'+
+   sw('on',o.on,'إظهار طرق الاستلام للعميل','يختار العميل عند الطلب كيف يستلم طلبه. يعمل مهما كان خيار رسوم التوصيل، حتى لو لم تحدد سعرًا.');
   if(o.on){
-   h+='<label class="op"><span>🚚 التوصيل بمندوب إلى باب العميل</span><input type="checkbox" data-e295="mc"'+(o.mc?' checked':'')+'></label>'+
-    '<label class="op"><span>🏢 الاستلام من مكتب شركة التوصيل</span><input type="checkbox" data-e295="mo"'+(o.mo?' checked':'')+'></label>'+
-    (!o.mc&&!o.mo?'<p class="hint w">⚠️ اختر طريقة واحدة على الأقل. إذا تركتهما مطفأتين فسيظهر للعميل «مندوب» فقط.</p>':'')+
-    (o.mc!==o.mo?'<p class="hint">تظهر طريقة واحدة فقط، فيراها العميل مكتوبة دون أن يختار.</p>':'')+
-    '<label class="op"><span>🏷️ خانة اسم شركة التوصيل<small>يكتب العميل الشركة التي يريدها أو يختارها من قائمتك.</small></span><select data-e295="co"><option value="0"'+(o.co===0?' selected':'')+'>مخفية</option><option value="1"'+(o.co===1?' selected':'')+'>اختيارية</option><option value="2"'+(o.co===2?' selected':'')+'>إلزامية</option></select></label>'+
-    (o.co?'<label class="op" style="display:block"><span>الشركات التي تتعامل معها<small>افصل بينها بفاصلة ليختار العميل منها. إذا تركتها فارغة فسيكتب العميل اسم الشركة بنفسه.</small></span><input class="in" data-e295="cl" maxlength="400" placeholder="مثال: أرامكس، سمسا، مندوب الولاية" value="'+esc(o.cl)+'"></label>':'')+
-    '<label class="op"><span>🎨 شكل الخيارات عند العميل</span><select data-e295="v">'+[['a','كلاسيكي'],['b','بطاقات كبيرة'],['c','شريط تبديل'],['d','مسار الرحلة']].map(function(x){return '<option value="'+x[0]+'"'+(o.v===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
-    '<p class="hint">يصل اختيار العميل إلى الطلب في التطبيق تلقائيًا في خانتي «طريقة التوصيل» و«شركة التوصيل».</p>';
+   h+='<p class="hint" style="margin:10px 0 0;font-weight:700;color:#0f1f3d">شغّل الطرق التي تريدها:</p>'+
+    sw('mc',o.mc,'🚚 مندوب يوصل إلى باب العميل','')+
+    sw('mo',o.mo,'🏢 الاستلام من مكتب شركة التوصيل','')+
+    sw('pk',o.pk,'🏪 الاستلام الشخصي من المحل','بدون شركة توصيل وبدون رسوم توصيل. لا يُطلب من العميل عنوان.')+
+    (!o.mc&&!o.mo&&!o.pk?'<p class="hint w">⚠️ شغّل طريقة واحدة على الأقل، وإلا فسيظهر للعميل «مندوب» فقط.</p>':'')+
+    (ms(o).length===1?'<p class="hint">طريقة واحدة فقط مشغّلة، فيراها العميل مكتوبة دون أن يختار.</p>':'');
+   if(o.mc||o.mo)h+='<label class="op"><span>🏷️ خانة اسم شركة التوصيل<small>تظهر مع المندوب ومكتب الشركة فقط، ولا تظهر مع الاستلام الشخصي.</small></span><select data-e295="co"><option value="0"'+(o.co===0?' selected':'')+'>مخفية</option><option value="1"'+(o.co===1?' selected':'')+'>اختيارية</option><option value="2"'+(o.co===2?' selected':'')+'>إلزامية</option></select></label>'+
+    (o.co?'<label class="op" style="display:block"><span>الشركات التي تتعامل معها<small>افصل بينها بفاصلة ليختار العميل منها. إذا تركتها فارغة فسيكتب العميل اسم الشركة بنفسه.</small></span><input class="in" data-e295="cl" maxlength="400" placeholder="مثال: أرامكس، سمسا، مندوب الولاية" value="'+esc(o.cl)+'"></label>':'');
+   h+='<p class="hint">يصل اختيار العميل إلى الطلب في التطبيق تلقائيًا في خانتي «طريقة التوصيل» و«شركة التوصيل».</p>';
   }
   if(S.pubAt)h+='<p class="hint w">اضغط «🚀 انشر متجري» في تبويب «الرابط» ليظهر التغيير في متجرك.</p>';
   return h+'</details>'}
 function hookZ(){var f=window.EMD156Z;if(!f)return false;if(f.__e295)return true;var w=function(){return f.apply(this,arguments)+box()};w.__e295=1;window.EMD156Z=w;return true}
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('e295'))window.__e295o=d.open},true);
 document.addEventListener('change',function(e){var x=e.target;if(!x||!x.getAttribute)return;var k=x.getAttribute('data-e295');if(!k)return;var o=get();
-  if(k==='co')o.co=+x.value||0;else if(k==='v')o.v=/^[abcd]$/.test(x.value)?x.value:'a';else if(k==='cl'){o.cl=String(x.value||'').slice(0,400);put(o);return}else o[k]=!!x.checked;
+  if(k==='co')o.co=+x.value||0;else if(k==='cl'){o.cl=String(x.value||'').slice(0,400);put(o);return}else o[k]=!!x.checked;
   put(o);window.__e295o=true;try{window.EMDStoreV411.paint()}catch(z){}},true);
 document.addEventListener('input',function(e){var x=e.target;if(!x||!x.getAttribute||x.getAttribute('data-e295')!=='cl')return;var o=get();o.cl=String(x.value||'').slice(0,400);put(o)},true);
 
-/* بيانات المتجر المنشورة والمعاينة: dl={m:['c','o'],co:0|1|2,cl:[..]} */
-function addDl(e){e=e||{};delete e.dl;var o=get();if(!o.on)return e;var m=[];if(o.mc)m.push('c');if(o.mo)m.push('o');if(!m.length)m.push('c');
-  var d={m:m};if(o.v&&o.v!=='a')d.v=o.v;if(o.co){d.co=o.co;var L=list(o);if(L.length)d.cl=L}e.dl=d;return e}
+/* بيانات المتجر المنشورة والمعاينة: dl={m:['c','o','p'],co:0|1|2,cl:[..]}؛ والاستلام الشخصي منطقة «استلام من المحل» برسوم 0 حتى لا يحسب الخادم رسوم توصيل */
+var PKN='استلام من المحل';
+function addDl(e){e=e||{};delete e.dl;var o=get();if(!o.on)return e;var m=ms(o);
+  var d={m:m};if(o.co&&(o.mc||o.mo)){d.co=o.co;var L=list(o);if(L.length)d.cl=L}e.dl=d;
+  if(o.pk){var z=Array.isArray(e.zones)?e.zones.filter(function(x){return !(x&&String(x.n).trim()===PKN)}):[];z.push({n:PKN,f:0});e.zones=z}
+  return e}
 function hookB(){var E=window.E266;if(!E||typeof E.brand!=='function')return false;if(E.brand.__e295)return true;var b=E.brand;
   var w=function(){return addDl(b.apply(this,arguments))};w.__e295=1;E.brand=w;return true}
 window.E295={get:get,brand:addDl};

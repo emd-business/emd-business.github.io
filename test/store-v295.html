@@ -7048,42 +7048,9 @@ html[data-lx="palace"][data-wn] .pl-end::before{content:"❄️ "}
 .dl295t{font-size:13px;color:var(--muted)}
 .dl295one{margin:0;border:1px solid var(--line);border-radius:var(--btn-r);padding:10px 12px;color:var(--ink);font-size:14px}
 .dl295 .pay label{font-size:14px;line-height:1.4}
-.dl295 input[type=radio]{accent-color:var(--accent)}
-/* ب: بطاقات كبيرة */
-.dlcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dlcards.one{grid-template-columns:1fr}
-.dlcard{position:relative;display:grid!important;justify-items:center;text-align:center;gap:2px!important;border:1.5px solid var(--line);border-radius:calc(var(--card-r) + 4px);padding:16px 10px 12px;color:var(--ink)!important;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;background:var(--surface)}
-.dlcard input{position:absolute;opacity:0;pointer-events:none}
-.dlcard .ic{font-size:30px;line-height:1;margin-bottom:6px;filter:grayscale(.4)}.dlcard b{font-size:14.5px}.dlcard small{font-size:12px;color:var(--muted);line-height:1.5}
-.dlcard .ck{position:absolute;top:8px;inset-inline-start:8px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:transparent}
-.dlcard:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);transform:translateY(-2px)}
-.dlcard:has(input:checked) .ic{filter:none;animation:dlpop .35s}
-.dlcard:has(input:checked) .ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
-@keyframes dlpop{50%{transform:scale(1.25) rotate(-6deg)}}
-.dlco{display:grid;gap:8px}.dlchips{display:flex;flex-wrap:wrap;gap:8px}
-.dlchip{display:inline-flex!important;cursor:pointer}.dlchip input{position:absolute;opacity:0;pointer-events:none}
-.dlchip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px 7px 10px;font-size:13.5px;color:var(--ink);transition:.15s}
-.dlchip span i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink);font-size:12px;font-weight:700}
-.dlchip input:checked+span{border-color:var(--accent);background:var(--accent);color:var(--accent-ink,#fff)}
-.dlchip input:checked+span i{background:rgba(255,255,255,.25);color:inherit}
-/* ج: شريط تبديل */
-.dlseg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:999px;padding:4px;gap:4px}
-.dlsg{display:block!important;cursor:pointer;text-align:center}.dlsg input{position:absolute;opacity:0;pointer-events:none}
-.dlsg span{display:block;border-radius:999px;padding:11px 6px;font-size:13.5px;font-weight:700;color:var(--muted);transition:background .2s,color .2s,box-shadow .2s}
-.dlsg input:checked+span{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 0 0 1.5px var(--accent)}
-/* د: مسار الرحلة */
-.dlroute{display:grid;gap:10px;border:1px dashed var(--accent);border-radius:var(--card-r);padding:12px}
-.dlroute .rt{display:flex;align-items:center;gap:6px}
-.dlroute .pt{display:grid;justify-items:center;font-size:24px;line-height:1;min-width:54px}.dlroute .pt small{font-size:11.5px;color:var(--muted);margin-top:4px}
-.dlroute .ln{position:relative;flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 14px);border-radius:3px}
-.dlroute .tr{position:absolute;top:-17px;font-style:normal;font-size:20px;animation:dldrive 2.6s ease-in-out infinite}
-@keyframes dldrive{0%{right:0}85%,100%{right:calc(100% - 22px)}}
-html[dir=ltr] .dlroute .tr{animation-name:dldriveL;transform:scaleX(-1)}
-@keyframes dldriveL{0%{left:0}85%,100%{left:calc(100% - 22px)}}
-@media(prefers-reduced-motion:reduce){.dlroute .tr{animation:none;right:40%}}
-.dltiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dltile{display:flex!important;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:var(--btn-r);padding:10px;cursor:pointer;color:var(--ink)!important;font-size:13.5px;font-weight:700}
-.dltile input{position:absolute;opacity:0;pointer-events:none}.dltile b{font-size:20px}
-.dltile:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.dl295 .pay.pay3{grid-template-columns:1fr}
+.dl295pk{margin:0;border:1px dashed var(--accent);border-radius:var(--btn-r);padding:10px 12px;color:var(--ink);font-size:13.5px;line-height:1.7}
+.dl295pk[hidden],.f label[hidden]{display:none}
 @media(max-width:380px){.dl295 .pay{grid-template-columns:1fr}}
 </style>
 </head>
@@ -11985,33 +11952,34 @@ rpcOrder=function(b){S.tokAt=0;var w=document.getElementById('wa292');if(w)w.rem
 function D(){return B&&B.dl&&typeof B.dl==='object'?B.dl:null}
 function EN(){return LANG==='en'}
 var ME='';
-function meths(){var d=D();if(!d)return [];var m=Array.isArray(d.m)?d.m.filter(function(x){return x==='c'||x==='o'}):[];return m.length?m:['c']}
-function lbl(k){return k==='o'?(EN()?'🏢 Pick up from the delivery office':'🏢 أستلم من مكتب شركة التوصيل'):(EN()?'🚚 Courier to my door':'🚚 مندوب يوصل إلى بابي')}
-function T2(k){var A={c:['🚚','مندوب يوصل إلى بابي','يتصل بك ويسلّمك عند بيتك','Courier to my door','Delivered to your home','مندوب إلى بابي','Courier'],o:['🏢','أستلم من مكتب الشركة','تمرّ على أقرب مكتب وتستلم','Pick up at the office','Collect from the nearest office','من مكتب الشركة','Office pickup']}[k];return EN()?{i:A[0],t:A[3],s:A[4],k:A[6]}:{i:A[0],t:A[1],s:A[2],k:A[5]}}
-function coPart(d,chips){if(!+d.co)return '';var L=Array.isArray(d.cl)?d.cl:[],lb=(EN()?'Delivery company':'شركة التوصيل')+(+d.co===1?(EN()?' (optional)':' (اختياري)'):'');
-  if(chips&&L.length){var A=(+d.co===1?[['',EN()?'Any':'أي شركة']]:[]).concat(L.map(function(c){return [c,c]}));
-    return '<div class="dlco"><span class="dl295t">'+esc(lb)+'</span><input type="hidden" id="fCo" value=""><div class="dlchips">'+A.map(function(c){return '<label class="dlchip"><input type="radio" name="dl295co" value="'+esc(c[0])+'"'+(c[0]===''?' checked':'')+'><span>'+(c[0]?'<i>'+esc(Array.from(c[1])[0])+'</i>':'')+esc(c[1])+'</span></label>'}).join('')+'</div></div>'}
-  return '<label>'+esc(lb)+(L.length?'<select id="fCo"><option value="">'+esc(+d.co===1?(EN()?'No preference':'بدون تحديد'):(EN()?'Choose a company':'اختر الشركة'))+'</option>'+L.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select>':'<input id="fCo" maxlength="40">')+'</label>'}
-function rad(k,inner,cls){return '<label class="'+cls+'"><input type="radio" name="dl295" value="'+k+'"'+(k===ME?' checked':'')+'>'+inner+'</label>'}
-function block(){var d=D();if(!d)return '';var M=meths();if(M.indexOf(ME)<0)ME=M[0];var v=String(d.v||'a'),one=M.length<2,ttl='<span class="dl295t">'+esc(EN()?'Delivery':'طريقة التوصيل')+'</span>',h;
-  if(v==='b'){h=ttl+'<div class="dlcards'+(one?' one':'')+'">'+M.map(function(k){var x=T2(k);return rad(k,'<span class="ck">✓</span><b class="ic">'+x.i+'</b><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small>','dlcard')}).join('')+'</div>'+coPart(d,true)}
-  else if(v==='c'){h=ttl+(one?'<p class="dl295one">'+T2(M[0]).i+' '+esc(T2(M[0]).t)+'</p>':'<div class="dlseg">'+M.map(function(k){var x=T2(k);return rad(k,'<span>'+x.i+' '+esc(x.k)+'</span>','dlsg')}).join('')+'</div>')+coPart(d,false)}
-  else if(v==='d'){h='<div class="dlroute"><span class="dl295t">'+esc(EN()?'How will your order reach you?':'كيف يصلك طلبك؟')+'</span><div class="rt"><span class="pt">🛍️<small>'+esc(EN()?'Store':'المتجر')+'</small></span><span class="ln"><i class="tr">🚚</i></span><span class="pt end" id="dlEnd">'+(ME==='o'?'🏢':'🏠')+'<small>'+esc(ME==='o'?(EN()?'Office':'المكتب'):(EN()?'Your door':'بابك'))+'</small></span></div>'+
-     (one?'':'<div class="dltiles">'+M.map(function(k){var x=T2(k);return rad(k,'<b>'+x.i+'</b><span>'+esc(x.k)+'</span>','dltile')}).join('')+'</div>')+'</div>'+coPart(d,true)}
-  else {h=ttl+(one?'<p class="dl295one">'+esc(lbl(M[0]))+'</p>':'<div class="pay">'+M.map(function(k){return '<label><input type="radio" name="dl295" value="'+k+'"'+(k===ME?' checked':'')+'> '+esc(lbl(k))+'</label>'}).join('')+'</div>')+coPart(d,false)}
-  return '<div class="dl295 dlv-'+esc(v)+'">'+h+'</div>'}
-$('sheet').addEventListener('change',function(e){var x=e.target;if(!x)return;if(x.name==='dl295co'){var h=$('fCo');if(h)h.value=x.value}
-  if(x.name==='dl295'){var en=$('dlEnd');if(en){en.innerHTML=(x.value==='o'?'🏢':'🏠')+'<small>'+esc(x.value==='o'?(EN()?'Office':'المكتب'):(EN()?'Your door':'بابك'))+'</small>';var tr=en.parentNode.querySelector('.tr');if(tr){tr.style.animation='none';void tr.offsetWidth;tr.style.animation=''}}}});
-function sync(){var a=$('fAddr');if(!a||!D())return;a.placeholder=ME==='o'?(EN()?'The office or town you will collect from':'المكتب أو الولاية التي تستلم منها'):''}
+var PKN=typeof PK173==='string'?PK173:'استلام من المحل',PTX='استلام شخصي من المحل';
+function meths(){var d=D();if(!d)return [];var m=Array.isArray(d.m)?d.m.filter(function(x){return x==='c'||x==='o'||x==='p'}):[];return m.length?m:['c']}
+function lbl(k){return k==='p'?(EN()?'🏪 I will pick it up from the shop':'🏪 أستلم بنفسي من المحل'):k==='o'?(EN()?'🏢 Pick up from the delivery office':'🏢 أستلم من مكتب شركة التوصيل'):(EN()?'🚚 Courier to my door':'🚚 مندوب يوصل إلى بابي')}
+function block(){var d=D();if(!d)return '';var M=meths();if(M.indexOf(ME)<0)ME=M[0];
+  var h='<div class="dl295"><span class="dl295t">'+esc(EN()?'How will you receive your order?':'طريقة الاستلام')+'</span>';
+  h+=M.length>1?'<div class="pay'+(M.length>2?' pay3':'')+'">'+M.map(function(k){return '<label><input type="radio" name="dl295" value="'+k+'"'+(k===ME?' checked':'')+'> '+esc(lbl(k))+'</label>'}).join('')+'</div>'
+     :'<p class="dl295one">'+esc(lbl(M[0]))+'</p>';
+  if(M.indexOf('p')>-1)h+='<p class="dl295pk" id="dlPk" hidden>'+esc(EN()?'You collect the order from the shop'+(B.city?' in '+B.city:'')+'. We will contact you to agree on a time. No delivery fee.':'تستلم طلبك من المحل'+(B.city?' في '+B.city:'')+'، ونتواصل معك لتحديد الوقت. بدون رسوم توصيل.')+'</p>';
+  if(+d.co){var L=Array.isArray(d.cl)?d.cl:[],lb=(EN()?'Delivery company':'شركة التوصيل')+(+d.co===1?(EN()?' (optional)':' (اختياري)'):'');
+    h+='<label id="dlCoL">'+esc(lb)+(L.length?'<select id="fCo"><option value="">'+esc(+d.co===1?(EN()?'No preference':'بدون تحديد'):(EN()?'Choose a company':'اختر الشركة'))+'</option>'+L.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select>':'<input id="fCo" maxlength="40">')+'</label>'}
+  return h+'</div>'}
+function lab(id){var x=$(id);return x?x.closest('label'):null}
+function zre(){var c=$('fCity');if(!c){ZF=null;return}if(c.tagName==='SELECT'&&c.hasAttribute('data-z156'))ZF=c.value?zfee(c.value):null;else ZF=zones().length?(+ST.ship||0):null}
+function sync(){if(!D())return;var p=ME==='p',a=$('fAddr'),c=$('fCity');
+  [lab('fCity'),lab('fAddr'),$('dlCoL')].forEach(function(l){if(l)l.hidden=p});var k=$('dlPk');if(k)k.hidden=!p;
+  if(a){a.placeholder=ME==='o'?(EN()?'The office or town you will collect from':'المكتب أو الولاية التي تستلم منها'):'';if(!p&&a.value===PTX)a.value=''}
+  if(c&&!p&&c.value===PKN){if(c.tagName==='SELECT'){var op=c.querySelector('option[data-pk295]');if(op)op.remove();c.value=''}else c.value=''}
+  if(p)ZF=0;else zre();try{zsum()}catch(e){}try{lines()}catch(e){}var zs=$('zSum');if(p&&zs&&zs.innerHTML)zs.innerHTML=esc(EN()?'Shop pickup: no delivery fee':'استلام من المحل: بدون رسوم توصيل')+' · '+(EN()?'Total':'الإجمالي')+': <b>'+money(totals().tot)+'</b>'}
 var _f=form;form=function(){var h=_f.apply(this,arguments),b=block();if(!b)return h;
   var i=h.indexOf('<label>'+esc(t('addr')));h=i>-1?h.slice(0,i)+b+h.slice(i):h.replace('<div class="err" id="err"',b+'<div class="err" id="err"');setTimeout(sync,0);return h};
 $('sheet').addEventListener('change',function(e){if(e.target&&e.target.name==='dl295'){ME=e.target.value;sync()}});
 /* عند التأكيد: التحقق ثم إضافة الاختيار إلى آخر الملاحظة (مرة واحدة حتى لو أعاد المحاولة) */
 $('sheet').addEventListener('submit',function(e){var d=D();if(!d)return;var f=$('fNote');if(!f)return;
-  var co=(($('fCo')||{}).value||'').trim().slice(0,40);
-  if(+d.co===2&&!co){e.preventDefault();e.stopImmediatePropagation();var er=$('err');if(er)er.textContent=EN()?'Please choose the delivery company.':'يرجى تحديد شركة التوصيل.';var c=$('fCo');if(c)c.focus();return}
-  var M=meths();if(M.indexOf(ME)<0)ME=M[0];
-  var P=['طريقة التوصيل: '+(ME==='o'?'مكتب شركة التوصيل':'مندوب')];if(co)P.push('شركة التوصيل: '+co.replace(/[·—]/g,'-'));
+  var M=meths();if(M.indexOf(ME)<0)ME=M[0];var p=ME==='p';
+  var co=p?'':(($('fCo')||{}).value||'').trim().slice(0,40);
+  if(!p&&+d.co===2&&!co){e.preventDefault();e.stopImmediatePropagation();var er=$('err');if(er)er.textContent=EN()?'Please choose the delivery company.':'يرجى تحديد شركة التوصيل.';var c=$('fCo');if(c)c.focus();return}
+  if(p){var cy=$('fCity'),ad=$('fAddr');if(cy){if(cy.tagName==='SELECT'){var op=cy.querySelector('option[data-pk295]');if(!op){op=document.createElement('option');op.value=PKN;op.textContent=PKN;op.setAttribute('data-pk295','1');cy.appendChild(op)}}cy.value=PKN}if(ad&&!ad.value.trim())ad.value=PTX;ZF=0}
+  var P=['طريقة التوصيل: '+(p?PTX:ME==='o'?'مكتب شركة التوصيل':'مندوب')];if(co)P.push('شركة التوصيل: '+co.replace(/[·—]/g,'-'));
   var add=P.join(' · '),base=f.value.replace(/\s*—?\s*طريقة التوصيل: [^\n]*$/,'').trim();
   base=base.slice(0,Math.max(0,296-add.length));f.value=(base?base+' — ':'')+add},true);
 })();
