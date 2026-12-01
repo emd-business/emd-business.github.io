@@ -36759,6 +36759,10 @@ window.EMDRate296={open:open,close:close,version:'V296'};
   /* ===== زر في ☰ المزيد ← أدوات ===== */
   function toolTile(){var sh=$('emd410Sheet');if(!sh||sh.querySelector('#e297Tool'))return;var g=sh.querySelectorAll('.grid3');var tg=g.length>1?g[g.length-1]:null;if(!tg)return;var b=document.createElement('button');b.type='button';b.id='e297Tool';b.innerHTML='<i>💬</i>واتساب ويب';b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();sh.classList.remove('show');open()},true);tg.insertBefore(b,tg.firstChild)}
   document.addEventListener('emd410open',function(){try{toolTile()}catch(e){}});
+  /* ===== زر في الأزرار العلوية (للكمبيوتر والجوال) ===== */
+  function headBtn(){if($('e297Head'))return;var imp=document.querySelector('.app > header button[onclick*="show(\'import\')"]');if(!imp)return;var b=document.createElement('button');b.type='button';b.className='secondary';b.id='e297Head';b.textContent='💬 واتساب ويب';b.addEventListener('click',function(e){e.preventDefault();open()});imp.parentNode.insertBefore(b,imp.nextSibling)}
+  function boot(){headBtn();setInterval(headBtn,1500)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
 <!-- ===== نهاية EMD V297 ===== -->
