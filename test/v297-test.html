@@ -36642,25 +36642,64 @@ window.EMDRate296={open:open,close:close,version:'V296'};
 #e297W .note{font-size:12.5px;color:#8a6d1f;background:rgba(201,162,74,.12);border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.7}
 #e297T{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#0f2347;color:#fff;padding:10px 16px;border-radius:12px;z-index:100060;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86vw;text-align:center;font-size:14px}
 #e297T.on{opacity:1}
+#e297Bar{position:fixed;top:0;left:0;right:0;z-index:100040;background:#0f2347;color:#fff;display:flex;align-items:center;gap:8px;justify-content:center;padding:6px 10px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#e297Bar button{border:1px solid #c9a24a;background:transparent;color:#fff;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}
+#e297Bar button.go{background:#1f9d55;border-color:#1f9d55;font-weight:800}
+body:has(#e297Bar){padding-top:44px}
 </style>
 <script id="EMD-V297-wa">
 (function(){
   var KEY='emd_wa_mode_v297', WIN='emd_wa';
   function $(id){return document.getElementById(id)}
-  function mode(){try{return localStorage.getItem(KEY)==='web'?'web':'app'}catch(e){return 'app'}}
+  function mode(){if(DUAL)return 'web';try{return localStorage.getItem(KEY)==='web'?'web':'app'}catch(e){return 'app'}}
   function setMode(m){try{localStorage.setItem(KEY,m)}catch(e){}}
   function toast(m){var t=$('e297T');if(!t){t=document.createElement('div');t.id='e297T';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2800)}
-  function isPhone(){return Math.min(screen.width,screen.height)<700&&('ontouchstart' in window)}
+  function isPhone(){return Math.min(screen.width,screen.height)<600}
 
   /* ===== فتح نافذة واتساب ويب (بجانب EMD على الكمبيوتر) ===== */
   var _open=window.open;
-  function openWin(url){
+  var DUAL=/emddual/.test(location.hash)||window.name==='emd_main', waRef=null;
+  function geo(){
+    var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth||1280,H=screen.availHeight||800;
+    if(DUAL){var x=window.screenX+window.outerWidth;return {left:x,top:window.screenY,width:Math.max(420,L+W-x),height:window.outerHeight}}
+    var w=Math.round(W/2);return {left:L+W-w,top:T,width:w,height:H}
+  }
+  function openWin(url,force){
     var f='';
-    if(!isPhone()){var W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(W/2);f='popup=yes,width='+w+',height='+H+',left='+(W-w)+',top=0';}
+    if(!isPhone()){var g=geo();f='popup=yes,width='+g.width+',height='+g.height+',left='+g.left+',top='+g.top;}
+    if(force&&waRef&&!waRef.closed){try{waRef.close()}catch(e){}}
     var w2=_open.call(window,url,WIN,f);
-    try{if(w2)w2.focus()}catch(e){}
+    try{if(w2){w2.focus();waRef=w2}}catch(e){}
     if(!w2)toast('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع.');
+    if(DUAL)paintBar();
     return w2;
+  }
+  /* ===== وضع الشاشة المزدوجة: نافذة EMD يسارًا + واتساب ويب يمينًا ===== */
+  function startDual(){
+    var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth||1280,H=screen.availHeight||800,w=Math.round(W*0.45);
+    var u=location.href.split('#')[0]+'#emddual';
+    var d=_open.call(window,u,'emd_main','popup=yes,width='+w+',height='+H+',left='+L+',top='+T);
+    if(!d){toast('منع المتصفح فتح النافذة. اسمح بالنوافذ المنبثقة لهذا الموقع.');return}
+    try{d.focus()}catch(e){}
+    close();
+  }
+  function snapSelf(){
+    try{var L=screen.availLeft||0,T=screen.availTop||0,W=screen.availWidth||1280,H=screen.availHeight||800;window.moveTo(L,T);window.resizeTo(Math.round(W*0.45),H)}catch(e){}
+  }
+  function paintBar(){
+    var b=$('e297Bar');if(!b)return;var on=waRef&&!waRef.closed;
+    b.innerHTML=on?'<span>💬 واتساب ويب مفتوح بجانبك</span><button type="button" data-b="snap">📐 رتّب النافذتين</button>'
+                  :'<button type="button" class="go" data-b="wa">💬 افتح واتساب ويب بجانبي</button>';
+  }
+  function dualBoot(){
+    if(!DUAL)return;
+    try{window.name='emd_main'}catch(e){}
+    snapSelf();
+    var b=document.createElement('div');b.id='e297Bar';document.body.appendChild(b);
+    b.addEventListener('click',function(e){var x=e.target.closest('[data-b]');if(!x)return;var a=x.getAttribute('data-b');
+      if(a==='wa')openWin('https://web.whatsapp.com/');
+      if(a==='snap'){snapSelf();setTimeout(function(){openWin('https://web.whatsapp.com/',true)},150)}});
+    paintBar();setInterval(paintBar,2000);
   }
   function toWeb(u){
     try{
@@ -36721,7 +36760,8 @@ window.EMDRate296={open:open,close:close,version:'V296'};
     W.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="e297H">'+
       '<div class="hd"><h3 id="e297H">💬 واتساب ويب</h3><button type="button" class="x" data-a="x">إغلاق ✕</button></div>'+
       '<p class="sub">افتح محادثاتك بجانب EMD، وحوّل رسالة الزبون إلى طلب بضغطة.</p>'+
-      '<button type="button" class="big" data-a="open">💬 فتح واتساب ويب بجانب EMD</button>'+
+      '<button type="button" class="big" data-a="dual">🖥️ وضع الشاشة المزدوجة (EMD + واتساب)</button>'+
+      '<button type="button" class="sec" data-a="open">💬 فتح واتساب ويب فقط</button>'+
       '<button type="button" class="sec" id="e297Paste" data-a="paste">📋 الصق رسالة الزبون وحوّلها إلى طلب</button>'+
       '<textarea id="e297Txt" placeholder="الصق رسالة الزبون هنا…"></textarea>'+
       '<div class="lbl">عند الضغط على «إرسال واتساب» في التطبيق:</div>'+
@@ -36738,6 +36778,7 @@ window.EMDRate296={open:open,close:close,version:'V296'};
       if(b){var a=b.getAttribute('data-a');
         if(a==='x')close();
         else if(a==='open'){openWin('https://web.whatsapp.com/')}
+        else if(a==='dual'){if(DUAL){close();openWin('https://web.whatsapp.com/')}else startDual()}
         else if(a==='paste')pasteFlow();
         return}
       var l=e.target.closest('label[data-m]');if(l){setMode(l.getAttribute('data-m'));paint();toast(mode()==='web'?'✅ رسائل الإرسال ستفتح في واتساب ويب.':'✅ رسائل الإرسال ستفتح في تطبيق واتساب.')}
@@ -36754,14 +36795,14 @@ window.EMDRate296={open:open,close:close,version:'V296'};
   }
   function open(){var W=el();paint();var ta=$('e297Txt');ta.value='';ta.classList.remove('show');$('e297Paste').textContent='📋 الصق رسالة الزبون وحوّلها إلى طلب';W.classList.add('show')}
   function close(){var W=$('e297W');if(W)W.classList.remove('show')}
-  window.EMDWaV297={open:open,mode:mode,setMode:setMode,toWeb:toWeb};
+  window.EMDWaV297={dual:startDual,isDual:function(){return DUAL},open:open,mode:mode,setMode:setMode,toWeb:toWeb};
 
   /* ===== زر في ☰ المزيد ← أدوات ===== */
   function toolTile(){var sh=$('emd410Sheet');if(!sh||sh.querySelector('#e297Tool'))return;var g=sh.querySelectorAll('.grid3');var tg=g.length>1?g[g.length-1]:null;if(!tg)return;var b=document.createElement('button');b.type='button';b.id='e297Tool';b.innerHTML='<i>💬</i>واتساب ويب';b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();sh.classList.remove('show');open()},true);tg.insertBefore(b,tg.firstChild)}
   document.addEventListener('emd410open',function(){try{toolTile()}catch(e){}});
   /* ===== زر في الأزرار العلوية (للكمبيوتر والجوال) ===== */
   function headBtn(){if($('e297Head'))return;var imp=document.querySelector('.app > header button[onclick*="show(\'import\')"]');if(!imp)return;var b=document.createElement('button');b.type='button';b.className='secondary';b.id='e297Head';b.textContent='💬 واتساب ويب';b.addEventListener('click',function(e){e.preventDefault();open()});imp.parentNode.insertBefore(b,imp.nextSibling)}
-  function boot(){headBtn();setInterval(headBtn,1500)}
+  function boot(){headBtn();setInterval(headBtn,1500);dualBoot()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
