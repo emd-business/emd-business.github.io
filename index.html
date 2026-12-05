@@ -16,7 +16,7 @@ window.EMDErrLog={list:function(){var c=Date.now()-3*864e5;return L().filter(fun
 <meta name="apple-mobile-web-app-title" content="EMD Business"/>
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<title>EMD Business — Standalone V296</title>
+<title>EMD Business — Standalone V298</title>
 <!-- EMD V158: شاشة افتتاح تغطي التطبيق حتى تكتمل الواجهة الأخيرة، فلا تظهر الأشكال والأزرار القديمة أثناء التحميل -->
 <style id="EMD-V158-boot">
 html.emd-boot{background:#0f172a!important}
@@ -36618,6 +36618,31 @@ window.EMDRate296={open:open,close:close,version:'V296'};
 })();
 </script>
 <!-- ===== نهاية EMD V296 ===== -->
+
+<!-- EMD V298: زر «إجراءات المحدد» يفتح قائمته + «ملصقات المحدد» ظاهر بجانب أزرار التحديد -->
+<style id="emd-v298-bulk-style">
+#emdV341BulkBar{flex-wrap:wrap}
+#emdV341BulkBar>.emd-v36-bulk-main,#emdV341BulkBar>#emdV36ActionsPanel{flex:1 1 100%;min-width:0;box-sizing:border-box}
+@media(max-width:600px){#emdV36ActionsPanel #emdV345StatusSelect{grid-column:1/-1;width:100%!important}#emdV36ActionsPanel button{white-space:normal!important;overflow-wrap:anywhere}}
+</style>
+<script id="emd-v298-bulk-actions">
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+function isOpen(p){return p.style.display&&p.style.display!=='none'}
+function setOpen(p,b,on){p.style.display=on?(matchMedia('(max-width:600px)').matches?'grid':'flex'):'none';b.setAttribute('aria-expanded',on?'true':'false');b.textContent=on?'⚙️ إخفاء الإجراءات':'⚙️ إجراءات المحدد'}
+function wire(){
+  var b=$('emdV36ActionsBtn'),p=$('emdV36ActionsPanel');
+  if(b&&p&&!b.__e298){b.__e298=1;b.setAttribute('aria-controls','emdV36ActionsPanel');b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',function(){setOpen(p,b,!isOpen(p))})}
+  var main=document.querySelector('#emdV341BulkBar .emd-v36-bulk-main'),lb=document.querySelector('#emdV341BulkBar [data-emd418b]');
+  if(main&&lb&&lb.parentNode!==main){var clr=$('emdV341ClearBtn');if(clr&&clr.parentNode===main)main.insertBefore(lb,clr.nextSibling);else main.appendChild(lb)}
+}
+window.EMDBulkActionsV298={wire:wire};
+function boot(){wire();[300,1000,2500,5000].forEach(function(t){setTimeout(wire,t)});setInterval(function(){if(!document.hidden)wire()},4000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
 
 </body>
 </html>
