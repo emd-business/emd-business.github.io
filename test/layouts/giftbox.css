@@ -1,0 +1,59 @@
+<style id="layout-giftbox">
+/* ===== GIFTBOX START: تصميم «علبة الهدايا» + «حاسبة التوزيعات» — يُنقل كما هو إلى store/index.html ===== */
+html[data-lx="giftbox"]{--bg:#fff6f8;--surface:#fff;--ink:#4a2a35;--muted:#8d6b76;--line:#f2d9e1;--accent:#d17b98;--accent-ink:#fff;--n8-deep:#3b1d29;--foil:linear-gradient(100deg,#b8913a,#f3d77a 50%,#b8913a);--tile:#fbe8ee;--frame:14px;--btn-r:999px;--card-r:18px;--display:"El Messiri","Amiri",serif;--display-w:700;--track:0;--body:"IBM Plex Sans Arabic",Tahoma,sans-serif;color-scheme:light;--pattern:none;--gb-gold:#c9a24a}
+.gb-h{position:relative;overflow:hidden;text-align:center;color:var(--ink);padding:14px 12px 6px;background:radial-gradient(90% 70% at 50% 72%,color-mix(in srgb,var(--accent) 22%,#fff),var(--bg) 70%)}
+.gb-h>h1{margin:0;font:var(--display-w) clamp(34px,10vw,56px)/1.15 var(--display);color:var(--ink)}
+.gb-h>p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.gb-h .dm-lg{width:78px;height:78px}
+.gb-bx{display:block;position:relative;width:min(78vw,340px,42svh);margin:44px auto 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gb-bx svg{display:block;width:100%;overflow:visible}
+.gb-bx .gb-sh{fill:#000;opacity:.12}
+.gb-bx .gb-bd{fill:var(--accent)}
+.gb-bx .gb-bd2{fill:#000;opacity:.08}
+.gb-bx .gb-rv,.gb-bx .gb-rl,.gb-bx .gb-bw path,.gb-bx .gb-bw circle{fill:var(--gb-gold)}
+.gb-bx .gb-lt{fill:color-mix(in srgb,var(--accent) 82%,#fff)}
+.gb-bx .gb-ld,.gb-bx .gb-bw,.gb-bx .gb-ms{transform-box:fill-box;transform-origin:50% 50%}
+.gb-bx .gb-ld{transform-origin:0% 100%;transition:transform .9s cubic-bezier(.3,1.3,.5,1) .35s}
+.gb-bx .gb-bw{transition:transform .5s ease,opacity .45s ease}
+.gb-bx .gb-ms{opacity:0;transform:translate(0,30px) scale(.4);transition:transform 1s cubic-bezier(.2,1.4,.4,1) calc(.75s + var(--i)*45ms),opacity .3s ease calc(.75s + var(--i)*45ms)}
+.gb-bx .gb-ms circle:first-child{fill:var(--c)}
+.gb-bx .gb-ms circle+circle{fill:#fff;opacity:.75}
+.gb-bx.op .gb-bw{transform:scale(0) rotate(35deg);opacity:0}
+.gb-bx.op .gb-ld{transform:translate(-14px,-34px) rotate(-16deg)}
+.gb-bx.op .gb-ms{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}
+.gb-bx.op .gb-ms.fl{animation:gbFl 3.4s ease-in-out calc(2s + var(--i)*120ms) infinite alternate}
+@keyframes gbFl{to{translate:0 -7px}}
+.gb-tp{margin:2px 0 8px!important;font-size:12px!important;opacity:.8}
+.gb-calc{margin:14px 12px 4px;padding:16px 14px 14px;background:var(--surface);border-radius:22px;box-shadow:0 0 0 1px var(--line),0 14px 34px -18px color-mix(in srgb,var(--accent) 60%,transparent);position:relative}
+.gb-calc>*{position:relative}
+.gb-calc h2{margin:0;font:700 21px/1.3 var(--display);color:var(--ink)}
+.gb-calc>p{margin:3px 0 10px;font-size:13px;color:var(--muted)}
+.gb-l{display:block;margin:10px 0 6px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.gb-pn{display:block;font-size:15px}
+.gb-ch{display:flex;flex-wrap:wrap;gap:7px}
+.gb-ch button{font:inherit;font-size:13.5px;padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+.gb-ch button:active{transform:scale(.95)}
+.gb-ch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.gb-ch.q button{flex-direction:column;gap:0;min-width:82px;border-radius:16px;padding:8px 10px}
+.gb-ch.q small{font-size:11.5px;opacity:.85}
+.gb-calc input{display:block;width:100%;box-sizing:border-box;margin-top:6px;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.gb-pv{display:flex;justify-content:center;margin:12px 0 4px}
+.gb-pv svg{width:150px;height:auto;overflow:visible}
+.gb-pv .gb-pt{transition:fill .35s ease}
+.gb-pv.pop svg{animation:gbPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gbPop{40%{transform:scale(1.08) rotate(-3deg)}}
+.gb-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+.gb-sum span{display:block;font-size:12px;color:var(--muted)}
+.gb-sum b{display:block;font-size:22px;color:var(--ink)}
+.gb-sum small{display:block;font-size:12px;color:var(--accent);font-weight:700}
+.gb-add{font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 8px 20px -8px var(--accent);white-space:nowrap}
+.gb-add.ok{background:#2e9e6a;box-shadow:none}
+.gb-c{position:relative;display:flex;flex-direction:column;gap:5px;background:var(--surface);padding:9px;border-radius:var(--card-r);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.gb-c .lxpic{aspect-ratio:3/4;border-radius:12px}
+.gb-c .n8-nm{font-weight:700}
+.gb-rb{position:absolute;top:12px;left:-26px;z-index:2;width:96px;height:14px;background:var(--foil);transform:rotate(-40deg);box-shadow:0 2px 6px rgba(0,0,0,.12);pointer-events:none}
+.gb-c.in{animation:gbIn .7s var(--n8-spr,cubic-bezier(.3,1.3,.5,1)) var(--d,0ms) backwards}
+@keyframes gbIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.gb-bx *,.gb-pv svg,.gb-c.in{transition:none!important;animation:none!important}}
+/* ===== GIFTBOX END ===== */
+</style>
