@@ -39,6 +39,10 @@ rep("function couriers(){try{return JSON.parse(localStorage.getItem(COUR_KEY)||'
 # تثبيت الأسعار عند كل حفظ: نموذج الطلب في التطبيق الجديد يحفظ السعر في الطلب أصلًا
 cut("/* تثبيت السعر في الطلب عند الحفظ","/* ===== الحسابات ===== */")
 rep("arr((window.EMDLifetimeV130?EMDLifetimeV130.all():D().orders))","arr(MH.allOrders())")
+# V288–V290: كل مواضع «كل الطلبات مع الأرشيف» تأتي من MH.allOrders()
+js=js.replace("(window.EMDLifetimeV130?EMDLifetimeV130.all():D().orders)","(MH.allOrders())")
+rep("if(!oi&&window.EMDLifetimeV130)oi=EMDLifetimeV130.all().find(","if(!oi)oi=MH.allOrders().find(")
+js=re.sub(r"\s*try\{if\(window\.EMDLifetimeV130\)EMDLifetimeV130\.add\([^\n]*?\}catch\(e\)\{\}","",js,count=1)
 rep("var ds=null;try{ds=window.EMDDirectV113?window.EMDDirectV113.summary(r.s,r.e):null}catch(e){}","var ds=MH.dsSummary(r.s,r.e);")
 js=re.sub(r"\n  try\{if\(window\.EMDLayoutV114\)T=window\.EMDLayoutV114\.sort\('fin',T,function\(t\)\{return t\[0\]\}\)\}catch\(e\)\{\}","",js)
 assert 'EMDLayoutV114' not in js,'layout'
@@ -56,6 +60,7 @@ rep(",courierText:courText,freeze:freeze};",",courierText:courText};")
 js=re.sub(r"\bwindow\.EMDDirectV113\b","MH.direct()",js)
 for bad in ['setInterval','window.save','window.render','window.db','openOrderV26','EMDLifetimeV130','EMDProductImageV81']:
   assert bad not in js,bad
+rep("localStorage.setItem('emd289_costfix',String(Date.now()))","MH.lsSet(MH.lk('emd289_costfix'),String(Date.now()))")
 assert not re.search(r"localStorage\.setItem\(",js),'ls'
 out='/* مُولَّد بـ tools/port-money.py من V75 — لا تعدّل هنا */\n(function(){var s=document.createElement("style");s.textContent='+json.dumps(css,ensure_ascii=False)+';document.head.appendChild(s)})();\n'+js
 open(OUT,'w',encoding='utf8').write(out);print('money.js',len(out.encode()),'bytes')

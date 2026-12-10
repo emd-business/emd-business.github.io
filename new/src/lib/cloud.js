@@ -54,7 +54,7 @@ function cUid(){var s=cSession();return s&&s.user&&s.user.id||''}
 function clSite(){return location.origin+location.pathname}
 var clAuth={
   signIn:function(em,pw){return clCall('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}).then(cSaveSession)},
-  signUp:function(em,pw){return clCall('/auth/v1/signup?redirect_to='+encodeURIComponent(clSite()),{method:'POST',body:{email:em,password:pw}}).then(function(j){if(j&&j.access_token){cSaveSession(j);return {session:true}}return {session:false,user:j&&(j.user||j)}})},
+  signUp:function(em,pw){return clCall('/auth/v1/signup?redirect_to='+encodeURIComponent(clSite()),{method:'POST',body:{email:em,password:pw,data:{emd_consent:CONSENT_V,emd_consent_at:new Date().toISOString()}}}).then(function(j){if(j&&j.access_token){cSaveSession(j);return {session:true}}return {session:false,user:j&&(j.user||j)}})},
   recover:function(em){return clCall('/auth/v1/recover?redirect_to='+encodeURIComponent(clSite()),{method:'POST',body:{email:em}})},
   resend:function(em){return clCall('/auth/v1/resend?redirect_to='+encodeURIComponent(clSite()),{method:'POST',body:{type:'signup',email:em}})},
   setPassword:function(pw){return cToken().then(function(t){return clCall('/auth/v1/user',{method:'PUT',token:t,body:{password:pw}})})},
@@ -135,3 +135,21 @@ function cloudBoot(){cloudReadHash();cloudPaint();
   else if(cUid())setTimeout(cloudCheck,1500);
   document.addEventListener('visibilitychange',function(){if(!cUid())return;if(document.hidden){if(clHash(clCollect())!==cMeta().lastHash)cloudPush()}else cloudCheck()});
   window.addEventListener('online',function(){if(cUid())cloudCheck()})}
+
+/* ---------- قانون حماية البيانات الشخصية العُماني (V272) ----------
+   - حساب جديد: مربع موافقة إلزامي في نموذج «حساب جديد»، وتُحفظ الموافقة في بيانات المستخدم (emd_consent).
+   - حساب قديم لم يوافق على النسخة الحالية من السياسة: شريط «📜 حدّثنا سياسة الخصوصية» بعد 9 ثوانٍ من الفتح.
+   في نسخة التجربة تُحفظ الموافقة محليًا فقط ولا تُكتب على الحساب. */
+var CONSENT_V='pdpl-2026-11-19',CONSENT_K=CLOUD_SANDBOX?'emd_rb_emd272_consent':'emd272_consent';
+function consentLocal(){try{return JSON.parse(lsGet(CONSENT_K)||'null')}catch(e){return null}}
+function consentSave(at){if(!cloudCanWrite())return Promise.resolve();return cToken().then(function(t){return clCall('/auth/v1/user',{method:'PUT',token:t,body:{data:{emd_consent:CONSENT_V,emd_consent_at:at}}})})}
+function consentBar(){if($('emd272Bar'))return;var d=document.createElement('div');d.id='emd272Bar';d.setAttribute('role','status');
+  d.innerHTML='<div>📜 <b>حدّثنا سياسة الخصوصية</b><br>وضّحنا أين تُحفظ بياناتك خارج سلطنة عُمان، ودور الذكاء الاصطناعي، وحقوقك، وفق قانون حماية البيانات الشخصية العُماني. نحتاج موافقتك لمتابعة الحفظ السحابي.</div><div class="r"><a href="/privacy.html" target="_blank" rel="noopener">اقرأ السياسة</a><button type="button">أوافق</button></div>';
+  document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});
+  d.querySelector('button').onclick=function(){var at=new Date().toISOString();lsSet(CONSENT_K,JSON.stringify({v:CONSENT_V,at:at,pending:1}));d.remove();
+    consentSave(at).then(function(){lsSet(CONSENT_K,JSON.stringify({v:CONSENT_V,at:at,synced:1}))},function(){})}}
+function consentCheck(){if(!cSession())return;var L=consentLocal();if(L&&L.v===CONSENT_V&&(L.synced||CLOUD_SANDBOX))return;
+  cToken().then(function(t){return clCall('/auth/v1/user',{token:t})}).then(function(u){var m=(u&&u.user_metadata)||{};
+    if(m.emd_consent===CONSENT_V){lsSet(CONSENT_K,JSON.stringify({v:CONSENT_V,at:m.emd_consent_at,synced:1}));return}
+    if(L&&L.v===CONSENT_V){consentSave(L.at).then(function(){lsSet(CONSENT_K,JSON.stringify({v:CONSENT_V,at:L.at,synced:1}))},function(){});return}
+    var n=0;(function wait(){if($('sheets').children.length&&n++<20){setTimeout(wait,3000);return}consentBar()})()},function(){})}

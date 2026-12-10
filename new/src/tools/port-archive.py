@@ -18,6 +18,7 @@ js=cut(js,"if(document.readyState==='loading')document.addEventListener('DOMCont
 # التجربة: لا كتابة في قاعدة الأرشيف المشتركة مع التطبيق الحالي
 js=cut(js,"function archiveNow(manual){\n  if(running)return 0;","function archiveNow(manual){\n  if(PH.coBlock()){if(manual)throw new Error('الأرشفة تعمل بعد نشر النسخة الجديدة (نسخة تجربة).');return 0}\n  if(running)return 0;")
 js=cut(js,"function restoreOrder(k){","function restoreOrder(k){\n  if(PH.coBlock())throw new Error('الإرجاع يعمل بعد نشر النسخة الجديدة (نسخة تجربة).');")
+js=cut(js,"async function importAll(arr,mainOrders){","async function importAll(arr,mainOrders){\n  if(PH.coBlock())throw new Error('تعديل الأرشيف يعمل بعد نشر النسخة الجديدة (نسخة تجربة).');")
 js=cut(js,"async function reconcile(){","async function reconcile(){\n  if(PH.coBlock())return;")
 js=cut(js,"function rebuildPhones(){if(rebuilding)return rebuilding;","function rebuildPhones(){if(rebuilding)return rebuilding;if(PH.coBlock())return Promise.resolve();")
 for bad in ['setInterval','MutationObserver','fetch(']:

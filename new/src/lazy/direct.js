@@ -210,6 +210,7 @@ function cashIn(s0,e0){
 }
 
 /* ---------- طباعة الفاتورة / PDF ---------- */
+function n273(s){var its=arr(s.items).map(function(i){return {name:String(i.name),qty:num(i.qty),price:num(i.price),net:num(i.net)||num(i.qty)*num(i.price),sku:String(i.sku||i.barcode||i.code||''),ret:retQty(s,i.name)}});var sub=num(s.subtotal)||its.reduce(function(a,i){return a+i.net},0),nt=netTotal(s),ps=arr(s.payments),m=ps.length===1?ps[0].method:(ps.length?'mixed':'');function ml(k){return k==='exchange'?'رصيد مرتجع (استبدال)':String(METHODS[k]||k).replace(/^\S+\s/,'')}return {kind:'sale',id:s.id,date:new Date(s.at),cust:{name:String(s.customer&&s.customer.name||''),phone:String(s.customer&&s.customer.phone||''),addr:''},items:its,subtotal:sub,discount:num(s.discount),ship:0,shipNote:'',shipCo:'',total:nt,paid:Math.min(paidOf(s),nt),remaining:remainingOf(s),method:m==='mixed'?'دفع مقسّم':(m?ml(m):''),pays:ps.length>1||ps.some(function(p){return p.type==='collect'})?ps.map(function(p){return {l:ml(p.method)+(p.type==='collect'?' (تحصيل)':''),at:fdt(p.at),amt:num(p.amount)}}):[],ops:arr(s.ops).map(function(o){return {l:o.type==='void'?'إلغاء الفاتورة':(o.exTo?'استبدال':'مرتجع'),at:fdt(o.at),amt:num(o.value)}}),note:String(s.note||''),cashier:String(s.by&&s.by.name||''),status:statusOf(s)==='void'?'void':''}}
 function invoiceHtml(s){
   var rows=s.items.map(function(i){var rq=retQty(s,i.name);return '<tr><td>'+esc(i.name)+(rq>0?' <small>(مرتجع '+rq+')</small>':'')+'</td><td>'+i.qty+'</td><td>'+fmt(i.price)+'</td><td>'+fmt(i.net)+'</td></tr>'}).join('');
   var pays=arr(s.payments).map(function(p){return '<tr><td>'+esc(String(METHODS[p.method]||p.method).replace(/^\S+\s/,''))+(p.type==='collect'?' (تحصيل)':'')+'</td><td colspan="2">'+esc(fdt(p.at))+'</td><td>'+fmt(p.amount)+'</td></tr>'}).join('');
@@ -223,7 +224,7 @@ function invoiceHtml(s){
    +'<tr><td colspan="3">المدفوع</td><td>'+fmt(paidOf(s))+'</td></tr><tr><td colspan="3">المتبقي</td><td>'+fmt(remainingOf(s))+'</td></tr></table>'
    +(s.note?'<div class="c">ملاحظة: '+esc(s.note)+'</div>':'')+'<div class="f">شكرًا لتعاملكم · '+esc(storeName())+'</div></div></body></html>';
 }
-function printSale(s){
+function printSale(s){if(window.EMDInvV273){try{EMDInvV273.print(n273(s));return}catch(e){console.warn('V273',e)}}
   try{
     var old=$('emd113Frame');if(old)old.remove();
     var f=document.createElement('iframe');f.id='emd113Frame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0';
@@ -528,7 +529,7 @@ function invoiceCanvas(s){
   txt('شكرًا لتسوّقكم معنا 🌷',W/2,H-60,30,'bold','#111827','center');
   return cv;
 }
-function invoiceImage(id){
+function invoiceImage(id){var s273=saleById(id);if(s273&&window.EMDInvV273){try{EMDInvV273.open(n273(s273));return}catch(e){console.warn('V273',e)}}
   var s=saleById(id);if(!s)return;var cv=invoiceCanvas(s);
   cv.toBlob(function(blob){if(!blob){toast('تعذّر إنشاء الفاتورة');return}showImg(s,blob)},'image/png');
 }

@@ -7,6 +7,7 @@ function customersHtml(){
   var shown=list.slice(0,state.limit);
   if(srt==='phone')list.sort(function(a,b){return String(a.phone).localeCompare(String(b.phone))});
   return '<div class="chead"><div><h2 class="ptitle">👤 العملاء</h2><p class="psub">ملف سريع لكل عميل وسجل طلباته.</p></div><button class="btn dark" data-act="cManage">➕ إدارة العملاء</button></div>'+
+    '<button type="button" class="e260-entry" data-act="bulk"><span class="ic">📣</span><span><b>رسالة جماعية</b><small>أرسل عرضًا أو تنبيهًا لمجموعة من عملائك</small></span><span class="go">‹</span></button>'+
     '<div class="kpis"><div class="kpi"><b>'+customersIndex().length+'</b><span>إجمالي العملاء</span></div><div class="kpi"><b>'+rep+'</b><span>عملاء متكررون</span></div><div class="kpi"><b>'+ords+'</b><span>إجمالي الطلبات</span></div><div class="kpi"><b>'+act+'</b><span>طلبات نشطة</span></div></div>'+
     '<div class="search">🔎<input id="cq" type="search" placeholder="ابحث بالاسم أو الرقم أو المكان" value="'+esc(state.cq||'')+'" autocomplete="off"></div>'+
     '<select class="in" id="csort" style="margin-bottom:10px">'+[['recent','الأحدث نشاطًا'],['most','الأكثر طلبات'],['name','الاسم أبجديًا'],['phone','رقم الهاتف']].map(function(x){return '<option value="'+x[0]+'"'+(srt===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>'+

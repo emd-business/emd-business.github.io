@@ -22,7 +22,7 @@ function startEmpty(){adopt({orders:[],products:[],customers:[]},'new');try{POS_
 /* عامل الخدمة (sw.js في جذر الموقع): يُسجَّل فقط عندما تعمل هذه الصفحة في الجذر (بعد النشر)؛ في /new/ يبقى عامل التطبيق الحالي */
 if('serviceWorker' in navigator&&/^\/(index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){})}catch(e){}})}
 langBoot();icApply();boot();lkBoot();bkBoot();lookBoot();if(stCfgOn())stLoad().catch(function(){});cloudBoot();storeBoot();puBoot();
-setTimeout(function(){nfLoad().then(nfBadge,function(){})},900);setTimeout(trBoot,2500);setTimeout(function(){setLoad().catch(function(){})},2000);setTimeout(archRefresh,2500);setTimeout(trEnsureAll,3000);
+setTimeout(function(){nfLoad().then(nfBadge,function(){})},900);setTimeout(trBoot,6000);setTimeout(consentCheck,9000);setTimeout(trPill,2500);setTimeout(function(){setLoad().catch(function(){})},2000);setTimeout(archRefresh,2500);setTimeout(trEnsureAll,3000);
 setInterval(function(){coTick();lkTick();lookTick();bkTick();cloudTick();storeTick();trTick();puTick();supTick();archTick();archAutoTick();if(!$('sheets').children.length)closingTick();},10000);
 /* الساعة في الرئيسية: الثواني كل ثانية مثل V88 (تحديث نص فقط) */
 setInterval(function(){if(document.hidden||state.view!=='home')return;var c=document.querySelector('#view .clock');if(!c)return;var n=new Date(),h=n.getHours();c.innerHTML='<bdi>'+pad(h%12||12)+':'+pad(n.getMinutes())+'<span class="s">:'+pad(n.getSeconds())+'</span></bdi> <span>'+(h<12?'ص':'م')+'</span>'},1000);

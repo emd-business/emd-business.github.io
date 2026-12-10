@@ -36,16 +36,24 @@ function waSheet(o){
   if(!waPhone(cphone(o))){toast('لا يوجد رقم للعميل');return}
   var k=waTypeFor(o),edited=false;
   var d=openSheet('<div class="sh"><div><h3>💬 رسالة واتساب</h3><small>'+esc(onum(o))+' · '+esc(cname(o)||cphone(o))+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
-    '<div class="chips" id="waChips"></div><textarea class="in msg" id="waTa"></textarea>'+
+    '<div class="chips" id="waChips"></div><div id="waNote" class="note"></div><textarea class="in msg" id="waTa"></textarea>'+
     '<label class="chk" style="margin:8px 0"><input type="checkbox" id="waKeep"> احفظ تعديلي رسالةً دائمة لهذا النوع</label>'+
     '<div class="foot"><button class="btn green" id="waGo">💬 إرسال في واتساب</button><button class="btn" data-act="close">إلغاء</button></div>');
   function paint(){d.querySelector('#waChips').innerHTML=WA_TYPES.map(function(t){return '<button type="button" class="chip'+(t.k===k?' on':'')+'" data-wk="'+t.k+'">'+t.t+'</button>'}).join('');$('waTa').value=waText(o,k);edited=false;
-    if(!waLink(o)&&(k==='shipped'||k==='received')&&cloudCanWrite()){var kk=k;trLink(o).then(function(){if(!edited&&k===kk)$('waTa').value=waText(o,k)},function(e){toast(e.message)})}}
+    if(!waLink(o)&&(k==='shipped'||k==='received')&&cloudCanWrite())fetchLink(0);else $('waNote').innerHTML=''}
+  /* V284: تجهيز رابط التتبع: محاولة تلقائية ثانية بعد 1.5 ثانية، ثم زر «🔄 أعد المحاولة»، وتذكير إذا أُرسلت الرسالة بلا رابط */
+  function fetchLink(n){var kk=k,nt=$('waNote');nt.className='note';nt.textContent='⏳ جارٍ تجهيز رابط التتبع…';
+    trLink(o,n?{force:true}:null).then(function(){nt.textContent='';var ta=$('waTa');if(!edited&&k===kk)ta.value=waText(o,k);else if(waLink(o)&&ta.value.indexOf(waLink(o))<0)ta.value=ta.value.replace(/\s+$/,'')+'\n\n🔗 تابع طلبك:\n'+waLink(o)},
+      function(e){var c=e&&e.code;if(!n&&c!=='rate_limited'&&c!=='offline'){setTimeout(function(){if(d.isConnected)fetchLink(1)},1500);return}
+        nt.className='note warn';nt.innerHTML='⚠️ تعذّر تجهيز رابط التتبع'+(e&&e.message?': '+esc(String(e.message).split('\n')[0]):'.')+' <button type="button" class="btn" id="waRetry">🔄 أعد المحاولة</button><small> أو أرسل الرسالة بدون رابط، وسنذكّرك بإرساله لاحقًا.</small>';
+        if(k==='shipped'||k==='received'){o.trackingLinkPending=o.trackingLinkPending||Date.now();save()}})}
   d.addEventListener('click',function(e){var c=e.target.closest('[data-wk]');if(c){if(edited&&!confirm('تغيير نوع الرسالة يلغي تعديلك. هل تريد المتابعة؟'))return;k=c.dataset.wk;paint();return}
-    if(e.target.id==='waGo'){var txt=$('waTa').value;
+    if(e.target.id==='waRetry'){fetchLink(1);return}
+    if(e.target.id==='waGo'){var txt=$('waTa').value,ln=waLink(o);
+      if(ln&&txt.indexOf(ln)>=0){delete o.trackingLinkPending;o.trackingLinkSentAt=Date.now()}else if(k==='shipped'||k==='received')o.trackingLinkPending=o.trackingLinkPending||Date.now();
       if($('waKeep').checked){var s=waSaved(WA_KEY);s[k]={enabled:true,text:txt};lsSet(WA_KEY,JSON.stringify(s));toast('💾 حُفظت الرسالة لهذا النوع')}
       if(!Array.isArray(o.waLog))o.waLog=[];o.waLog.push({k:k,at:new Date().toISOString()});save();
-      waOpen(o,false,txt);closeSheet(d)}});
+      waOpen(o,false,txt);closeSheet(d);trPill()}});
   d.addEventListener('input',function(e){if(e.target.id==='waTa')edited=true});
   paint();
 }

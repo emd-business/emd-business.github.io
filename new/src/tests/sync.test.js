@@ -47,4 +47,11 @@ d.products[0].stock=3;A.syStamp(d,null,3000);eq(d.products[0]._u,100,'تغيّر
 let known=A.syStamp(d,null,3000);d.customers=[];A.syStamp(d,known,4000);eq(d._tomb179,{c:{'9911':4000}},'حذف العميل يُسجَّل');
 // 13) مفاتيح الإعدادات الجانبية
 const f=A.fnv;eq(A.syMergeKeys({x:'1',y:'L'},{x:'2',y:'R'},{x:f('1'),y:f('0')},{y:5},{y:9}),{x:'2',y:'R'},'المفاتيح: تغيير الآخر ثم الأحدث');
+// 14) V285: طلب مشحون في جهاز لا يرجع «قيد التجهيز» من جهاز متأخر حتى لو كان تعديله أحدث
+L=C(base0);R=C(base0);L.orders[0].status='shipped';L.orders[0].shippedAt='2026-12-01T10:00:00Z';L.orders[0]._u=500;L.orders[0].history=[{status:'shipped',at:'2026-12-01T10:00:00Z'}];
+R.orders[0].status='packing';R.orders[0]._u=600;R.orders[0].trackingUid='x';R.orders[0].history=[{status:'packing',at:'2026-12-01T09:00:00Z'}];
+r=A.syMerge(L,R,{base:B});eq([r.db.orders[0].status,r.db.orders[0].history.length],['shipped',2],'المشحون لا يرجع لحالة أقدم');
+// 15) V285: الإرجاع اليدوي بعد الشحن يُحترم
+R.orders[0].history=[{status:'packing',at:'2026-12-01T11:00:00Z'}];
+eq(A.syMerge(L,R,{base:B}).db.orders[0].status,'packing','الإرجاع اليدوي بعد الشحن يبقى');
 console.log(fail?'❌':'✅','المزامنة:',pass,'ناجح،',fail,'فاشل');process.exit(fail?1:0);

@@ -19,7 +19,7 @@ function clHtml(){var v=clView,h='';
     h=clHead('☁️ حسابك في EMD Business','بحساب واحد تُحفظ بياناتك في السحابة تلقائيًا، وتفتحها من أي جهاز.')+(CLOUD_SANDBOX?CL_SBX_NOTE:'')+
       '<div class="chips"><button type="button" class="chip'+(su?'':' on')+'" data-cv="login">تسجيل الدخول</button><button type="button" class="chip'+(su?' on':'')+'" data-cv="signup">حساب جديد</button></div>'+
       '<form id="clForm"><label class="f" for="clEmail">البريد الإلكتروني</label><input class="in" id="clEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" value="'+esc(clEmail)+'">'+
-      clPw('clPw','كلمة المرور'+(su?' (8 أحرف أو أكثر)':''),su?'new-password':'current-password')+(su?clPw('clPw2','أعد كتابة كلمة المرور','new-password'):'')+
+      clPw('clPw','كلمة المرور'+(su?' (8 أحرف أو أكثر)':''),su?'new-password':'current-password')+(su?clPw('clPw2','أعد كتابة كلمة المرور','new-password')+'<label class="emd272-ok"><input type="checkbox" id="clOk"> <span>قرأتُ <a href="/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> وأوافق على حفظ بياناتي ومعالجتها لدى مزوّدي الخدمة خارج سلطنة عُمان كما توضّح السياسة.</span></label>':'')+
       '<div class="foot"><button type="submit" class="btn dark" data-ck="go">'+(su?'إنشاء الحساب':'دخول')+'</button></div></form>'+
       (su?'':'<button type="button" class="lnk" data-cv="forgot">نسيت كلمة المرور؟</button>')+'<div class="cmsg" id="clMsg"></div>'+
       '<p class="note">🔒 بياناتك محفوظة في حسابك، ولا يستطيع غيرك الاطلاع عليها.</p>'}
@@ -51,6 +51,7 @@ function clClick(e){var eye=e.target.closest('[data-eye]');if(eye){var i=clBox.q
     if(vw==='forgot'){clBusy(true);clAuth.recover(clEmail).then(function(){clBusy(false);cloudMsg('ok','📧 إن كان البريد مسجّلًا فسيصلك رابط خلال دقيقة. افتحه من الجهاز نفسه.')}).catch(function(x){clBusy(false);cloudMsg('err',x.message)});return}
     var p1=clVal('clPw'),p2=clVal('clPw2');
     if(p1.length<8){cloudMsg('err','يجب أن تكون كلمة المرور 8 أحرف أو أكثر.');return}if(!/\d/.test(p1)||!/\D/.test(p1)){cloudMsg('err','اجعل كلمة المرور تجمع بين الحروف والأرقام.');return}if(p1!==p2){cloudMsg('err','كلمتا المرور غير متطابقتين.');return}
+    if(vw==='signup'&&!($('clOk')&&$('clOk').checked)){cloudMsg('err','للمتابعة، وافق على سياسة الخصوصية.');return}
     clBusy(true);
     if(vw==='signup'){clAuth.signUp(clEmail,p1).then(function(r){clBusy(false);if(r.session)return clAfterLogin();if(r.user&&Array.isArray(r.user.identities)&&!r.user.identities.length){cloudMsg('err',CL_ERR.user_already_exists);return}clView='sent';clPaintSheet()}).catch(function(x){clBusy(false);cloudMsg('err',x.message)});return}
     clAuth.setPassword(p1).then(function(){clBusy(false);if(vw==='newpw'){closeSheet(clBox);cloudCheck();toast('✅ تغيّرت كلمة المرور وأنت مسجّل الدخول')}else cloudMsg('ok','✅ تغيّرت كلمة المرور.')}).catch(function(x){clBusy(false);cloudMsg('err',x.message)});return}

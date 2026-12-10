@@ -1,5 +1,6 @@
 lib/store.js
 lib/util.js
+lib/alpha.js
 lib/ui.js
 lib/orders.js
 lib/products.js

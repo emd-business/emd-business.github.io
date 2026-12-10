@@ -210,6 +210,11 @@ label.f em{color:var(--bad);font-style:normal}
 .scard{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:start;font:inherit;cursor:pointer}.scard .ic{font-size:22px}.scard small{display:block;color:var(--muted,#64748b);font-size:12px}.scard>span:nth-child(2){flex:1}.scard .n{font-size:20px}.scard.on{border-color:#c9a227;background:#fffbeb}
 .tag.ok{background:#ecfdf5;color:#065f46}.tag.gold{background:#fffbeb;color:#92400e}
 .cltxt{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;margin:8px 0;max-height:40vh;overflow:auto}
+.ib-ck{display:flex;align-items:center;justify-content:center;width:40px}.ib-ck input{width:22px;height:22px}
+
+.ib-arch{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff7e0;border:1px solid #e9c46a;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
+.trpend{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;display:flex;gap:8px;align-items:center;max-width:92vw;background:#fff7e0;border:1px solid #e9c46a;color:#5b4300;border-radius:999px;padding:8px 10px 8px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.12);cursor:pointer}.trpend .x{border:0;background:transparent;font-size:14px;cursor:pointer;color:#5b4300}
+.note.warn{color:#8a5a00}
 .btn.glow{box-shadow:0 0 0 3px #f5d27a,0 0 16px rgba(201,162,39,.55);animation:emdGlow 1.6s ease-in-out infinite}@keyframes emdGlow{50%{box-shadow:0 0 0 3px #f5d27a,0 0 4px rgba(201,162,39,.2)}}@media (prefers-reduced-motion:reduce){.btn.glow{animation:none}}
 .aib{width:100%;margin:2px 0 10px;background:var(--soft)}.aib.on{background:linear-gradient(135deg,#0b1f3a,#1d3a66);color:#f5d27a;border-color:#c9a227}
 .aicard{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #bcd0f5;color:#0b1f3a;font-size:13px;font-weight:700;line-height:1.8}.aicard .btn{margin-top:6px;padding:6px 12px}.aiu{display:inline-block;background:#fff7d6;border-radius:6px;padding:0 6px;margin:2px;color:#7a5600}
@@ -308,6 +313,24 @@ details.more summary{font-weight:800;padding:8px 0;cursor:pointer}
 .e137-fee{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid #e3e8ef;border-radius:12px;background:#f8fafc}.e137-fee span{font-weight:800;font-size:14px;margin-inline-end:auto}.e137-fee button{border:1px solid #cfd6e0;background:#fff;color:#18202a;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px;flex:0 0 auto}.e137-fee button.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .emd98-lang{border:1px solid var(--line,#e4e8ef);background:var(--card,#fff);color:var(--text,#18202a);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
 body:not(.hopen) .hbtns .hx,body:not(.hopen) .hbtns #emd108Chip{display:none!important}.hbtns .wactl{flex-basis:100%;background:#128c7e!important;color:#fff!important;border:0!important;padding:11px 14px!important}.hbtns .lgout{color:#b42318!important;background:#fff5f5!important;border-color:#f3c7c7!important}#hReload{background:var(--card,#fff)!important;min-width:44px}#hReload.spin span{display:inline-block;animation:hspin .8s linear infinite}@keyframes hspin{to{transform:rotate(360deg)}}#hMore{background:var(--card,#fff)!important}body.hopen #hMore{background:var(--soft)!important}
+/* V260 زر «📣 رسالة جماعية» في صفحة العملاء */
+.e260-entry{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:13px 15px;border:1px solid #e6d7a8;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#fff);color:#0f1f3d;cursor:pointer;text-align:right;font:inherit;box-shadow:0 4px 14px rgba(15,31,61,.06)}
+.e260-entry .ic{width:42px;height:42px;border-radius:12px;background:#0f1f3d;color:#fff;display:grid;place-items:center;font-size:21px;flex:none}
+.e260-entry b{display:block;font-size:16px}
+.e260-entry small{display:block;color:#6b7280;font-size:12.5px;margin-top:2px}
+.e260-entry .go{margin-inline-start:auto;color:#b8902a;font-size:20px}
+/* V272 موافقة سياسة الخصوصية */
+.emd272-ok{font-weight:400!important;display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.7;color:#334155;cursor:pointer}
+.emd272-ok input{width:18px;height:18px;margin-top:3px;flex:0 0 auto;accent-color:#1e3a5f}
+.emd272-ok a{color:#1d4ed8;text-decoration:underline}
+#emd272Bar{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;max-width:520px;margin:0 auto;background:#0f2742;color:#fff;border:1px solid #c8a24a;border-radius:16px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.7;transform:translateY(20px);opacity:0;transition:.25s}
+#emd272Bar.on{transform:none;opacity:1}
+#emd272Bar b{color:#f2d27a}
+#emd272Bar .r{display:flex;gap:8px;margin-top:10px}
+#emd272Bar a,#emd272Bar button{flex:1;text-align:center;border-radius:11px;padding:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+#emd272Bar a{background:transparent;color:#f2d27a;border:1px solid #c8a24a}
+#emd272Bar button{background:#c8a24a;color:#0f2742;border:0}
+@media(prefers-color-scheme:dark){.emd272-ok{color:#cbd5e1}}
 </style>
 </head>
 <body>

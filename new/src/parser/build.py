@@ -1,7 +1,8 @@
 import re,sys
-S='/mnt/project-files/emd-rebuild/src/parser/'
+import os
+S=os.path.dirname(os.path.abspath(__file__))+'/'
 v104=open(S+'v104.html',encoding='utf-8').read().split('\n')
-e232=open('/mnt/project-files/emd-v235/build/ext235.html',encoding='utf-8').read().split('\n')  # V235 = V232 + books-template/junk-alias fixes
+e232=open(S+'ext298.html',encoding='utf-8').read().split('\n')  # كتلة V232 من التطبيق الحي V298 (= V235 + V258: بقية سطر المنتج ليست ملاحظة)
 def _ln(pfx,frm=0):
     for i in range(frm,len(e232)):
         if e232[i].startswith(pfx):return i
@@ -20,6 +21,7 @@ core=core.replace("function $(id){return document.getElementById(id)}\n","")
 core=core.replace("function prods(){try{return ((window.db&&window.db.products)||[]).map(function(p){return String(p&&p.name||'').trim()}).filter(Boolean)}catch(e){return []}}","function prods(){try{return prodKeys()}catch(e){return []}}")
 assert 'prodKeys()' in core
 core=core.replace('window.EMDPlacesV104','PL')
+core=core.replace("(window.db&&db.products||[])","((CFG.prods&&CFG.prods())||[])")  # V258
 assert core.count('function findMentions(line){')==1
 core=core.replace('function findMentions(line){','''function findMentions(line){var r=findMentions0(line);if(r.M.length){var keep=r.M.filter(function(m){var w=r.T.slice(m.i,m.j).map(function(t){return tokNorm(t).replace(/^و(?=\\S{2})/,'')}).filter(function(t){return t&&!/^\\d+$/.test(t)&&!QW[t]&&!UNIT1.test(t)});return !(w.length&&w.every(function(t){return PLWORD(t)||PLWORD(t.replace(/^لل(?=\\S{3})/,'ال').replace(/^ل(?=\\S{3})/,''))||PLEN.test(t)}))});if(keep.length!==r.M.length){r.M.forEach(function(m){if(keep.indexOf(m)<0)for(var x=m.i;x<m.j;x++)r.used[x]=0});r.M=keep}}return r}
 function findMentions0(line){''')

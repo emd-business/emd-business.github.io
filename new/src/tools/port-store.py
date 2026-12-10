@@ -1,4 +1,4 @@
-import re,json
+import re,json,os
 s=open('/home/user/emd-business.github.io/index.html',encoding='utf-8').read()
 def script(i):return re.search(r'<script id="'+re.escape(i)+r'"[^>]*>(.*?)</script>',s,re.S).group(1)
 def style(i):return re.search(r'<style id="'+re.escape(i)+r'"[^>]*>(.*?)</style>',s,re.S).group(1)
@@ -92,7 +92,12 @@ x=rep(x,"document.getElementById('emdOrderBodyV26')","document.getElementById('f
 assert 'setInterval' not in x and 'openOrderV26' not in x
 print('V247',len(x))
 mods.append('/* ===== V247 product customization ===== */\n'+x)
-css='\n'.join(style(i) for i in ['EMD-V245-new','EMD-V246-dz-css','EMD-V173-quick-css','EMD-V411-store-css','EMD-V413-store-css','emd414-css','emd415-css','EMD-V150-design-css','EMD-V166-thumbs','EMD-V208-picker-css','EMD-V209-modal-fix','EMD-V215-css'])
+# ----- V266 رسوم التوصيل عند العميل (تظهر / للمندوب / يحددها المتجر)، V283 «📌 تثبيت اللون»، V295 طريقة الاستلام وشركة التوصيل -----
+x=script('EMD-V266-fee');x=rep(x,"var K='emd266_fee';","var K=EMDH.lk('emd266_fee');");mods.append('/* ===== EMD-V266-fee ===== */\n'+x)
+x=script('EMD-V283-lock');mods.append('/* ===== EMD-V283-lock ===== */\n'+x)
+x=script('EMD-V295-dco');x=rep(x,"var K='emd295_dl';","var K=EMDH.lk('emd295_dl');");mods.append('/* ===== EMD-V295-dco ===== */\n'+x)
+for i in ['EMD-V266-fee','EMD-V283-lock','EMD-V295-dco']:print(i,'SI',mods[-1].count('setInterval'))
+css='\n'.join(style(i) for i in ['EMD-V245-new','EMD-V246-dz-css','EMD-V173-quick-css','EMD-V411-store-css','EMD-V413-store-css','emd414-css','emd415-css','EMD-V150-design-css','EMD-V166-thumbs','EMD-V208-picker-css','EMD-V209-modal-fix','EMD-V215-css','EMD-V266-css','emd-v266-css','EMD-V283-lock-css','emd-v283-css','EMD-V295-css'])
 css+='\n'+v247css
 head='''/* «🛍️ متجري»: منشئ المتجر وطلباته. يُحمَّل عند الحاجة فقط.
    نُقل من التطبيق الحالي كوحدة واحدة، مع ربطه بالتطبيق الجديد عبر EMDH، وبلا نسخة مضمّنة من صفحة المتجر:
@@ -107,5 +112,5 @@ for k in ['emd225_rc','emd415_rej','emd_v72_customer_events','emd173_quick','emd
     body=body.replace("localStorage.getItem('"+k+"'","localStorage.getItem(EMDH.lk('"+k+"')").replace("localStorage.setItem('"+k+"'","localStorage.setItem(EMDH.lk('"+k+"')")
 assert not re.search(r"localStorage\.(setItem|removeItem)\('",body),re.findall(r"localStorage\.(?:setItem|removeItem)\('[^']*'",body)
 out=head+body+'\n})();\n'
-open('/mnt/project-files/emd-rebuild/src/lazy/store.js','w',encoding='utf-8').write(out)
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lazy','store.js'),'w',encoding='utf-8').write(out)
 print('store.js',len(out))

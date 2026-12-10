@@ -9,3 +9,7 @@ function customersIndex(){
   index();CX={ix:IX,list:list,map:m};return list;
 }
 function custByKey(k){customersIndex();return CX.map[k]}
+
+/* «📣 رسالة جماعية» (V260): وحدة عند الطلب lazy/bulk.js تُبنى بـ tools/port-bulk.py */
+var BULK_P=null;
+function bulkOpen(){if(!BULK_P){window.EMDPosH=window.EMDPosH||posHelpers();BULK_P=loadScript('bulk.js?v=1').catch(function(e){BULK_P=null;throw e})}BULK_P.then(function(){window.EMDBulkV260.open()},function(){toast('تعذّر فتح الرسالة الجماعية. تحقّق من الاتصال.')})}

@@ -33,4 +33,9 @@ function quickLabel(id){if(findOrder(id))lbRun(function(){EMDLabelDesignV423.qui
 function quickLabelSettings(){lbRun(function(){EMDQuickV424.open()})}
 /* إظهار زر «🏷️ ملصق» في البطاقة و«🏷️ ملصق سريع» في نافذة الطلب (V424) */
 function qlOpt(){var d={};try{d=JSON.parse(POS_LS.getItem('emd424_quick')||'{}')||{}}catch(e){}return {card:d.card!==false,modal:d.modal!==false}}
-function openInvoice(id){var o=findOrder(id);if(o)withDocs(function(D){D.invoice(o)})}
+/* الفاتورة بتصميم التاجر (V273/V286/V287): lazy/invoice.js، والبيانات من «المالية» (n273) كما في التطبيق الحالي */
+var INV_P=null;
+function invLoad(){if(window.EMDInvV273)return Promise.resolve(window.EMDInvV273);if(INV_P)return INV_P;window.EMDPosH=window.EMDPosH||posHelpers();
+  INV_P=(window.EMDqr418?Promise.resolve():loadScript('qrcode.js?v=1').catch(function(){})).then(function(){return loadScript('invoice.js?v=1')}).then(function(){if(!window.EMDInvV273)throw new Error('invoice');return window.EMDInvV273},function(e){INV_P=null;throw e});return INV_P}
+function openInvoice(id){var o=findOrder(id);if(!o)return;
+  invLoad().then(function(){return financeLoad()}).then(function(M){M.invoice(oid(o))},function(){withDocs(function(D){D.invoice(o)})})}

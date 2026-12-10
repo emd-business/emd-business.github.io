@@ -1,5 +1,7 @@
 # EMD Business — مكتبة الأكواد
 
+📚 **الدليل الكامل لكل ملف ودالة وطريقة النقل من التطبيق الحي: [LIBRARY.md](LIBRARY.md)** (يُحدَّث بـ `python3 tools/library.py`).
+
 المصدر الوحيد للنسخة الجديدة. لا تعدّل stage1/index.html ولا new/index.html مباشرة: عدّل الملف المناسب هنا ثم شغّل:
 
     sh test-all.sh            # يختبر ثم يبني ../stage1/index.html

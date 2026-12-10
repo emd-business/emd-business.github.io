@@ -42,6 +42,9 @@
         out.push({id:'cust_'+e.id,type:'customer',icon:e.kind==='store'?'🛍️':e.kind==='rating'?'⭐':'📬',title:title,detail:det,ref:e.kind==='store'?'store:'+String(e.id||'').replace(/^store/,''):String(e.orderId||''),priority:e.read?'normal':'high',unread:!e.read,eventId:e.id,meta:(e.read?'تمت المشاهدة · ':'🆕 جديد · ')+new Date(e.at).toLocaleString('ar-OM',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),at:new Date(e.at)});
       });
     }catch(e){}
+    /* V289: تكلفة أعلى من سعر البيع (غالبًا خطأ في الفاصلة العشرية) */
+    try{var C9=window.EMDCost289;if(C9){var bo=C9.orders();if(bo)add(out,'cost','🚨',bo+' طلب تكلفته غلط، والربح طالع أقل من الحقيقي','اضغط إصلاح لتصحيح التكلفة من صفحة الأسعار','cost:fix','high');
+      C9.products().forEach(function(p){add(out,'cost','💸','تكلفة أعلى من سعر البيع',p.name+' — التكلفة '+p.cost+' والسعر '+p.price+' · تأكد من الفاصلة العشرية','cost:p:'+p.name,'high')})}}catch(e){}
     var seen={};out=out.filter(function(x){var k=x.type+'|'+x.ref+'|'+x.title;if(seen[k])return false;seen[k]=1;return true});
     out.sort(function(a,b){var rank={high:0,normal:1,low:2};return ((b.unread?1:0)-(a.unread?1:0))||(rank[a.priority]-rank[b.priority])||((a.type==='customer'&&b.type==='customer')?(b.at-a.at):0)||String(a.title).localeCompare(String(b.title),'ar')});
     state.items=out;return out;
@@ -49,15 +52,15 @@
   function filtered(){return state.items.filter(function(x){return state.filter==='all'||x.type===state.filter})}
   function openOrder(id){NH.openOrder(String(id))}
   /* EMD-V233: عرض جديد — نفس البيانات ونفس المنطق */
-  var G33={customer:'العملاء والمتجر',problem:'تحتاج تدخلًا',late:'متأخرة أكثر من ٤٨ ساعة',ready:'جاهزة للتسليم',stock:'بانتظار توفر المنتجات',inventory:'نقص المخزون',prep:'قيد التجهيز',delivery:'تحتاج متابعة تسليم'};
-  var T33={customer:'العملاء',problem:'مشاكل',late:'متأخر',ready:'جاهز',stock:'بانتظار المنتجات',inventory:'نقص المخزون',prep:'التجهيز',delivery:'التوصيل'};
-  var O33=['customer','problem','late','ready','stock','inventory','prep','delivery'];
+  var G33={cost:'أخطاء في التكلفة',customer:'العملاء والمتجر',problem:'تحتاج تدخلًا',late:'متأخرة أكثر من ٤٨ ساعة',ready:'جاهزة للتسليم',stock:'بانتظار توفر المنتجات',inventory:'نقص المخزون',prep:'قيد التجهيز',delivery:'تحتاج متابعة تسليم'};
+  var T33={cost:'التكلفة',customer:'العملاء',problem:'مشاكل',late:'متأخر',ready:'جاهز',stock:'بانتظار المنتجات',inventory:'نقص المخزون',prep:'التجهيز',delivery:'التوصيل'};
+  var O33=['customer','problem','cost','late','ready','stock','inventory','prep','delivery'];
   var more33={},last33='';
   function ttl33(t){return String(t||'').replace(/^[^؀-ۿA-Za-z0-9#★☆]+/,'')}
   function cnt33(t){return state.items.filter(function(x){return x.type===t}).length}
   function summary(){var box=document.getElementById('emdNotifySummaryV317');if(!box)return;var a=state.items,high=a.filter(function(x){return x.priority==='high'}).length,nw=a.filter(function(x){return x.unread}).length;box.innerHTML=[['high','عاجل',high],['customer','جديد',nw],['all','الإجمالي',a.length]].map(function(x){return '<button type="button" class="emd317-card" data-filter="'+x[0]+'"><b>'+x[2]+'</b><span>'+esc(x[1])+'</span></button>'}).join('');box.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){state.filter=b.getAttribute('data-filter');render()}})}
   function tabs(){var box=document.getElementById('emdNotifyTabsV317');if(!box)return;var high=state.items.filter(function(x){return x.priority==='high'}).length;var defs=[['all','الكل',state.items.length],['high','عاجل',high]].concat(O33.filter(function(t){return cnt33(t)||state.filter===t}).map(function(t){return [t,T33[t],cnt33(t)]}));box.innerHTML=defs.map(function(d){return '<button type="button" class="emd317-tab '+(state.filter===d[0]?'active':'')+'" data-filter="'+d[0]+'">'+esc(d[1])+'<sup>'+d[2]+'</sup></button>'}).join('');box.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){state.filter=b.getAttribute('data-filter');render();try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}});var on=box.querySelector('.active');if(on&&on.scrollIntoView&&state.filter!=='all'){try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}}
-  function item33(x){var btn=x.ref&&x.type!=='inventory'?'<button type="button" class="emd317-open'+(String(x.ref).indexOf('store:')===0?'':' soft')+'" data-open="'+esc(x.ref)+'">'+(String(x.ref).indexOf('store:')===0?'فتح الطلب':'فتح')+'</button>':'';return '<div class="emd317-item'+(x.priority==='high'?' urg':'')+'"><div class="emd317-icon">'+x.icon+'</div><div class="emd317-body"><div class="emd317-title">'+(x.unread?'<i class="nw"></i>':'')+esc(ttl33(x.title))+'</div><div class="emd317-detail">'+esc(x.detail)+'</div><div class="emd317-meta">'+esc(x.meta||(x.priority==='high'?'يحتاج انتباهًا':'متابعة'))+'</div></div>'+btn+'</div>'}
+  function item33(x){var btn=x.ref&&x.type!=='inventory'?'<button type="button" class="emd317-open'+(String(x.ref).indexOf('store:')===0?'':' soft')+'" data-open="'+esc(x.ref)+'">'+(String(x.ref).indexOf('store:')===0?'فتح الطلب':x.ref==='cost:fix'?'إصلاح':String(x.ref).indexOf('cost:')===0?'تعديل':'فتح')+'</button>':'';var R296=x.type==='customer'&&x.eventId&&String(x.ref).indexOf('store:')!==0&&(x.icon==='⭐'||/💬/.test(x.detail||''));return '<div class="emd317-item'+(x.priority==='high'?' urg':'')+(R296?' rt':'')+'"'+(R296?' data-rate="'+esc(x.eventId)+'"':'')+'><div class="emd317-icon">'+x.icon+'</div><div class="emd317-body"><div class="emd317-title">'+(x.unread?'<i class="nw"></i>':'')+esc(ttl33(x.title))+'</div><div class="emd317-detail">'+esc(x.detail)+'</div><div class="emd317-meta">'+esc(x.meta||(x.priority==='high'?'يحتاج انتباهًا':'متابعة'))+'</div></div>'+btn+'</div>'}
   function mode33(set){var m=document.getElementById('emdNotifyV317'),b=document.getElementById('emdNotifyModeV233');var v='dark';try{v=NH.ls.getItem('emd233_notify_mode')||'dark'}catch(e){}if(set){v=v==='dark'?'light':'dark';try{NH.ls.setItem('emd233_notify_mode',v)}catch(e){}}if(m)m.classList.toggle('light',v==='light');if(b){b.textContent=v==='light'?'🌙':'☀️';b.onclick=function(){mode33(1)}}}
   function render(){mode33();build();if(state.filter!==last33){more33={};last33=state.filter;var pn=document.querySelector('#emdNotifyV317 .emd317-panel');if(pn)pn.scrollTop=0}summary();tabs();var box=document.getElementById('emdNotifyListV317');if(!box)return;var f=state.filter,h='';
     var types=(f==='all'||f==='high')?O33:[f];
@@ -66,6 +69,7 @@
     if(!h)h='<div class="emd317-empty">✅ لا توجد تنبيهات ضمن هذا القسم.</div>';
     box.innerHTML=h;
     box.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){close();openOrder(b.getAttribute('data-open'))}});
+    box.querySelectorAll('[data-rate]').forEach(function(c){c.onclick=function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('button'))return;try{window.EMDRate296.open(c.getAttribute('data-rate'))}catch(e){}}});
     box.querySelectorAll('.emd317-gh [data-filter]').forEach(function(b){b.onclick=function(){state.filter=b.getAttribute('data-filter');render()}});
     box.querySelectorAll('[data-more]').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-more');more33[t]=+b.getAttribute('data-lim')+(f===t?20:10);render()}});
   }

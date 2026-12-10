@@ -30,8 +30,12 @@ document.addEventListener('click',function(e){
     case 'togglePin':setPin(id,!pinned()[id]);closeSheet();refreshList();break;
     case 'setSt':{var o3=findOrder(id);closeSheet();if(o3)moveOrder(o3,b.dataset.st);break}
     case 'ptab':state.ptab=b.dataset.t;state.sel={};refreshPrep();window.scrollTo(0,0);break;
-    case 'selOne':{state.sel=state.sel||{};if(b.checked)state.sel[id]=1;else delete state.sel[id];refreshPrep();break}
-    case 'selNone':state.sel={};refreshPrep();break;
+    case 'selOne':{state.sel=state.sel||{};if(b.checked)state.sel[id]=1;else delete state.sel[id];if(state.view==='orders')selRefresh();else refreshPrep();break}
+    case 'selMode':state.selMode=!state.selMode;state.sel={};render();break;
+    case 'selShown':{state.sel={};filtered().slice(0,state.limit).forEach(function(o){state.sel[oid(o)]=1});render();break}
+    case 'bulkActs':bulkActsSheet();break;
+    case 'exportSel':exportSel();break;
+    case 'selNone':state.sel={};if(state.view==='orders')render();else refreshPrep();break;
     case 'selAllPrep':case 'selAllShip':case 'selAllRecv':{var LL=prepLists(),arr=act==='selAllPrep'?LL.ready.concat(LL.packing.filter(function(x){return x.packed!==true})):act==='selAllShip'?LL.toShip:LL.shipped;state.sel={};arr.forEach(function(x){state.sel[oid(x)]=1});refreshPrep();break}
     case 'packOpen':packSheet(id);break;
     case 'shipOpen':shipSheet(id?[id]:selIds());break;
@@ -67,6 +71,7 @@ document.addEventListener('click',function(e){
     case 'cNew':{var cn=custByKey(ck(b));closeSheet();newOrder();if(cn){$('fPhone').value=cn.phone;$('fName').value=cn.name||'';$('fPlace').value=cn.place||'';$('fPlace').dispatchEvent(new Event('input',{bubbles:true}))}break}
     case 'cAll':{var ca=custByKey(ck(b));closeSheet();state.view='orders';state.filter='all';state.q=ca?phoneKey(ca.phone):'';state.limit=30;render();window.scrollTo(0,0);break}
     case 'store':closeSheetIfMenu(b);storeOpen();break;
+    case 'bulk':closeSheetIfMenu(b);bulkOpen();break;
     case 'push':closeSheetIfMenu(b);pushSheet();break;
     case 'support':closeSheetIfMenu(b);supportOpen();break;
     case 'direct':closeSheetIfMenu(b);directOpen('new');break;
@@ -80,6 +85,7 @@ document.addEventListener('click',function(e){
     case 'homeImgDel':if(confirm('حذف صورة الرئيسية؟')){homeImgSet('');closeSheet(b.closest('.sheet'));render()}break;
     case 'quickLink':quickOpen();break;
     case 'archSearch':archWin(($('q')||{}).value||'');break;
+    case 'archOpenId':archWin(b.dataset.id);break;
     case 'storeOrders':storeOrdersOpen();break;
     case 'cloud':closeSheetIfMenu(b);cloudSheet();break;
     case 'headMore':headToggle();break;

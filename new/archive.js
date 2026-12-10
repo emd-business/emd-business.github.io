@@ -146,6 +146,7 @@ function rebuildPhones(){if(rebuilding)return rebuilding;if(PH.coBlock())return 
 /* ---------- تصدير واستيراد مع النسخ الاحتياطية ---------- */
 async function exportAll(){var out=[];await scan(function(r){out.push({order:r.order,archivedAt:r.archivedAt})});return out}
 async function importAll(arr,mainOrders){
+  if(PH.coBlock())throw new Error('تعديل الأرشيف يعمل بعد نشر النسخة الجديدة (نسخة تجربة).');
   if(!Array.isArray(arr)||!arr.length)return 0;
   var main={};(mainOrders||[]).forEach(function(o){main[idOf(o)]=1});
   var recs=arr.filter(function(x){return x&&x.order&&idOf(x.order)&&!main[idOf(x.order)]}).map(function(x){return record(x.order,x.archivedAt)});

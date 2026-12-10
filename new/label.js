@@ -119,10 +119,10 @@ window.EMDFixPaidV137=function(o){o=o||{};var s=String(o.paymentStatus||o.paymen
   if(o.remaining!=null&&o.remaining!=='')return 'مدفوع ✓';
   return 'المبلغ غير محدد'};
 /* 1ب) رسوم التوصيل: مدفوعة / غير مدفوعة — تُحفظ في الطلب (feePaid) والملصق يعلّم الدائرة على حسبها */
-window.EMDFeePaidV137=function(o){var v=String(o&&o.feePaid||'');return v==='paid'||v==='unpaid'?v:''};
+window.EMDFeePaidV137=function(o){var v=String(o&&o.feePaid||'');return v==='paid'||v==='unpaid'||v==='courier'?v:''};
 function EN(){try{return window.EMDLangV98&&EMDLangV98.lang()==='en'}catch(e){return false}}
 function TR137(a,e){return EN()?e:a}
-function feeRow(val,extra){return '<div class="e137-fee" data-e137fee="'+(extra||'')+'"><span>🚚 '+TR137('رسوم التوصيل','Delivery fee')+'</span><button type="button" data-v="paid" class="'+(val==='paid'?'on':'')+'">✓ '+TR137('مدفوعة','Paid')+'</button><button type="button" data-v="unpaid" class="'+(val==='unpaid'?'on':'')+'">'+TR137('غير مدفوعة','Unpaid')+'</button></div>'}
+function feeRow(val,extra){return '<div class="e137-fee" data-e137fee="'+(extra||'')+'"><span>🚚 '+TR137('رسوم التوصيل','Delivery fee')+'</span><button type="button" data-v="paid" class="'+(val==='paid'?'on':'')+'">✓ '+TR137('مدفوعة','Paid')+'</button><button type="button" data-v="unpaid" class="'+(val==='unpaid'?'on':'')+'">'+TR137('غير مدفوعة','Unpaid')+'</button><button type="button" data-v="courier" class="'+(val==='courier'?'on':'')+'">💵 '+TR137('للمندوب','To courier')+'</button></div>'}
 function mark(row,v){[].forEach.call(row.querySelectorAll('button[data-v]'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)})}
 function orders(){try{return (window.db&&Array.isArray(window.db.orders))?window.db.orders:[]}catch(e){return []}}
 function saveDb(){try{window.save&&window.save()}catch(e){}}
@@ -359,7 +359,7 @@ function drawFlex(o,c,logo,s,k){var h=H(),DPM=8,W=Math.round(c.w*DPM),Ht=Math.ro
     x.lineWidth=Math.max(2,u*0.45);if(s.ibox!==false)x.strokeRect(L,bx,cw,y-bx+0.6*u);y+=2.6*u}
   if(e.courier){var cr=h.courier(o);t('الشحن: '+(cr||'—'),4.2*u,true,'right',R,y,cw*0.62);f(3.8*u,false);x.textAlign='left';var d=new Date(o.orderDate||o.created||Date.now());x.fillText(isNaN(d)?'':d.toLocaleDateString('ar-OM',{day:'numeric',month:'long'}),L,y+0.3*u);y+=6.4*u}
   var note=String(o.note||o.notes||'').trim();if(e.note&&note){wrap('ملاحظة: '+note,4.2*u,false,cw,2).forEach(function(l){t(l,4.2*u,false);y+=5.4*u})}
-  /* V426: رسوم الشحن */if(e.fee){var fe=num(o.deliveryFee!=null&&o.deliveryFee!==''?o.deliveryFee:(o.shippingFee||o.delivery||0)),fc=(pf.currency==='OMR'||!pf.currency)?'ر.ع':pf.currency;t('رسوم الشحن: '+(fe>0?fe.toFixed(3)+' '+fc:'مجانًا'),4.8*u,true,e.name?'right':'center',e.name?R:W/2);y+=6.4*u}
+  /* V426: رسوم الشحن */if(e.fee){var fe=num(o.deliveryFee!=null&&o.deliveryFee!==''?o.deliveryFee:(o.shippingFee||o.delivery||0)),fc=(pf.currency==='OMR'||!pf.currency)?'ر.ع':pf.currency;t('رسوم الشحن: '+(window.E266&&E266.hid(o)&&!(fe>0)?'—':window.E266&&E266.cour(o)?(fe>0?fe.toFixed(3)+' '+fc+' · ':'')+'تُدفع للمندوب':(fe>0?fe.toFixed(3)+' '+fc:'مجانًا')),4.8*u,true,e.name?'right':'center',e.name?R:W/2);y+=6.4*u}
   var due=h.dueOf(o),cur=(pf.currency==='OMR'||!pf.currency)?'ر.ع':pf.currency,tr=h.track(o);
   if(e.amount||(e.qr&&tr)){y+=0.8*u;var rowH=(e.amount?16:20)*u,qrS=(e.qr&&tr)?rowH:0,boxW=e.amount?(qrS?cw-qrS-3*u:cw):0,by=y;
     if(e.amount){var fill=s.amt==='fill';x.lineWidth=Math.max(3,u*0.7);if(fill)x.fillRect(R-boxW,by,boxW,rowH);else x.strokeRect(R-boxW+x.lineWidth/2,by+x.lineWidth/2,boxW-x.lineWidth,rowH-x.lineWidth);x.fillStyle=fill?'#fff':'#000';

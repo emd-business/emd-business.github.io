@@ -7,7 +7,7 @@ function render(){
   if(!db)return;  /* نسخة التجربة قبل اختيار البيانات: تبقى شاشة الاختيار */
   var v=$('view');
   document.querySelectorAll('nav#bar [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===state.view)});
-  renderBar();nfBadge();stTick();headPaint();if(window.__lookSweep)setTimeout(lookSweep);
+  renderBar();nfBadge();stTick();headPaint();trPill();if(window.__lookSweep)setTimeout(lookSweep);
   if(state.view==='home'){v.innerHTML=homeHtml();if(window.EMDCoV430&&mode()==='company')try{EMDCoV430._chip()}catch(e){}}
   else if(state.view==='products'){v.innerHTML=productsHtml();varPass()}
   else if(state.view==='stock')v.innerHTML=stockHtml();
@@ -47,8 +47,15 @@ function filtered(){
     out.push(o);
   }
   out.sort(function(a,b){var pa=pins[oid(a)]?1:0,pb=pins[oid(b)]?1:0;if(pa!==pb)return pb-pa;var ta=odate(a),tb=odate(b);return (tb?tb.getTime():0)-(ta?ta.getTime():0)});
+  var w=qNum(state.q);if(w!=null)out.sort(function(a,b){return (idNum(oid(b))===w?1:0)-(idNum(oid(a))===w?1:0)});  // V288: رقم الطلب المطابق تمامًا أولًا
   return out;
 }
+/* V288: البحث برقم الطلب (EMD-0042 أو 42 أو #42، بالأرقام العربية أيضًا)؛ وإن لم يكن في الطلبات الحالية ووُجد في الأرشيف يظهر سطر يفتحه */
+function qNum(q){var t=digits(String(q||'')).trim().replace(/^(?:emd|tb)\s*-?\s*/i,'').replace(/^#\s*/,'');return /^\d{1,7}$/.test(t)?parseInt(t,10):null}
+function idNum(id){var d=String(id||'').replace(/\D/g,'');return d?parseInt(d,10):null}
+function archHint(list){var w=qNum(state.q);if(w==null||list.some(function(o){return idNum(oid(o))===w}))return '';
+  var act={};db.orders.forEach(function(o){act[oid(o)]=1});var a=ARCH_LIFE.filter(function(o){return !act[oid(o)]&&idNum(oid(o))===w})[0];if(!a)return '';
+  return '<div class="ib-arch"><span>📦 موجود في الأرشيف: <b>'+esc(onum(a))+'</b>'+(cname(a)?' · '+esc(cname(a)):'')+(total(a)>0?' · '+money(total(a))+' ر.ع':'')+'</span><button class="btn" data-act="archOpenId" data-id="'+esc(oid(a))+'">فتح</button></div>'}
 var QL={card:true};
 /* ---------- صفحة الطلبات بتصميم «الوارد» (اختيار عماد 2026-11-10): رأس بلون التطبيق، بحث وفلاتر، بطاقة «تحتاج خطوة منك»، صفوف مجمّعة باليوم ---------- */
 var FMT_T=null,FMT_D=null;
@@ -65,7 +72,7 @@ function cardHtml(o,pins){
   var line=esc(onum(o))+(cplace(o)?' · 📍 '+esc(cplace(o)):'')+(o.company?' · 🚚 '+esc(o.company):'')+' · '+its.slice(0,3).map(function(x){return esc(iname(x))+' ×'+qty(x)}).join('، ')+(its.length>3?' +'+(its.length-3):'');
   var st='<span class="ib-st">'+ST[s].l+'</span>'+(ps!=='paid'&&s!=='cancelled'?'<span class="ib-st pay">'+PAYL[ps]+'</span>':'');
   return '<div class="card ib" style="--sc:'+ST[s].c+'" data-id="'+esc(id)+'">'+
-    '<div class="ib-ic">'+ST[s].i+'</div>'+
+    (state.selMode?'<label class="ib-ck"><input type="checkbox" data-act="selOne" data-id="'+esc(id)+'"'+((state.sel||{})[id]?' checked':'')+' aria-label="تحديد '+esc(onum(o))+'"></label>':'<div class="ib-ic">'+ST[s].i+'</div>')+
     '<div class="ib-bd" data-act="open" role="button" tabindex="0">'+
       '<div class="ib-nm"><span>'+(pin?'<span class="pin">📌</span> ':'')+esc(cname(o)||'بدون اسم')+'</span><small>'+ibTime(t)+'</small></div>'+
       '<div class="ib-p" title="'+esc(cphone(o)||'')+'">'+line+'</div>'+
@@ -86,12 +93,33 @@ function ordersHtml(){
   return '<div class="ib-top"><div class="ib-r"><div><h2 class="ptitle">📋 الطلبات</h2><div class="ib-sm">'+ix.counts.all+' طلبًا · '+done+' مكتملة</div></div><div class="ib-ring" style="--p:'+pct+'" title="نسبة الطلبات المستلمة"><span>'+pct+'%</span></div></div>'+
     '<div class="search ib-in">🔎<input id="q" type="search" placeholder="ابحث بالاسم أو الرقم أو الموقع أو المنتج أو رقم الطلب" value="'+esc(state.q)+'" autocomplete="off">'+'<button class="ib-x dim" data-act="clearQ" aria-label="مسح البحث" title="مسح البحث">×</button>'+'<button class="ib-x" data-act="archSearch" title="ابحث في الأرشيف" aria-label="الأرشيف">🗄️</button></div>'+
     '<div class="chips ib-fl">'+chips.map(function(c){return '<button class="chip'+(state.filter===c[0]?' on':'')+'" data-filter="'+c[0]+'">'+c[1]+' <b>'+c[2]+'</b></button>'}).join('')+(state.filter==='prep'?'<button class="chip on" data-filter="prep">🧑‍💼 للتجهيز الآن '+list.length+'</button>':'')+(state.filter==='todo'?'<button class="chip on" data-filter="todo">⚡ تحتاج خطوة '+list.length+'</button>':'')+
-    '<button class="chip'+(state.pinnedOnly?' on':'')+'" data-act="pinnedOnly">📌 المثبتة'+(ix.counts.pinned?' <b>'+ix.counts.pinned+'</b>':'')+'</button></div></div>'+
+    '<button class="chip'+(state.pinnedOnly?' on':'')+'" data-act="pinnedOnly">📌 المثبتة'+(ix.counts.pinned?' <b>'+ix.counts.pinned+'</b>':'')+'</button>'+
+    '<button class="chip'+(state.selMode?' on':'')+'" data-act="selMode">☑️ تحديد</button></div></div>'+selBar()+
     (todo.n?'<div class="ib-att"><div class="n">'+todo.n+'</div><div><b>'+(todo.n===1?'طلب واحد يحتاج خطوة منك':todo.n===2?'طلبان يحتاجان خطوة منك':'طلبات تحتاج خطوة منك')+'</b><small>'+todo.txt+'</small></div><button class="btn dark" data-filter="'+(state.filter==='todo'?'all':'todo')+'">'+(state.filter==='todo'?'الكل':'ابدأ ▸')+'</button></div>':'<div class="ib-att ok"><div class="n">✅</div><div><b>لا توجد طلبات تنتظر خطوة منك</b><small>كل الطلبات مكتملة.</small></div></div>')+
-    '<div class="tools"></div><div id="list">'+(shown.length?rows:'<div class="empty">لا توجد طلبات مطابقة.</div>')+'</div>'+
+    '<div class="tools"></div><div id="list">'+archHint(list)+(shown.length?rows:'<div class="empty">لا توجد طلبات مطابقة.</div>')+'</div>'+
     (list.length>shown.length?'<button class="btn moreBtn" data-act="showMore">عرض المزيد ('+(list.length-shown.length)+')</button>':'')+
     '<button class="ib-fab" data-act="quickLink">⚡ رابط طلب سريع</button>';
 }
+/* تحديد عدة طلبات في صفحة الطلبات (V36 + V341 + V298 في التطبيق الحالي): ملصقات المحدد، طباعة المحدد، إجراءات المحدد، تصدير المحدد */
+function selBar(){if(!state.selMode)return '';var n=selIds().length;
+  return '<div class="selbar ib-sel" id="ibSel"><b>المحدد: '+n+'</b><button class="btn" data-act="selShown">☑️ تحديد الظاهر</button>'+
+    (n?'<button class="btn dark" data-act="label">🏷️ ملصقات المحدد</button><button class="btn" data-act="bulkActs" aria-haspopup="dialog">⚙️ إجراءات المحدد</button><button class="btn" data-act="printPrep">🖨️ طباعة المحدد</button><button class="btn" data-act="exportSel">📤 تصدير المحدد</button><button class="btn" data-act="selNone">إلغاء التحديد</button>':'')+'</div>'}
+function selRefresh(){var b=$('ibSel');if(b)b.outerHTML=selBar()}
+function bulkActsSheet(){var ids=selIds();if(!ids.length){toast('حدّد طلبًا واحدًا على الأقل');return}
+  var cs=companies();
+  var d=openSheet('<div class="sh"><div><h3>⚙️ إجراءات المحدد</h3><small>'+nOrders(ids.length)+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+    '<label class="lbl">تغيير الحالة</label><div class="chips">'+FLOW.map(function(k){return '<button type="button" class="chip" data-bst="'+k+'">'+ST[k].i+' '+ST[k].s+'</button>'}).join('')+'</div>'+
+    '<label class="lbl">شركة التوصيل</label><div class="row2"><input class="in" id="bCo" list="bCoL" placeholder="مثال: أرامكس"><datalist id="bCoL">'+cs.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist><button type="button" class="btn" data-bset="company">تطبيق</button></div>'+
+    '<label class="lbl">ملاحظة تُضاف للطلبات</label><div class="row2"><input class="in" id="bNote" placeholder="ملاحظة"><button type="button" class="btn" data-bset="note">تطبيق</button></div>');
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-bst],[data-bset]');if(!b)return;var n=0;
+    if(b.dataset.bst){var to=b.dataset.bst;if(!confirm('تغيير حالة '+nOrders(ids.length)+' إلى «'+ST[to].s+'»؟'))return;ids.forEach(function(k){var x=findOrder(k);if(x&&status(x)!==to&&setStatus(x,to,true))n++});toast('✅ تغيّرت حالة '+nOrders(n))}
+    else if(b.dataset.bset==='company'){var c=$('bCo').value.trim();if(!c){toast('اكتب اسم الشركة');return}ids.forEach(function(k){var x=findOrder(k);if(x){x.company=c;n++}});toast('🚚 تم تحديد الشركة لـ '+nOrders(n))}
+    else{var t=$('bNote').value.trim();if(!t){toast('اكتب الملاحظة');return}ids.forEach(function(k){var x=findOrder(k);if(x){x.note=(x.note?x.note+'\n':'')+t;n++}});toast('📝 أُضيفت الملاحظة لـ '+nOrders(n))}
+    closeSheet(d);state.sel={};afterFlow()})}
+function exportSel(){var ids=selIds();if(!ids.length)return;var rows=[['رقم الطلب','الاسم','الهاتف','المكان','الشركة','الحالة','المنتجات','الإجمالي']];
+  ids.forEach(function(k){var o=findOrder(k);if(!o)return;rows.push([onum(o),cname(o),cphone(o),cplace(o),o.company||'',ST[status(o)].s,items(o).map(function(x){return iname(x)+' × '+qty(x)}).join('، '),money(total(o))])});
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='طلبات-محددة-'+dkey(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast('📤 تم تصدير '+nOrders(ids.length))}
 function refreshList(){ // تحديث القائمة فقط دون إعادة بناء الصفحة كلها
   if(state.view!=='orders')return render();
   var l=$('list');if(!l)return render();

@@ -34,7 +34,7 @@ function puResync(){var c=puCfg();if(!c.on||puPerm()!=='granted'||!puSup()||!cUi
 function puCollect(){var out=[],ev;try{ev=JSON.parse(lsGet(TR_EVENTS)||'[]')}catch(e){ev=[]}
   (Array.isArray(ev)?ev:[]).forEach(function(e){if(!e||e.read)return;var st=e.stars?' '+'★★★★★'.slice(0,e.stars):'';
     if(e.kind==='store')out.push({id:'ev_'+e.id,k:'store',t:'🛍️ طلب جديد من المتجر',b:(e.name||'زبون')+(e.comment?' · '+e.comment:''),go:'store'});
-    else out.push({id:'ev_'+e.id,k:'customer',t:e.kind==='rating'?'⭐ تقييم جديد'+st:'📬 العميل أكّد الاستلام'+st,b:'#'+String(e.orderId||'').replace(/^#+/,'')+' — '+(e.name||'بدون اسم')+(e.comment?' · '+e.comment:''),go:'order:'+e.orderId})});
+    else out.push({id:'ev_'+e.id,k:'customer',t:e.kind==='rating'?'⭐ تقييم جديد'+st:'📬 العميل أكّد الاستلام'+st,b:'#'+String(e.orderId||'').replace(/^#+/,'')+' — '+(e.name||'بدون اسم')+(e.comment?' · '+e.comment:''),go:(e.kind==='rating'||e.comment)?'rate:'+e.id:'order:'+e.orderId})});
   db.products.forEach(function(p){var min=p.minStock!=null?p.minStock:(p.lowStock!=null?p.lowStock:p.alertAt);if(min==null||min==='')return;var q=num(p.stock),m=num(min);
     if(q<=m)out.push({id:'st_'+(p.id||p.name)+'_'+(q<=0?0:1),k:'stock',t:q<=0?'📦 نفد المخزون':'📦 المخزون قارب على النفاد',b:p.name+' — المتوفر: '+q+' · حد التنبيه: '+m,go:'stock'})});
   return out}
@@ -46,7 +46,7 @@ function puTick(){if(Date.now()-puLast<30000)return;puLast=Date.now();var c=puCf
   puCollect().forEach(function(x){live[x.id]=1;if(s[x.id])return;s[x.id]=now;ch=true;if(c.k[x.k]===false||(x.k==='store'&&c.srv)||(!document.hidden&&x.k!=='stock'))return;puShow(x.t,{body:x.b,tag:x.id,go:x.go})});
   Object.keys(s).forEach(function(k){if(!live[k]&&now-s[k]>3*864e5){delete s[k];ch=true}});if(ch)lsSet(PU_SK,JSON.stringify(s))}
 /* الضغط على الإشعار يفتح ما يخصه */
-function puGo(g){g=String(g||'');if(g==='store'||g.indexOf('store:')===0)storeOrdersOpen();else if(g.indexOf('order:')===0)openOrder(g.slice(6));else if(g==='stock'){state.view='stock';render()}}
+function puGo(g){g=String(g||'');if(g==='store'||g.indexOf('store:')===0)storeOrdersOpen();else if(g.indexOf('order:')===0)openOrder(g.slice(6));else if(g.indexOf('rate:')===0)rateOpen(g.slice(5));else if(g==='stock'){state.view='stock';render()}}
 function puBoot(){if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.emd161go!==undefined)setTimeout(function(){puGo(e.data.emd161go)},400)});
   try{var q=new URLSearchParams(location.search).get('emdgo');if(q){setTimeout(function(){puGo(q)},600);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
   setTimeout(puResync,8000);document.addEventListener('visibilitychange',function(){if(!document.hidden)puResync()})}

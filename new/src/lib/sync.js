@@ -2,7 +2,18 @@
    الصيغة نفسها التي يحفظها التطبيق الحالي في السحابة، حتى يعمل الجهازان معًا أثناء الانتقال:
    _u وقت آخر تعديل لكل طلب ومنتج وعميل، _o هوية الطلب، _tomb139 (طلبات ومنتجات محذوفة)،
    _tomb179 (عملاء محذوفون)، وorderSeq. القاعدة: الأحدث وقتًا هو المعتمد، والمخزون يُدمج بالفرق. */
-var SY_RANK={'new':1,waiting:2,ready:3,packing:4,shipped:5,received:6};
+var SY_RANK={'new':1,waiting:2,ready:3,packing:4,shipped:5,out_for_delivery:5.5,received:6};
+/* V285: طلب «تم الشحن» أو «تم الاستلام» لا يرجع لحالة أقدم عند المزامنة بين جهازين، إلا إذا رُجّع يدويًا بعد الشحن (له سجل حالة بعد وقت الشحن) */
+function syTm(v){var t=Date.parse(v||'');return isFinite(t)?t:0}
+function syRk(o){return SY_RANK[String(o&&o.status||'new')]||0}
+function syAdvAt(o){return Math.max(syTm(o.shippedAt),syTm(o.receivedAt),syTm(o.customerConfirmedAt),syTm(o.handedToCourierAt))}
+function sySetAt(o,st){var m=0;[o.history,o.events].forEach(function(L){syArr(L).forEach(function(e){if(e&&e.status===st)m=Math.max(m,syTm(e.at))})});return m}
+function syUnion(a,b){var out=[],seen={};syArr(a).concat(syArr(b)).forEach(function(e){var k=JSON.stringify(e);if(!seen[k]){seen[k]=1;out.push(e)}});out.sort(function(x,y){return syTm(x&&x.at)-syTm(y&&y.at)});return out}
+function syKeepShip(w,other){if(!w||!other||w===other)return w;var a=syRk(w),b=syRk(other);
+  if(String(w.status)==='cancelled'||b<5||b<=a||a<1)return w;
+  if(sySetAt(w,String(w.status||''))>syAdvAt(other))return w;
+  var x=clone(other);x.history=syUnion(other.history,w.history);if(Array.isArray(other.events)||Array.isArray(w.events))x.events=syUnion(other.events,w.events);
+  x._u=Math.max(+w._u||0,+other._u||0);x._keep285=Date.now();return x}
 var SY_RECS={orders:1,products:1,customers:1,_tomb139:1,_tomb179:1};
 var SY_DROP={o:{_u:1,recoveredAt:1},p:{_u:1,stock:1,updatedAt:1},c:{_u:1,orders:1,updatedAt:1}};
 var SY_TOMB_DAYS=90,SY_TOMB_MAX=10;
@@ -85,7 +96,8 @@ function syMerge(local,remote,opt){
   syArr(R.orders).forEach(function(ro){var id=kO(ro);if(!id||arch[id])return;
     if(map[id]===undefined){if(T.o[id])return;out.orders.push(clone(ro));map[id]=out.orders.length-1;st.added++;return}
     var lo=out.orders[map[id]],ua=+lo._u||0,ub=+ro._u||0,rw=ua!==ub?ub>ua:(SY_RANK[String(ro.status||'new')]||0)>(SY_RANK[String(lo.status||'new')]||0);
-    if(rw){out.orders[map[id]]=clone(ro);won[id]=ro;st.updated++}});
+    var w0=rw?ro:lo,w=syKeepShip(w0,rw?lo:ro);
+    if(w!==lo){out.orders[map[id]]=clone(w);won[id]=w;st.updated++}});
   // المنتجات والعملاء
   function recs(name,kf,kt,g,keepStock){var lm={},rm={},rtk={},ltk={};
     out[name].forEach(function(x){var k=kf(x);if(k&&!lm[k])lm[k]=x;ltk[kt(x)]=1});syArr(R[name]).forEach(function(x){var k=kf(x);if(k&&!rm[k])rm[k]=x;rtk[kt(x)]=1});

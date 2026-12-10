@@ -6,6 +6,7 @@ var SET_I={
  wizard:['🚀 معالج الإعداد السريع','المتجر والمنتجات وشركات الشحن خطوة بخطوة.',function(){setRun(function(){EMDOnboardV92.open();langWiz()})}],
  modes:['🧭 نوع النشاط',function(){return 'الحالي: '+MODE_NAME[mode()]+'. يحدّد الشريط السفلي والأدوات الظاهرة.'},function(){modesOpen()}],
  branches:['🏢 الفروع والمخازن','المخزون في كل مخزن، والتحويلات بين الفروع.',function(){coOpen('home')}],
+ invd:['🧾 تصميم الفاتورة','القالب واللون وتصميمك الخاص من Canva وفاتورة المتجر.',function(){setClose();invLoad().then(function(I){I.designer(null)},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}],
  quick:['🏷️ الملصق السريع','تصميم الملصق الذي يُطبع بزر «🏷️ ملصق» ومقاسه.',function(){quickLabelSettings()}],
  invp:['🧾 اقتراح إرسال الفاتورة',function(){return invpOn()?'مفعّل: يظهر اقتراح إرسال الفاتورة بعد استلام الطلب. اضغط للإيقاف.':'متوقف. اضغط لتفعيل اقتراح إرسال الفاتورة بعد استلام الطلب.'},function(){setRun(function(){EMDInvPromptV117.set(!EMDInvPromptV117.on());setPaint()})}],
  push:['🔔 الإشعارات','طلبات المتجر الجديدة، والتقييمات، والمخزون، وملخص اليوم على جوالك.',function(){setClose();pushSheet()}],
@@ -33,7 +34,7 @@ var SET_I={
 var SET_G={layout:['🎛️ تخصيص الأزرار والرئيسية','شكل الأزرار وترتيبها، والإجراءات السريعة، وبطاقات الرئيسية.',['btn','ord','qa','dash','dord','dpri']],
  secg:['🔐 الحماية والصلاحيات','قفل التطبيق، والأدوار وسجل العمليات، ورمز الاسترجاع.',['lock','sec','rec']],
  data:['💾 النسخ والاستعادة','النسخة الاحتياطية، وحالة التخزين، واسترجاع الطلبات المفقودة.',['bk','bk2','lost']]};
-var SET_S=[['🏢 النشاط',['profile','modes','branches','prefix','wizard']],['🧾 الفاتورة والملصق',['quick','invp']],['💬 الرسائل والطلبات',['push','wa','tpl','ign','dup']],['🎨 الشكل والتخصيص',['look','@layout','lang']],['👥 الموظفون والحماية',['staff','@secg']],['💾 البيانات',['@data']],['🆘 المساعدة',['help','pwa']]];
+var SET_S=[['🏢 النشاط',['profile','modes','branches','prefix','wizard']],['🧾 الفاتورة والملصق',['invd','quick','invp']],['💬 الرسائل والطلبات',['push','wa','tpl','ign','dup']],['🎨 الشكل والتخصيص',['look','@layout','lang']],['👥 الموظفون والحماية',['staff','@secg']],['💾 البيانات',['@data']],['🆘 المساعدة',['help','pwa']]];
 function invpOn(){try{return POS_LS.getItem('emd_v117_invprompt')!=='0'}catch(e){return true}}
 function setItem(k){var it=SET_I[k],d=typeof it[1]==='function'?it[1]():it[1];return '<button type="button" class="emd327-item" data-si="'+k+'"'+(k==='invp'?' id="emd117Item"':'')+'><b>'+esc(it[0])+'</b><span>'+esc(d)+'</span></button>'}
 function setEntry(k){if(k==='branches'&&mode()!=='company')return '';if(k.charAt(0)!=='@')return setItem(k);var g=SET_G[k.slice(1)];return '<button type="button" class="emd327-item e445-grp" data-sg="'+k.slice(1)+'"><b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span></button>'}

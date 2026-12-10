@@ -2,13 +2,15 @@
    يمر عبر دالة الخادم emd-ai (Gemini). يحتاج حسابًا سحابيًّا (الرمز نفسه في lib/cloud.js).
    الخصوصية: اسم العميل ورقمه لا يُرسلان؛ تُستبدل بـ[الاسم]/[عميل] و[رقم]، ولا يُرسل من بيانات المتجر إلا أعداد. */
 var AI_FN='https://pfkstppvnebagbdckgbu.supabase.co/functions/v1/emd-ai',AI_KEY='sb_publishable__tfVZiyph-xyB87GzmHrkQ_9DVpPHJ0';
-var AI_MSG={auth:'الذكاء الاصطناعي يحتاج حسابًا سحابيًّا. سجّل الدخول من «☁️ احفظ بياناتك بحساب» أولًا.',nokey:'الذكاء الاصطناعي لم يُفعَّل بعد في الخادم.',limit:'انتهى الحد اليومي للذكاء الاصطناعي، ويتجدد غدًا.',busy:'الخدمة مشغولة الآن. أعد المحاولة بعد دقيقة.',image:'تعذّر تجهيز صورة الإيصال.',net:'لا يوجد اتصال بالإنترنت.',budget:'توقف الذكاء الاصطناعي لهذا الشهر لبلوغ الميزانية، ويبقى التحليل العادي يعمل.'};
+var AI_MSG={auth:'الذكاء الاصطناعي يحتاج حسابًا سحابيًّا. سجّل الدخول من «☁️ احفظ بياناتك بحساب» أولًا.',nokey:'الذكاء الاصطناعي لم يُفعَّل بعد في الخادم.',limit:'انتهى الحد اليومي للذكاء الاصطناعي، ويتجدد غدًا.',busy:'الخدمة مشغولة الآن. أعد المحاولة بعد دقيقة.',image:'تعذّر تجهيز صورة الإيصال.',net:'تعذّر الوصول إلى الخادم. تحقّق من الإنترنت وأعد المحاولة.',session:'انتهت جلسة الدخول أو تعذّر تجديدها. افتح «☁️ الحساب» وسجّل الدخول مرة أخرى.',budget:'توقف الذكاء الاصطناعي لهذا الشهر لبلوغ الميزانية، ويبقى التحليل العادي يعمل.'};
 function aiErr(e){return AI_MSG[e&&e.code||'']||'تعذّر الاتصال بالذكاء الاصطناعي. أعد المحاولة.'}
-function aiCall(body){
+/* V254: خطأ تسجيل الدخول يظهر كخطأ دخول لا كانقطاع إنترنت، ومحاولة ثانية تلقائية عند تعثّر الشبكة */
+function aiCall(body,again){
   if(navigator.onLine===false)return Promise.reject({code:'net'});
-  return cToken().catch(function(){throw {code:'auth'}}).then(function(t){
-    return fetch(AI_FN,{method:'POST',headers:{apikey:AI_KEY,'Content-Type':'application/json','x-emd-token':t},body:JSON.stringify(body)})})
-   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j.ok)throw {code:j.error||'x'};return j})},function(e){throw e&&e.code?e:{code:'net'}})}
+  return cToken().then(function(t){if(!t)throw {code:'auth'};return t},function(e){throw {code:e&&e.auth?'auth':'session'}})
+   .then(function(t){return fetch(AI_FN,{method:'POST',headers:{apikey:AI_KEY,'Content-Type':'application/json','x-emd-token':t},body:JSON.stringify(body)}).catch(function(){throw {code:'net',retry:1}})})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j.ok)throw {code:j.error||(r.status>=500?'busy':'x')};return j})})
+   .catch(function(e){if(e&&e.retry&&!again&&navigator.onLine!==false)return new Promise(function(ok){setTimeout(ok,1500)}).then(function(){return aiCall(body,1)});throw e&&e.code?e:{code:'x'}})}
 function aiN(s){return normTxt(s).replace(/[ً-ْٰ]/g,'')}
 function aiRx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 var AI_PHONE=/(?:\+|00)?(?:[0-9٠-٩۰-۹][ \-]?){7,}/g;
@@ -28,11 +30,23 @@ function aiMask(text,name){
   return t}
 
 /* ═══ ١) القراءة الذكية لرسالة الطلب ═══ */
+/* V255: كلمة تطابق أكثر من منتج (مثل «جزء عم» مع «حفظ جزء عم» و«رحلتي مع الفاتحة وجزء عم») لا يختارها الذكاء الاصطناعي ولا يتعلّمها؛ يختارها التاجر.
+   V256: إن احتملت أكثر من منتج يُختار المنتج الذي يشارك بقية منتجات الطلب اسم السلسلة (مثل «رحلتي مع …»). */
+function aiTok(s){return aiN(s).split(' ').map(function(w){w=w.replace(/^و(?=\S{3})/,'');return w.length>3?w.replace(/^ال/,''):w}).filter(Boolean)}
+function aiAmbOf(said){var t=aiTok(said);if(!t.length)return [];return aiProdNames('').filter(function(p){var q=aiTok(p);return t.every(function(w){return q.indexOf(w)>=0})})}
+function aiSay(x){return String(x.said||'').replace(/[0-9٠-٩۰-۹×x*]+/g,' ').replace(/\s+/g,' ').trim()}
+function aiSerPick(op,said,sure){if(!sure.length)return '';var st=aiTok(said),best='',bs=0,tie=false;op.forEach(function(c){var ct=aiTok(c).filter(function(w){return st.indexOf(w)<0}),sc=0;sure.forEach(function(sp){var t=aiTok(sp);ct.forEach(function(w){if(t.indexOf(w)>=0)sc++})});if(sc>bs){bs=sc;best=c;tie=false}else if(sc===bs&&sc>0)tie=true});return bs>0&&!tie?best:''}
+/* V255/V259: الملاحظات لما كتبه العميل فقط؛ ما لا تظهر كلماته في رسالة العميل تعليق من الذكاء الاصطناعي فلا يُكتب فيها */
+function aiNoteOk(nt,msg){var r=' '+aiN(msg||'')+' ',w=aiN(nt).split(/\s+/).filter(function(x){return x.length>=3});if(!w.length)return true;var h=0;w.forEach(function(x){var y=x.replace(/^و(?=.{3})/,'');if(r.indexOf(x)>=0||r.indexOf(y)>=0)h++});return h/w.length>=0.6}
 var aiLast=null; // {pre,st} آخر تحليل عادي، لإعادة فتح النموذج أو التراجع
 function aiImportBar(st){
   if(st.ai){var a=st.ai;
     return '<div class="aicard"><b>✨ القراءة الذكية:</b> '+(a.ch.length?'صُحِّح '+esc(a.ch.join('، '))+'.':'لم تجد ما يحتاج تصحيحًا.')+
       (a.learn.length?'<div>🧠 عند الحفظ سيتعلّم التحليل: '+a.learn.map(function(x){return '<span class="aiu">«'+esc(x[0])+'» = '+esc(x[1])+'</span>'}).join(' ')+'</div>':'')+
+      (a.ser&&a.ser.length?'<div>🔗 اخترتُ من نفس سلسلة بقية الطلب، فغيّره إن لم يكن صحيحًا: '+a.ser.map(function(x){return '<span class="aiu">«'+esc(x[0])+'» = '+esc(x[1])+'</span>'}).join(' ')+'</div>':'')+
+      (a.amb&&a.amb.length?'<div>⚠️ يحتمل أكثر من منتج، فاختره بنفسك وسيتذكّره التطبيق: '+a.amb.map(function(x){return '<span class="aiu">«'+esc(x[0])+'»</span>'}).join(' ')+'</div>':'')+
+      (a.wait&&a.wait.length?'<div>🔔 يُحفظ كطلب انتظار، وينبّهك التطبيق عند توفر المنتج: '+a.wait.map(function(x){return '<span class="aiu">'+esc(x[0])+'</span>'+(x[1]==null?' (غير موجود في منتجاتك، أضفه بنفس الاسم أو غيّره)':' (المتوفر '+x[1]+')')}).join('، ')+'</div>':'')+
+      (a.obs&&a.obs.length?'<div>💬 ملاحظة القراءة الذكية (لم تُكتب في الملاحظات لأنها ليست من العميل): '+esc(a.obs.join('، '))+'</div>':'')+
       (a.unclear&&a.unclear.length?'<div>❔ لم يتأكد من: '+esc(a.unclear.join('، '))+'</div>':'')+
       '<div class="note">راجع الخانات قبل الحفظ.</div><button type="button" class="btn" data-act="aiUndo">↩️ تراجع</button></div>'}
   var weak=!st.r.phone||!st.r.place||!st.r.items.length||st.r.left.length||st.r.items.some(function(x){return !x.p});
@@ -41,22 +55,31 @@ function aiRead(b){
   if(!aiLast||!lastMsg)return;var X=aiLast,r=X.st.r;
   if(b){b.disabled=true;b.textContent='⏳ جارٍ الفهم…'}
   aiCall({action:'order',text:'(ملاحظة: [الاسم] و[رقم] بيانات أخفاها التطبيق عمدًا، فاترك name وphone فارغين ولا تخمّنهما.)\n'+aiMask(lastMsg,r.name),products:aiProdNames(lastMsg)})
-   .then(function(j){var o=j.order||{},pre=JSON.parse(JSON.stringify(X.pre)),ch=[],learn=[];
+   .then(function(j){var o=j.order||{},pre=JSON.parse(JSON.stringify(X.pre)),ch=[],learn=[],amb=[],ser=[],wait=[],obs=[];
      function put(k,v,l){v=String(v||'').trim();if(!v||/\[/.test(v)||aiN(pre[k]||'')===aiN(v))return;pre[k]=v;ch.push(l)}
      put('name',o.name,'الاسم');put('phone',o.phone,'الرقم');put('place',o.place,'المكان');put('paymentMethod',o.payment,'طريقة الدفع');put('transfer',o.transfer,'رقم التحويل');
-     var nt=String(o.note||'').trim();if(nt&&aiN(pre.note||'').indexOf(aiN(nt))<0){pre.note=/^📝/.test(String(pre.note||'').trim())||!pre.note?nt:pre.note+' — '+nt;ch.push('الملاحظات')}
+     /* V259: خانة الملاحظات = ملاحظة العميل كما فهمها الذكاء الاصطناعي فقط، وما خمّنه التحليل العادي («📝 …») يُحذف */
+     var nt=String(o.note||'').trim();if(nt&&!aiNoteOk(nt,lastMsg)){obs.push(nt);nt=''}
+     var keep=String(pre.note||'').split('\n').filter(function(l){return l.trim()&&!/^\s*📝/.test(l)}).join('\n').trim();
+     var nn=nt?(keep&&aiN(keep).indexOf(aiN(nt))<0?keep+' — '+nt:(keep||nt)):keep;if(aiN(nn)!==aiN(pre.note||'')){pre.note=nn;ch.push('الملاحظات')}
      var its=(o.items||[]).filter(function(x){return x&&(x.product||x.said)});
      if(its.length){
        var rule={};r.items.forEach(function(x){if(x.p)rule[aiN(x.p)]=x.q});
-       var nw=its.map(function(x){var p=x.product?product(x.product):null,q=Math.max(1,+x.qty||1);
-         if(!p)return {name:'',qty:q,raw:x.said||x.product,parsed:1};
+       var sure=[];its.forEach(function(x){var sd=aiSay(x);if(x.product&&sd&&!(aiAmbOf(sd).length>=2))sure.push(x.product)});
+       var nw=its.map(function(x){var sd=aiSay(x),q=Math.max(1,+x.qty||1),op=sd?aiAmbOf(sd):[];
+         if(op.length>=2&&(!x.product||op.indexOf(x.product)>=0)){var bp=aiSerPick(op,sd,sure);if(bp){x.product=bp;ser.push([String(x.said||'').trim(),bp])}else{amb.push([String(x.said||'').trim()]);return {name:'',qty:q,raw:x.said||x.product,parsed:1}}}
+         else if(!x.product&&op.length===1)x.product=op[0]; /* منتج واحد فقط يحتوي كلمات العميل */
+         var p=x.product?product(x.product):null;
+         if(!p){if(sd&&!op.length){wait.push([sd,null]);return {name:sd,qty:q,parsed:1}} /* V277: غير مسجّل ← يُحفظ طلب انتظار */
+           return {name:'',qty:q,raw:x.said||x.product,parsed:1}}
+         var av=available(p.name);if(av!=null&&av<q)wait.push([p.name,Math.max(0,av)]);
          var it={name:p.name,qty:q,unitPrice:catPrice(p),parsed:1};
          var said=String(x.said||'').trim();
-         if(rule[aiN(p.name)]==null&&said&&aiN(said)!==aiN(p.name)&&said.split(/\s+/).length<=4){it.raw=said;it.ai=1;learn.push([said,p.name])}
+         if(rule[aiN(p.name)]==null&&op.length<2&&said&&aiN(said)!==aiN(p.name)&&said.split(/\s+/).length<=4){it.raw=said;it.ai=1;learn.push([said,p.name])}
          return it});
        var a=pre.products.map(function(x){return aiN(x.name||x.raw)+'×'+x.qty}).join('|'),c=nw.map(function(x){return aiN(x.name||x.raw)+'×'+x.qty}).join('|');
        if(a!==c){pre.products=nw;ch.push('المنتجات')}}
-     closeSheet();newOrder(pre,{r:r,cust:X.st.cust,ai:{ch:ch,learn:learn,unclear:o.unclear||[]}});
+     closeSheet();newOrder(pre,{r:r,cust:X.st.cust,ai:{ch:ch,learn:learn,unclear:o.unclear||[],amb:amb,ser:ser,wait:wait,obs:obs}});
      aiLast={pre:X.pre,st:X.st}})
    .catch(function(e){toast(aiErr(e));if(b){b.disabled=false;b.textContent='🧠 قراءة ذكية'}})}
 function aiUndo(){if(!aiLast)return;closeSheet();newOrder(aiLast.pre,aiLast.st)}
