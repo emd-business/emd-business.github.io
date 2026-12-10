@@ -2113,6 +2113,7 @@ function aiRead(b){
        var rule={};r.items.forEach(function(x){if(x.p)rule[aiN(x.p)]=x.q});
        var sure=[];its.forEach(function(x){var sd=aiSay(x);if(x.product&&sd&&!(aiAmbOf(sd).length>=2))sure.push(x.product)});
        var nw=its.map(function(x){var sd=aiSay(x),q=Math.max(1,+x.qty||1),op=sd?aiAmbOf(sd):[];
+         var ex=op.filter(function(n){return aiN(n)===aiN(sd)});if(ex.length===1){x.product=ex[0];op=[ex[0]]} /* كلام العميل يطابق اسم منتج تمامًا (مثل «بخور») ← هو المقصود، لا «طقم هدية عطر وبخور» */
          if(op.length>=2&&(!x.product||op.indexOf(x.product)>=0)){var bp=aiSerPick(op,sd,sure);if(bp){x.product=bp;ser.push([String(x.said||'').trim(),bp])}else{amb.push([String(x.said||'').trim()]);return {name:'',qty:q,raw:x.said||x.product,parsed:1}}}
          else if(!x.product&&op.length===1)x.product=op[0]; /* منتج واحد فقط يحتوي كلمات العميل */
          var p=x.product?product(x.product):null;
