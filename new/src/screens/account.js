@@ -11,7 +11,9 @@ function cloudPaint(){var b=$('cloudChip');if(!b)return;var s=cSession(),m=cMeta
   var st=document.getElementById('clStatus');if(st)st.innerHTML=clStatusHtml()}
 function clStatusHtml(){var m=cMeta(),c=clCounts(clCollect());
   return 'آخر حفظ في السحابة: <b>'+(m.lastPush?clFmt(m.lastPush):'لم يتم بعد')+'</b><br>على هذا الجهاز: '+clCnt(c)+(cs.err?'<br><span class="bad">'+esc(cs.err)+'</span>':'')}
-function clPw(id,label,ac){return '<label class="f" for="'+id+'">'+label+'</label><div class="pw"><input class="in" id="'+id+'" type="password" autocomplete="'+ac+'" minlength="8"><button type="button" class="eye" data-eye="'+id+'" aria-label="إظهار كلمة المرور">👁️</button></div>'}
+/* أيقونة إظهار كلمة المرور: عين / عين مشطوبة (SVG بدل الرموز التعبيرية) */
+var CL_EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',CL_EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+function clPw(id,label,ac){return '<label class="f" for="'+id+'">'+label+'</label><div class="pw"><input class="in" id="'+id+'" type="password" autocomplete="'+ac+'" minlength="8"><button type="button" class="eye" data-eye="'+id+'" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">'+CL_EYE+'</button></div>'}
 function clHead(t,sub,noX){return '<div class="sh"><div><h3>'+t+'</h3>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(noX?'':'<button class="x" data-act="close">إغلاق ✕</button>')+'</div>'}
 var CL_SBX_NOTE='<p class="note amb">🧪 في التجربة: تسجيل الدخول هنا مستقل عن تطبيقك، ويمكنك قراءة نسختك في السحابة وجلبها إلى التجربة، لكن التجربة لا تكتب شيئًا في السحابة.</p>';
 function clHtml(){var v=clView,h='';
@@ -42,7 +44,7 @@ function cloudSheet(v){clView=v||(cSession()?'account':'login');if(clBox&&clBox.
 function clVal(id){var e=clBox&&clBox.querySelector('#'+id);return e?String(e.value||'').trim():''}
 function clBusy(on){var g=clBox&&clBox.querySelector('[data-ck=go]');if(!g)return;g.disabled=on;if(on){g.dataset.t=g.textContent;g.textContent='⏳ لحظة…'}else if(g.dataset.t)g.textContent=g.dataset.t}
 function clAfterLogin(){cDel(CK.base);cSetMeta({lastHash:null,lastData:null,lastRemote:null});clView='account';clPaintSheet();cloudPaint();return cloudCheck()}
-function clClick(e){var eye=e.target.closest('[data-eye]');if(eye){var i=clBox.querySelector('#'+eye.dataset.eye);if(i){var sh=i.type==='password';i.type=sh?'text':'password';eye.textContent=sh?'🙈':'👁️'}return}
+function clClick(e){var eye=e.target.closest('[data-eye]');if(eye){var i=clBox.querySelector('#'+eye.dataset.eye);if(i){var sh=i.type==='password';i.type=sh?'text':'password';eye.innerHTML=sh?CL_EYE_OFF:CL_EYE;eye.setAttribute('aria-label',sh?'إخفاء كلمة المرور':'إظهار كلمة المرور');eye.title=eye.getAttribute('aria-label')}return}
   var b=e.target.closest('button');if(!b)return;var v=b.dataset.cv,k=b.dataset.ck;
   if(v){clEmail=clVal('clEmail')||clEmail;clView=v;clPaintSheet();return}
   if(k==='go'){e.preventDefault();var vw=clView;
