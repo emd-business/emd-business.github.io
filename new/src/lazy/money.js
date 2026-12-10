@@ -81,10 +81,10 @@ function fix289(){
   var all=arr(MH.allOrders()),bad=0,skip={};
   all.forEach(function(o){if(cancelled(o))return;bad289(o).forEach(function(x){var c=catCost(prod(x)),p=itemPrice(x);if(c>p*5&&c-p>=1)skip[iname(x)]=1;else bad++})});
   var sk=Object.keys(skip);
-  if(!bad){alert(sk.length?'التكلفة في صفحة الأسعار نفسها غلط لهذي المنتجات: '+sk.join('، ')+'\nصحّحها من 🏷️ الأسعار أولًا، وبعدها اضغط إصلاح.':'ما فيه تكلفة غلط.');return}
-  if(!confirm('راح نعدّل تكلفة '+bad+' منتج في الطلبات السابقة إلى التكلفة الحالية في صفحة 🏷️ الأسعار.\nالمبيعات وأسعار البيع ما تتغير.\n\nمتابعة؟'))return;
+  if(!bad){alert(sk.length?'التكلفة في صفحة الأسعار نفسها خاطئة لهذه المنتجات: '+sk.join('، ')+'\nصحّحها من 🏷️ الأسعار أولًا، ثم اضغط «إصلاح».':'لا توجد تكلفة خاطئة.');return}
+  if(!confirm('سنعدّل تكلفة '+bad+' منتج في الطلبات السابقة إلى التكلفة الحالية في صفحة 🏷️ الأسعار.\nالمبيعات وأسعار البيع لا تتغير.\n\nمتابعة؟'))return;
   applyCost289(function(o,x){if(cancelled(o))return;var c=itemCost(x),p=itemPrice(x);if(!(c>0&&p>0&&c>p*5&&c-p>=1))return;var nc=catCost(prod(x));if(nc>p*5&&nc-p>=1)return;return nc})
-  .then(function(n){toast('✅ تم إصلاح التكلفة في '+n+' منتج');render();if(sk.length)setTimeout(function(){alert('بقي منتجات تكلفتها في صفحة الأسعار غلط: '+sk.join('، ')+'\nصحّحها من 🏷️ الأسعار.')},300)});
+  .then(function(n){toast('✅ تم إصلاح التكلفة في '+n+' منتج');render();if(sk.length)setTimeout(function(){alert('بقيت منتجات تكلفتها في صفحة الأسعار خاطئة: '+sk.join('، ')+'\nصحّحها من 🏷️ الأسعار.')},300)});
 }
 function check289(ps){
   var warn=[];
@@ -93,7 +93,7 @@ function check289(ps){
     var s=num(si.value),c=num(ci.value);if(c>0&&s>0&&c>s)warn.push('• '+String(p.name||p.productName||'منتج')+': التكلفة '+fmt(c)+' والسعر '+fmt(s));
   });
   if(!warn.length)return true;
-  return confirm('⚠️ تكلفة هذي المنتجات أعلى من سعر بيعها:\n'+warn.join('\n')+'\n\nتأكد من الفاصلة العشرية (مثلًا 0.300 وليس 300).\nتحفظ كذا؟');
+  return confirm('⚠️ تكلفة هذه المنتجات أعلى من سعر بيعها:\n'+warn.join('\n')+'\n\nتأكد من الفاصلة العشرية (مثلًا 0.300 وليس 300).\nهل تريد الحفظ هكذا؟');
 }
 function after289(ps,old){
   PM=null;var msgs=[],plan=[];
@@ -102,8 +102,8 @@ function after289(ps,old){
     if(n){msgs.push('• «'+String(p.name||p.productName||'منتج')+'» من '+fmt(oc)+' إلى '+(nc>0?fmt(nc):'بدون تكلفة')+' ('+n+' طلب)');plan.push({p:p,oc:oc,nc:nc})}});
   if(!plan.length)return;
   setTimeout(function(){
-    if(!confirm('غيّرت التكلفة:\n'+msgs.join('\n')+'\n\nالطلبات السابقة محفوظة بالتكلفة القديمة. تحدّثها بالتكلفة الجديدة؟\n(المبيعات وأسعار البيع ما تتغير)'))return;
-    applyCost289(function(o,x){for(var i=0;i<plan.length;i++){var q=plan[i];if(prod(x)===q.p&&Math.abs(itemCost(x)-q.oc)<0.0005)return q.nc}}).then(function(n){toast('✅ حدّثت التكلفة في '+n+' منتج بالطلبات السابقة');render()});
+    if(!confirm('غيّرت التكلفة:\n'+msgs.join('\n')+'\n\nالطلبات السابقة محفوظة بالتكلفة القديمة. هل تريد تحديثها بالتكلفة الجديدة؟\n(المبيعات وأسعار البيع لا تتغير)'))return;
+    applyCost289(function(o,x){for(var i=0;i<plan.length;i++){var q=plan[i];if(prod(x)===q.p&&Math.abs(itemCost(x)-q.oc)<0.0005)return q.nc}}).then(function(n){toast('✅ تم تحديث التكلفة في '+n+' منتج بالطلبات السابقة');render()});
   },250);
 }
 window.EMDCost289={
@@ -179,10 +179,10 @@ function sumHtml(){
   if(s.ds&&s.ds.count)h+='<div class="emd75-note" style="background:#ecfdf5;color:#065f46">🛒 منها بيع مباشر: '+fmt(s.ds.sales)+' من '+s.ds.count+' فاتورة · محصّل '+fmt(s.ds.col)+' · متبقٍ '+fmt(s.ds.due)+' '+CUR+'<button data-a="openDirect">فتح</button></div>';
   if(s.noPrice)h+='<div class="emd75-note">⚠️ '+s.noPrice+' طلب بدون سعر، فما دخلت في المبيعات. حدّد أسعار المنتجات مرة وحدة وتنحسب تلقائيًا.<button data-a="tab" data-v="price">🏷️ الأسعار</button></div>';
   if(s.bad&&s.bad.length){var b0=s.bad[0];h+='<div class="emd75-note" style="background:#fef2f2;color:#991b1b">🚨 '+s.bad.length+' طلب تكلفته أكبر بكثير من سعر بيعه، فالربح طالع أقل من الحقيقي. مثال: '+esc(oid(b0.o))+' «'+esc(iname(b0.x))+'»: التكلفة '+fmt(itemCost(b0.x))+' والسعر '+fmt(itemPrice(b0.x))+'. غالبًا خطأ في الفاصلة العشرية.<button data-a="fix289">🛠️ إصلاح التكلفة</button></div>'}
-  if(s.noCost)h+='<div class="emd75-note">ℹ️ '+s.noCost+' طلب منتجاته بدون تكلفة شراء، فالربح يطلع أعلى من الحقيقي.<button data-a="tab" data-v="price">أضف التكلفة</button></div>';
-  if(!s.count)h+='<div class="emd75-empty">ما فيه طلبات في هذي الفترة.</div>';
+  if(s.noCost)h+='<div class="emd75-note">ℹ️ '+s.noCost+' طلب منتجاته بدون تكلفة شراء، فيظهر الربح أعلى من الحقيقي.<button data-a="tab" data-v="price">أضف التكلفة</button></div>';
+  if(!s.count)h+='<div class="emd75-empty">لا توجد طلبات في هذه الفترة.</div>';
   var all=dues(),tot=all.reduce(function(a,x){return a+x.rem},0);
-  if(all.length)h+='<div class="emd75-note" style="background:#eef6ff;color:#1e3a8a">💵 إجمالي المبالغ اللي لك عند العملاء: <b>'+fmt(tot)+' '+CUR+'</b> من '+all.length+' طلب.<button data-a="tab" data-v="due">عرض</button></div>';
+  if(all.length)h+='<div class="emd75-note" style="background:#eef6ff;color:#1e3a8a">💵 إجمالي المبالغ المستحقة لك عند العملاء: <b>'+fmt(tot)+' '+CUR+'</b> من '+all.length+' طلب.<button data-a="tab" data-v="due">عرض</button></div>';
   return h;
 }
 function dueHtml(){
@@ -202,7 +202,7 @@ function dueHtml(){
 function courHtml(){
   var os=courierOrders(),groups={};os.forEach(function(o){var c=company(o);(groups[c]=groups[c]||[]).push(o)});
   var names=Object.keys(groups).sort(function(a,b){return groups[b].length-groups[a].length});
-  if(!names.length)return '<div class="emd75-empty">ما فيه طلبات جاهزة أو مشحونة الحين.</div>';
+  if(!names.length)return '<div class="emd75-empty">لا توجد طلبات جاهزة أو مشحونة الآن.</div>';
   if(!cur.comp||!groups[cur.comp])cur.comp=names[0];
   var list=groups[cur.comp],sel=cur.sel[cur.comp];
   if(!sel){sel={};list.forEach(function(o){if(/shipped|out_for_delivery/.test(o.status))sel[oid(o)]=1});cur.sel[cur.comp]=sel}
@@ -240,7 +240,7 @@ function expHtml(){
   var tot=xs.reduce(function(a,x){return a+num(x.amount)},0);
   var ed=cur.editExp?arr(D().expenses).find(function(x){return String(x.id||'')===String(cur.editExp)}):null;if(cur.editExp&&!ed)cur.editExp=null;
   if(ed)h+='<div class="emd112-edit">✏️ تعدّل مصروف: «'+esc(ed.name||'')+'» — غيّر ما تريد ثم اضغط حفظ التعديل.</div>';
-  h+='<div class="emd75-form"><input id="emd75ExName" placeholder="وش المصروف؟ مثل: تغليف" value="'+esc(ed?ed.name||'':'')+'"><input id="emd75ExAmt" inputmode="decimal" placeholder="المبلغ '+CUR+'" value="'+esc(ed?String(ed.amount):'')+'">'+
+  h+='<div class="emd75-form"><input id="emd75ExName" placeholder="ما المصروف؟ مثل: تغليف" value="'+esc(ed?ed.name||'':'')+'"><input id="emd75ExAmt" inputmode="decimal" placeholder="المبلغ '+CUR+'" value="'+esc(ed?String(ed.amount):'')+'">'+
     '<select id="emd75ExCat">'+catOptions(ed?ed.category:'')+'</select><input id="emd75ExDate" type="date" value="'+esc(ed?String(ed.date||'').slice(0,10):dkey(new Date()))+'">'+
     '<button class="emd75-btn full" data-a="addExp">'+(ed?'💾 حفظ التعديل':'➕ إضافة مصروف')+'</button>'+(ed?'<button class="emd75-btn ghost full" data-a="cancelEdit">إلغاء التعديل</button>':'')+
     '<button class="emd75-btn ghost full" data-a="catMgr">⚙️ '+(cur.catMgr?'إغلاق إدارة التصنيفات':'إدارة تصنيفات المصروفات')+'</button></div>';
@@ -252,7 +252,7 @@ function expHtml(){
   var bk=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
   if(bk.length>1)h+='<div class="emd112-by">'+bk.map(function(k){return '<div class="r"><span>'+esc(k)+'</span><span>'+fmt(by[k])+' '+CUR+'</span></div>'}).join('')+'</div>';
   h+='<div class="emd75-sec">المصروفات · '+fmt(tot)+' '+CUR+'</div>';
-  h+=xs.length?'<div class="emd75-list">'+xs.map(function(x){return '<div class="emd75-row"><div class="t"><div><b>'+esc(x.name||'مصروف')+'</b><div class="m">'+esc(x.category||'')+' · '+esc(String(x.date||'').slice(0,10))+'</div></div><div style="display:flex;gap:8px;align-items:center"><span class="amt">'+fmt(num(x.amount))+'</span><button class="emd75-btn ghost sm" data-a="editExp" data-v="'+esc(x.id||'')+'" aria-label="تعديل">✏️</button><button class="emd75-btn ghost sm" data-a="delExp" data-v="'+esc(x.id||'')+'" aria-label="حذف">🗑️</button></div></div></div>'}).join('')+'</div>':'<div class="emd75-empty">ما فيه مصروفات في هذي الفترة.</div>';
+  h+=xs.length?'<div class="emd75-list">'+xs.map(function(x){return '<div class="emd75-row"><div class="t"><div><b>'+esc(x.name||'مصروف')+'</b><div class="m">'+esc(x.category||'')+' · '+esc(String(x.date||'').slice(0,10))+'</div></div><div style="display:flex;gap:8px;align-items:center"><span class="amt">'+fmt(num(x.amount))+'</span><button class="emd75-btn ghost sm" data-a="editExp" data-v="'+esc(x.id||'')+'" aria-label="تعديل">✏️</button><button class="emd75-btn ghost sm" data-a="delExp" data-v="'+esc(x.id||'')+'" aria-label="حذف">🗑️</button></div></div></div>'}).join('')+'</div>':'<div class="emd75-empty">لا توجد مصروفات في هذه الفترة.</div>';
   return h;
 }
 /* ---------- كشف الفواتير ---------- */
@@ -325,7 +325,7 @@ function ledHtml(){
   var ks=Object.keys(bm);
   if(ks.length)h+='<div class="emd112-m">'+ks.map(function(k){return '<span class="p">'+(MLBL[k]||k)+': '+fmt(bm[k].v)+' '+CUR+' ('+bm[k].n+')</span>'}).join('')+'</div>';
   h+='<div class="emd75-sticky" style="position:static;display:flex;gap:8px;margin:6px 0"><button class="emd75-btn wa" data-a="sendLed">📤 إرسال الكشف واتساب</button><button class="emd75-btn ghost" data-a="copyLed">📋 نسخ</button></div>';
-  if(!rows.length)return h+'<div class="emd75-empty">'+(Q288?'لا توجد فاتورة أو طلب يطابق «'+esc(Q288)+'».':'ما فيه فواتير في هذي الفترة.')+'</div>';
+  if(!rows.length)return h+'<div class="emd75-empty">'+(Q288?'لا توجد فاتورة أو طلب يطابق «'+esc(Q288)+'».':'لا توجد فواتير في هذه الفترة.')+'</div>';
   h+='<div class="emd75-list">'+rows.slice(0,200).map(function(x){
     var stl=x.st==='paid'?'<span style="color:#15803d">✅ مدفوع</span>':x.st==='partial'?'<span style="color:#b45309">🌓 جزئي · دفع '+fmt(x.paid)+'</span>':'<span style="color:#64748b">⏳ غير مدفوع</span>';
     return '<div class="emd75-row'+(x.s288===2?' emd288-hit':'')+'" data-a="'+(x.ds?'openDs':(x.arch?'openArch288':'openOrder'))+'" data-v="'+esc(x.id)+'" style="cursor:pointer"><div class="t"><div><b>'+(x.ds?'🛒 بيع مباشر '+esc(x.id):'🧾 فاتورة '+esc(x.id))+(x.arch?' <span class="emd288-arch">📦 في الأرشيف</span>':'')+' · '+esc(x.o.name||'بدون اسم')+'</b><div class="m">🗓️ '+esc(fdt(x.t))+'</div><div class="m">'+(MLBL[x.m]||x.m)+(x.pt&&x.st!=='unpaid'?' · دُفعت '+esc(fdt(x.pt)):'')+'</div></div><div style="text-align:left"><span class="amt">'+fmt(x.total)+' '+CUR+'</span><div class="m">'+stl+'</div><div class="m"><button class="emd75-btn wa sm" data-a="'+(x.ds?'dsInvoice':'invoice')+'" data-v="'+esc(x.id)+'">🧾 إرسال الفاتورة</button></div></div></div></div>'}).join('')+'</div>'+(rows.length>200?'<div class="emd75-empty">يعرض أحدث 200 فاتورة. استخدم الفلاتر لتضييق الفترة.</div>':'');
@@ -340,15 +340,15 @@ function ledText(){
 }
 /* ---------- إجراءات V112 ---------- */
 function renameCat(i,nv){var c=cats();var old=c[i];nv=String(nv||'').trim();
-  if(!nv){toast('الاسم فاضي');return false}
+  if(!nv){toast('الاسم فارغ');return false}
   if(c.some(function(x,k){return k!==i&&x===nv})){toast('هذا التصنيف موجود');return false}
   c[i]=nv;saveCats(c);arr(D().expenses).forEach(function(x){if(x.category===old)x.category=nv});persist();toast('💾 تم تغيير الاسم');return true}
 function onAction112(a,v,b){
   if(a==='catMgr'){cur.catMgr=!cur.catMgr;render();return true}
   if(a==='catAdd'){var inp=$('emd112NewCat'),nv=String(inp&&inp.value||'').trim();if(!nv){toast('اكتب اسم التصنيف');return true}
     var c=cats();if(c.indexOf(nv)>=0){toast('هذا التصنيف موجود');return true}c.push(nv);saveCats(c);toast('➕ أضفت «'+nv+'»');render();return true}
-  if(a==='catDel'){var c2=cats(),i=+v;if(c2.length<=1){toast('لازم يبقى تصنيف واحد على الأقل');return true}
-    if(!confirm('حذف تصنيف «'+c2[i]+'»؟ مصروفاتك القديمة ما تنحذف.'))return true;c2.splice(i,1);saveCats(c2);render();return true}
+  if(a==='catDel'){var c2=cats(),i=+v;if(c2.length<=1){toast('يجب أن يبقى تصنيف واحد على الأقل');return true}
+    if(!confirm('حذف تصنيف «'+c2[i]+'»؟ مصروفاتك السابقة لن تُحذف.'))return true;c2.splice(i,1);saveCats(c2);render();return true}
   if(a==='catReset'){if(!confirm('استرجاع التصنيفات الافتراضية؟'))return true;saveCats(DEFCATS.slice());render();return true}
   if(a==='editExp'){cur.editExp=v;render();var bd=$('emd75Body');if(bd)bd.scrollTop=0;return true}
   if(a==='cancelEdit'){cur.editExp=null;render();return true}
@@ -370,8 +370,8 @@ function onChange112(t){
 
 function priceHtml(){
   var ps=arr(D().products);
-  if(!ps.length)return '<div class="emd75-empty">ما فيه منتجات محفوظة بعد.</div>';
-  var h='<div class="emd75-note" style="background:#f1f5f9;color:#475569">حدّد سعر البيع مرة وحدة، وكل طلب جديد ياخذ السعر تلقائيًا. التكلفة اختيارية، لكن بدونها ما نقدر نحسب الربح الحقيقي.</div>';
+  if(!ps.length)return '<div class="emd75-empty">لا توجد منتجات محفوظة بعد.</div>';
+  var h='<div class="emd75-note" style="background:#f1f5f9;color:#475569">حدّد سعر البيع مرة وحدة، وكل طلب جديد ياخذ السعر تلقائيًا. التكلفة اختيارية، لكن بدونها لا يمكن حساب الربح الحقيقي.</div>';
   h+='<div class="emd75-pr h"><div>المنتج</div><div>سعر البيع</div><div>التكلفة</div></div><div class="emd75-list" style="gap:6px">';
   h+=ps.map(function(p,i){var s=catPrice(p),c=catCost(p),w9=c>0&&s>0&&c>s;return '<div class="emd75-pr'+(w9?' emd289-bad':'')+'"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="emd75-pimg" data-a="pimg" data-v="'+i+'" title="صورة المنتج">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':'📷')+'</button><b style="font-size:14px">'+esc(p.name||p.productName||'منتج')+'</b></div><input data-pi="'+i+'" data-k="s" inputmode="decimal" value="'+(s?fmt(s):'')+'" placeholder="0.000"><input data-pi="'+i+'" data-k="c" inputmode="decimal" value="'+(c?fmt(c):'')+'" placeholder="0.000">'+(w9?'<div class="emd289-w">⚠️ التكلفة أعلى من سعر البيع. تأكد من الفاصلة العشرية.</div>':'')+'</div>'}).join('');
   h+='</div><div class="emd75-sticky"><button class="emd75-btn" data-a="savePrices">💾 حفظ الأسعار</button></div>';
@@ -413,7 +413,7 @@ function onAction(e){
   if(a==='savePrices'){var ps=arr(D().products);if(!check289(ps))return;var old289=ps.map(function(p){return catCost(p)});document.querySelectorAll('#emd75Body .emd75-pr input[data-pi]').forEach(function(inp){var p=ps[+inp.getAttribute('data-pi')];if(!p)return;var val=num(inp.value);
       if(inp.getAttribute('data-k')==='s'){if(val>0||inp.value===''){p.salePrice=val;p.defaultPrice=val;p.unitPrice=val;p.price=val}}else{if(val>0||inp.value===''){p.costPrice=val;p.purchasePrice=val}}});
     PM=null;persist();toast('💾 تم حفظ الأسعار');render();after289(ps,old289);return}
-  if(a==='sendCour'||a==='copyCour'){var ct=courText();if(!ct.count){toast('اختر طلب واحد على الأقل');return}
+  if(a==='sendCour'||a==='copyCour'){var ct=courText();if(!ct.count){toast('اختر طلبًا واحدًا على الأقل');return}
     if(a==='sendCour'){openWa(couriers()[cur.comp]||'',ct.text)}else{copy(ct.text)}return}
 }
 function onChange(e){

@@ -207,7 +207,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 «🤖 استيراد طلب من رسالة»: التحليل، القراءة الذكية، التعلّم، الرسائل الجاهزة.
 
 **الدوال (9):** `loadParser`، `importSheet`، `learnData`، `learnSheet`، `learnDel`، `aiReadMsg`، `doParse`، `importBar`، `learnImport`
-### `screens/ai.js` — 124 سطر
+### `screens/ai.js` — 125 سطر
 الذكاء الاصطناعي: القراءة الذكية aiRead (V254–V277: إعادة المحاولة، الاحتمالات، السلسلة، طلب الانتظار، الملاحظات) و«🤖 اسأل EMD».
 
 **الدوال (23):** `aiErr`، `aiCall`، `aiN`، `aiRx`، `aiPhones`، `aiProdNames`، `aiProdWords`، `aiMask`، `aiTok`، `aiAmbOf`، `aiSay`، `aiSerPick`، `aiNoteOk`، `aiImportBar`، `aiRead`، `aiUndo`، `aiNames`، `aiHide`، `aiCtx`، `askSheet`، `aiBubble`، `aiPaint`، `askGo`
@@ -227,7 +227,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 تفاصيل اليوم والأداء وتتبع الطلبات.
 
 **الدوال (20):** `insActive`، `insToday`، `insRow`، `insAge`، `insReco`، `dayHtml`، `nfMode`، `nfOk`، `nfReady`، `nfWaiting`، `nfMsg`، `nfSend`، `perfHtml`، `nfSetMode`، `trNumber`، `trToken2`، `trEnsureAll`، `trSummary`، `trackSheet`، `insCopy`
-### `screens/account.js` — 74 سطر
+### `screens/account.js` — 76 سطر
 نافذة الحساب: دخول، حساب جديد (مع مربع الموافقة V272)، نسيت كلمة المرور.
 
 **الدوال (15):** `cloudPaint`، `clStatusHtml`، `clPw`، `clHead`، `clHtml`، `cloudMsg`، `clPaintSheet`، `cloudSheet`، `clVal`، `clBusy`، `clAfterLogin`، `clClick`، `clLoadRemote`، `clLoadHist`، `clRestore`
