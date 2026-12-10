@@ -2,7 +2,7 @@
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-go],[data-act],[data-filter]');if(!b)return;
   var card=b.closest('.card'),id=b.dataset.id||(card&&card.dataset.id),act=b.dataset.act;
-  if(!db&&!/^(demo|openFile|recopy)$/.test(act||'')){toast('اختر البيانات التي تريد التجربة عليها أولًا.');return}
+  if(!db&&!/^(demo|openFile|recopy|startEmpty)$/.test(act||'')){toast('اختر البيانات التي تريد التجربة عليها أولًا.');return}
   if(b.dataset.go){if(b.closest('.sheet'))closeSheet(b.closest('.sheet'));state.view=b.dataset.go;state.limit=30;state.pq='';state.cq='';render();window.scrollTo(0,0);return}
   if(b.dataset.filter){state.view='orders';state.filter=b.dataset.filter;state.limit=30;render();if(!b.classList.contains('chip'))window.scrollTo(0,0);return}
   switch(act){
@@ -11,6 +11,15 @@ document.addEventListener('click',function(e){
     case 'importMsg':importSheet('');break;
     case 'manualOrder':closeSheet();newOrder();break;
     case 'doParse':doParse();break;
+    case 'aiRead':aiRead(b);break;
+    case 'aiReadMsg':aiReadMsg();break;
+    case 'clearMsg':(function(){var t=$('rawMsg');if(t){t.value='';t.focus()}})();break;
+    case 'learnSheet':learnSheet();break;
+    case 'learnDel':learnDel(b.dataset.k);break;
+    case 'tplOpen':closeSheet();setRun(function(){EMDOrderTemplatesV121.open()});break;
+    case 'aiUndo':aiUndo();break;
+    case 'ask':closeSheetIfMenu(b);askSheet();break;
+    case 'askQ':askGo(b.textContent);break;
     case 'pasteMsg':navigator.clipboard.readText().then(function(t){var a=$('rawMsg');if(a&&t){a.value=t;doParse()}}).catch(function(){toast('اسمح بالوصول للحافظة أو ألصق يدويًا')});break;
     case 'backImport':closeSheet();importSheet(lastMsg);break;
     case 'open':openOrder(id);break;
@@ -92,6 +101,7 @@ document.addEventListener('click',function(e){
     case 'posSet':closeSheet();directLoad().then(function(){if(b.dataset.v==='prn'&&window.EMDPrnV444)EMDPrnV444.open();else if(window.EMDInvV443)EMDInvV443.designer(null)},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')});break;
     case 'soon':toast('«'+(b.dataset.what||'هذا القسم')+'» يُبنى في المرحلة القادمة');break;
     case 'recopy':recopy();break;
+    case 'startEmpty':startEmpty();break;
     case 'openFile':$('fileIn').click();break;
     case 'demo':closeSheet();adopt(demo(+b.dataset.n||40),'demo'+(b.dataset.n||40));boot();break;
   }

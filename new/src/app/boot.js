@@ -3,7 +3,8 @@ function welcome(){
   var live=lsGet(LIVE_KEY);
   $('view').innerHTML='<div class="welcome"><img src="logo.svg" alt=""><h2>التطبيق الجديد — تجربة</h2><p class="note">هذه نسخة تجريبية مبنية من الصفر. لا تغيّر أي شيء في تطبيقك الحالي. اختر البيانات التي تريد التجربة عليها:</p>'+
     (live?'<button class="btn dark" data-act="recopy">📋 نسخة من بياناتي في التطبيق</button>':'')+
-    '<button class="btn'+(live?'':' dark')+'" data-act="openFile">📂 فتح ملف نسخة احتياطية</button><button class="btn" data-act="demo" data-n="40">🧪 بيانات تجريبية</button><button class="btn" data-act="demo" data-n="1500">⚡ 1500 طلب لاختبار السرعة</button></div>';
+    '<button class="btn'+(live?'':' dark')+'" data-act="startEmpty">🚀 ابدأ متجرًا جديدًا (كما يراه مستخدم جديد)</button>'+
+    '<button class="btn" data-act="openFile">📂 فتح ملف نسخة احتياطية</button><button class="btn" data-act="demo" data-n="40">🧪 بيانات تجريبية</button><button class="btn" data-act="demo" data-n="1500">⚡ 1500 طلب لاختبار السرعة</button></div>';
   $('sbx').innerHTML='<span>🧪 <b>نسخة تجريبية من التطبيق الجديد</b></span>';
 }
 function boot(){
@@ -13,8 +14,11 @@ function boot(){
   db=fix(db);dirty();if(stockReconcile())save();syPrime();banner();
   storeRow();
 $('homeImgIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';homeImgPicked(f)});
-  render();setTimeout(modesFirstRun,1500);
+  render();if(firstRun())setTimeout(function(){setRun(function(){EMDOnboardV92.open()})},900);else setTimeout(modesFirstRun,1500);
 }
+/* أول تشغيل: لا طلبات ولا منتجات ولم يُكمل التاجر معالج الترحيب → نافذة «أهلًا بك في EMD Business» كما في التطبيق الحالي، ويأتي اختيار نوع النشاط في الفتح التالي */
+function firstRun(){try{return !db.orders.length&&!db.products.length&&!POS_LS.getItem('emd_v92_onboard')}catch(e){return false}}
+function startEmpty(){adopt({orders:[],products:[],customers:[]},'new');try{POS_LS.removeItem('emd_v92_onboard')}catch(e){}boot()}
 /* عامل الخدمة (sw.js في جذر الموقع): يُسجَّل فقط عندما تعمل هذه الصفحة في الجذر (بعد النشر)؛ في /new/ يبقى عامل التطبيق الحالي */
 if('serviceWorker' in navigator&&/^\/(index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){})}catch(e){}})}
 langBoot();icApply();boot();lkBoot();bkBoot();lookBoot();if(stCfgOn())stLoad().catch(function(){});cloudBoot();storeBoot();puBoot();

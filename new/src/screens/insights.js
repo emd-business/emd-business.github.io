@@ -68,7 +68,7 @@ function trNumber(o,used){var base=String(oid(o)||'0').replace(/[^0-9A-Za-z_-]/g
   while(used[n]){i++;n=seed+'-'+pad(i)}used[n]=1;return n}
 function trToken2(){try{var a=new Uint8Array(18);crypto.getRandomValues(a);return 'EMD-'+Array.from(a,function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'EMD-'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
 /* لكل طلب رقم تتبع EMD ورمز، يُنشآن مرة واحدة كما في التطبيق الحالي */
-function trEnsureAll(){var used={},ch=false;db.orders.forEach(function(o){var n=String(o.customerTrackingNumber||'').trim().replace(/\s+/g,'-');if(n){used[n]=1;if(n!==o.customerTrackingNumber){o.customerTrackingNumber=n;ch=true}}});
+function trEnsureAll(){if(!db)return;var used={},ch=false;db.orders.forEach(function(o){var n=String(o.customerTrackingNumber||'').trim().replace(/\s+/g,'-');if(n){used[n]=1;if(n!==o.customerTrackingNumber){o.customerTrackingNumber=n;ch=true}}});
   db.orders.forEach(function(o){if(!o.customerTrackingNumber){o.customerTrackingNumber=trNumber(o,used);ch=true}if(!o.trackingToken){o.trackingToken=trToken2();ch=true}});if(ch)save();return ch}
 var trAll=false;
 /* تسميات الحالة كما تظهر للعميل في صفحة التتبع (V316) */

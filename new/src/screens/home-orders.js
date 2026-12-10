@@ -4,6 +4,7 @@ var HAY=new WeakMap();
 function hay(o){var h=HAY.get(o);if(h==null){h=normTxt([oid(o),onum(o),cname(o),cphone(o),cplace(o),o.company||'',o.note||'',items(o).map(iname).join(' ')].join(' '));HAY.set(o,h)}return h}
 
 function render(){
+  if(!db)return;  /* نسخة التجربة قبل اختيار البيانات: تبقى شاشة الاختيار */
   var v=$('view');
   document.querySelectorAll('nav#bar [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===state.view)});
   renderBar();nfBadge();stTick();headPaint();if(window.__lookSweep)setTimeout(lookSweep);

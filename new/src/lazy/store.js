@@ -893,7 +893,37 @@ function details(x){var p=[];if(x.amount_read!=null)p.push('المبلغ الم�
 function draw(id){var e=document.querySelector('.e215r[data-rid="'+id+'"]'),x=C[id];if(!e)return;if(x===0){e.innerHTML='<span class="e215b y">🧾 لم يُرفق الزبون إيصالًا</span>';return}if(!x)return;var v=verdict(x),typed=e.querySelector('input'),val=typed?typed.value:'',open=e.querySelector('.e249i:not([hidden])');
   e.innerHTML='<div class="e215t"><img alt="إيصال الدفع" src="'+esc(x.url)+'" data-e215z="1"><div><span class="e215b '+v[0]+'">'+esc(v[1])+'</span>'+(v[2]?'<span class="e215s">'+esc(v[2])+'</span>':'')+'<span class="e215s">هذا الفحص لا يثبت وصول المال. تأكد من حسابك البنكي قبل الاعتماد.</span>'+(x.reading?'':'<button type="button" class="e249d" data-e249d="'+id+'" aria-expanded="'+(open?'true':'false')+'">'+(open?'إخفاء التفاصيل':'التفاصيل')+'</button><div class="e249i e215s"'+(open?'':' hidden')+'>'+esc(details(x))+'</div>')+'</div></div>'+
   (rcWho()||hintOff()||x.reading?'':'<div class="e249h">💡 حدد اسم حسابك البنكي كما يظهر في الإيصال ليتأكد الفحص أن التحويل إليك. <button type="button" data-e249w="1">تحديد</button><button type="button" data-e249x="1">لاحقًا</button></div>')+
-  '<div class="e215m"><input inputmode="text" placeholder="رقم الحوالة (إن لم يُقرأ)" value="'+esc(val)+'" aria-label="رقم الحوالة"><button type="button" data-e215s="'+id+'">فحص</button>'+(x.reading||x.ref_last?'':'<button type="button" data-e215o="'+id+'">🔄 قراءة</button>')+'</div>'}
+  '<div class="e215m"><input inputmode="text" placeholder="رقم الحوالة (إن لم يُقرأ)" value="'+esc(val)+'" aria-label="رقم الحوالة"><button type="button" data-e215s="'+id+'">فحص</button>'+(x.reading||x.ref_last?'':'<button type="button" data-e215o="'+id+'">🔄 قراءة</button>')+(AIR[id]&&AIR[id].busy?'':'<button type="button" class="airc" data-ai454rc="'+id+'">'+(AIR[id]&&AIR[id].r?'🧠 أعد القراءة الذكية':'🧠 قراءة ذكية')+'</button>')+'</div>'+aiRcHtml(id)}
+/* V303: «🧠 قراءة ذكية» للإيصال (منقولة من V454): Gemini يقرأ الصورة، ثم يُفحص رقم الحوالة بفحص التكرار الموجود. لا يثبت وصول المال. */
+var AIR={};
+function aiRcShrink(blob){return new Promise(function(ok,no){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){URL.revokeObjectURL(u);var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h||w>8000||h>8000)return no({code:'image'});var k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=function(){URL.revokeObjectURL(u);no({code:'image'})};im.src=u})}
+function aiRcN(t){return window.EMDAI?window.EMDAI.n(t):String(t||'').toLowerCase()}
+function aiRcVerdict(id,a){
+  var o=ord(id),need=total(id),amt=+a.amount||0,st=String(a.status||''),info=[];
+  if(amt)info.push('المبلغ '+omr(amt));if(a.date)info.push('التاريخ '+a.date+(a.time?' '+a.time:''));if(a.ref)info.push('المرجع '+a.ref);if(a.bank)info.push(a.bank);if(a.to_name)info.push('إلى: '+a.to_name);if(a.from_name)info.push('من: '+a.from_name);
+  var I=info.join(' · ');
+  if(a.is_receipt===false)return ['r','🔴 الصورة لا تبدو إيصال تحويل',I];
+  if(/مرفوض|فشل|failed|rejected|declined/i.test(st))return ['r','🔴 حالة العملية: '+st,I];
+  if(need&&amt&&amt+0.0005<need)return ['r','🔴 المبلغ في الإيصال ('+omr(amt)+') أقل من قيمة الطلب ('+omr(need)+')',I];
+  if(o&&o.created_at&&/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')){var t=Date.parse(a.date+'T'+(/^\d{1,2}:\d{2}$/.test(a.time||'')?(a.time.length===4?'0'+a.time:a.time):'23:59')+':00+04:00'),oc=Date.parse(o.created_at);if(t&&oc&&t<oc-12*3600e3)return ['r','🔴 الإيصال أقدم من الطلب',I]}
+  if(/قيد|معلق|pending|processing/i.test(st))return ['y','🟡 العملية لم تكتمل بعد: '+st,I];
+  if(a.doubt)return ['y','🟡 ملاحظة: '+a.doubt,I];
+  var w=rcWho();if(w&&a.to_name&&aiRcN(a.to_name).indexOf(aiRcN(w))<0&&aiRcN(w).indexOf(aiRcN(a.to_name))<0)return ['y','🟡 اسم المستفيد في الإيصال يختلف عن اسم حسابك المحدد',I];
+  if(!amt)return ['y','🟡 لم يظهر المبلغ بوضوح',I];
+  if((+a.confidence||0)<.5)return ['y','🟡 الصورة غير واضحة، تأكد بنفسك',I];
+  return ['g','🟢 القراءة الذكية: الإيصال يبدو سليمًا'+(need?' والمبلغ يغطي الطلب':''),I]}
+function aiRcHtml(id){var x=AIR[id];if(!x)return '';
+  if(x.busy)return '<div class="airc-v">⏳ جارٍ القراءة الذكية للإيصال…</div>';
+  if(x.err)return '<div class="airc-v y">'+esc(x.err)+'</div>';
+  var v=aiRcVerdict(id,x.r);return '<div class="airc-v '+v[0]+'"><b>'+esc(v[1])+'</b>'+(v[2]?'<small>'+esc(v[2])+'</small>':'')+'<small>القراءة الذكية لا تثبت وصول المال. تأكد من حسابك البنكي.</small></div>'}
+function aiRcGo(id){var x=C[id];if(!x||!x.url||!window.EMDAI)return;AIR[id]={busy:1};draw(id);
+  fetch(x.url).then(function(r){if(!r.ok)throw {code:'image'};return r.blob()},function(){throw {code:'image'}}).then(aiRcShrink)
+   .then(function(b64){return window.EMDAI.call({action:'receipt',image:b64,mime:'image/jpeg'})})
+   .then(function(j){AIR[id]={r:j.receipt||{}};var ref=String(AIR[id].r.ref||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+     /* رقم الحوالة الذي قرأته القراءة الذكية يُفحص تكراره بالفحص الموجود، إن لم يكن قد قُرئ */
+     if(ref.length>=5&&!x.ref_last)return call('ref',{id:id,ref:ref,how:'manual'}).then(function(k){x.ref_last=k.ref_last;x.ref_dup=k.ref_dup;x.cust_match=k.cust_match;x.ref_how='manual';x.tried=true}).catch(function(){})})
+   .catch(function(e){AIR[id]={err:window.EMDAI?window.EMDAI.err(e):'تعذّرت القراءة الذكية.'}})
+   .then(function(){draw(id)})}
 function ord(id){var o=[];try{o=window.EMDStoreV411.orders()||[]}catch(e){}if(!Array.isArray(o))o=[];for(var i=0;i<o.length;i++)if(String(o[i].id)===String(id))return o[i];return null}
 function total(id){var o=ord(id);if(!o)return 0;return String(o.customer&&o.customer.note||'').indexOf('رسوم التوصيل للمندوب')>-1?+o.subtotal:+o.total}
 function rcWho(){try{return (JSON.parse(localStorage.getItem(EMDH.lk('emd173_quick'))||'{}')||{}).rcWho||''}catch(e){return ''}}
@@ -906,6 +936,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
   var dd=t.closest('[data-e249d]');if(dd){var box=dd.nextElementSibling,o=box.hasAttribute('hidden');if(o)box.removeAttribute('hidden');else box.setAttribute('hidden','');dd.textContent=o?'إخفاء التفاصيل':'التفاصيل';dd.setAttribute('aria-expanded',o?'true':'false');return}
   if(t.closest('[data-e249x]')){try{localStorage.setItem(EMDH.lk('emd249_whohint'),'1')}catch(x){}[].forEach.call(document.querySelectorAll('.e249h'),function(h){h.remove()});return}
   if(t.closest('[data-e249w]')){try{window.EMDQuickV173.open();setTimeout(function(){var dt=document.querySelector('#e173 details');if(dt)dt.open=true;var inp=document.querySelector('#e173 [data-o="rcWho"]');if(inp){try{inp.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}inp.focus()}},350)}catch(x){}return}
+  var ai=t.closest('[data-ai454rc]');if(ai){aiRcGo(+ai.getAttribute('data-ai454rc'));return}
   var rd=t.closest('[data-e215o]');if(rd){Q.push(+rd.getAttribute('data-e215o'));next();return}var b=t.closest('[data-e215s]');if(b){var id=+b.getAttribute('data-e215s'),inp=b.parentNode.querySelector('input'),v=String(inp.value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(v.length<5)return;b.disabled=true;call('ref',{id:id,ref:v,how:'manual'}).then(function(j){var x=C[id];x.ref_last=j.ref_last;x.ref_dup=j.ref_dup;x.cust_match=j.cust_match;x.ref_how='manual';x.tried=true;inp.value='';draw(id)}).catch(function(){b.disabled=false})}});
 function pay(id){var x=C[id];if(!x)return null;var red=x.img_dup>0||x.img_sim>0||x.ref_dup>0||x.amount_state==='low'||x.date_state==='old'||x.who_state==='no';return {ok:!red,red:red,last:x.ref_last||''}}
 window.E215={scan:scan,ext:e215ext,amt:e249amt,date:e215date,who:e215who,prep:prep,pay:pay,ocr:ocr,readAll:readAll,sig:txtsig,gray:gray,loadImg:loadImg,kill:killFrame,demo:function(id,x){C[id]=x;draw(id)}};

@@ -6,15 +6,26 @@ function loadParser(){
   return parserP;
 }
 function importSheet(msg){
-  var d=openSheet('<div class="sh"><div><h3>📦 طلب جديد</h3><small>ألصق رسالة العميل كما هي، وسأستخرج الاسم والرقم والمكان والمنتجات.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+  /* مطابق لنافذة «🤖 استيراد طلب من رسالة» في التطبيق الحالي: «✨ تحليل الطلب» (يتوهج عند رسالة جاهزة من معالج الترحيب)، «🧠 قراءة ذكية»، «✍️ كتابة طلب يدوي»، «مسح»، «🧠 التعلّم»، «📝 رسائل جاهزة للعملاء» */
+  var d=openSheet('<div class="sh"><div><h3>🤖 استيراد طلب من رسالة</h3><small>الصق الرسالة كما وصلت، حتى لو كانت غير مرتبة.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<textarea class="in msg" id="rawMsg" placeholder="مثال:&#10;ابي ٢ عطر عود ملكي&#10;محمد 99112233&#10;نزوى">'+esc(msg||'')+'</textarea>'+
-    '<div class="foot"><button class="btn dark" data-act="doParse">🔎 تحليل الرسالة</button>'+(navigator.clipboard&&navigator.clipboard.readText?'<button class="btn" data-act="pasteMsg">📋 لصق</button>':'')+'</div>'+
-    '<button class="btn" data-act="manualOrder" style="width:100%;margin-top:6px">✍️ كتابة طلب يدوي</button>');
+    '<div class="foot"><button class="btn dark'+(msg?' glow':'')+'" data-act="doParse">✨ تحليل الطلب</button><button class="btn aib on" style="width:auto;margin:0" data-act="aiReadMsg">🧠 قراءة ذكية</button></div>'+
+    '<div class="foot"><button class="btn" data-act="manualOrder">✍️ كتابة طلب يدوي</button><button class="btn" data-act="clearMsg">مسح</button></div>'+
+    '<div class="foot"><button class="btn" data-act="learnSheet">🧠 التعلّم</button><button class="btn" data-act="tplOpen">📝 رسائل جاهزة للعملاء</button></div>'+
+    (navigator.clipboard&&navigator.clipboard.readText?'<button class="btn" data-act="pasteMsg" style="width:100%;margin-top:6px">📋 لصق من الحافظة</button>':''));
   loadParser().catch(function(){});
   setTimeout(function(){var t=$('rawMsg');if(t&&!t.value)t.focus()},60);
   return d;
 }
-function doParse(){
+/* «🧠 التعلّم»: الكلمات التي تعلّمها التحليل من تصحيحاتك (كلمة العميل = المنتج)، مع حذف أي كلمة */
+var LEARN_AK='emd_rb_learn103';
+function learnData(){var d;try{d=JSON.parse(lsGet(LEARN_AK)||'{}')||{}}catch(e){d={}}d.alias=d.alias||{};return d}
+function learnSheet(){var A=learnData().alias,K=Object.keys(A).filter(function(k){return A[k]&&A[k].p});
+  openSheet('<div class="sh"><div><h3>🧠 ما تعلّمه التطبيق</h3><small>عندما تصحّح منتجًا بعد التحليل يتعلّم التطبيق كلمة العميل، فيفهمها تلقائيًا في المرة القادمة.</small></div><button class="x" data-act="backImport">رجوع ✕</button></div>'+
+    (K.length?K.map(function(k){return '<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>«'+esc(A[k].src||k)+'» = <b>'+esc(A[k].p)+'</b></span><button class="btn" data-act="learnDel" data-k="'+esc(k)+'">🗑️ حذف</button></div>'}).join(''):'<p class="note">لم يتعلّم التطبيق أي كلمة بعد. ستظهر هنا الكلمات بعد أول تصحيح.</p>'))}
+function learnDel(k){var d=learnData();delete d.alias[k];lsSet(LEARN_AK,JSON.stringify(d));learnSheet()}
+function aiReadMsg(){var raw=($('rawMsg')||{}).value||'';if(!raw.trim()){toast('ألصق الرسالة أولًا');return}doParse(function(){aiRead(document.querySelector('[data-act=aiRead]'))})}
+function doParse(after){
   var raw=($('rawMsg')||{}).value||'';if(!raw.trim()){toast('ألصق الرسالة أولًا');return}
   lastMsg=raw;
   loadParser().then(function(P){
@@ -25,7 +36,8 @@ function doParse(){
     var c=r.phone&&custByKey(phoneKey(r.phone));
     if(c){if(!pre.name)pre.name=c.name||'';if(!pre.place)pre.place=c.place||''}
     var st={r:r,cust:c};
-    closeSheet();newOrder(pre,st);
+    aiLast={pre:JSON.parse(JSON.stringify(pre)),st:st};
+    closeSheet();newOrder(pre,st);if(after)after();
   }).catch(function(){toast('تعذّر تحميل المحلّل. تحقّق من الاتصال وحاول مجددًا.')});
 }
 function importBar(st){
@@ -36,8 +48,8 @@ function importBar(st){
   if(r.left.length)h+='<div class="left">🟡 كلمات لم تُفهم: '+r.left.map(function(x){return '<b>'+esc(x)+'</b>'}).join(' ')+'<small>إن كانت منتجًا فأضفه بزر «＋ إضافة منتج» واختره، وسيتعلّمه التطبيق للمرات القادمة.</small></div>';
   if(miss.length)h+='<div class="left">⚠️ لم أجد في الرسالة: '+miss.join('، ')+'. أكملها يدويًا.</div>';
   else if(amb)h+='<div class="left">⚠️ '+(amb===1?'منتج واحد يحتاج':'عدد '+amb+' منتجات تحتاج')+' اختيارك من القائمة.</div>';
-  else if(!r.left.length)h+='<div class="okbar">✅ فهمتُ الرسالة كاملة.</div>';
-  return h;
+  else if(!r.left.length&&!st.ai)h+='<div class="okbar">✅ فهمتُ الرسالة كاملة.</div>';
+  return h+aiImportBar(st);
 }
 function learnImport(box,st,o){
   try{

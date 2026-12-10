@@ -10,7 +10,7 @@ def rep(a,b,n=1):
 rep("var CLOUD_SANDBOX=true;","var CLOUD_SANDBOX=false;")
 rep("var KEY='emd_rb_sandbox_v1';","var KEY='emd_business_v1';")
 rep("var META='emd_rb_sandbox_meta';","var META='emd_new_meta_v1';")
-rep("'emd_rb_learn232'","'emd_v232_learn'",2);rep("'emd_rb_learn103'","'emd_v103_learn'",2)
+rep("'emd_rb_learn232'","'emd_v232_learn'",2);rep("'emd_rb_learn103'","'emd_v103_learn'",3)
 rep("var PIN_KEY='emd_rb_pins_v1';","var PIN_KEY='emd_pinned_orders_v340';")
 rep("WA_KEY='emd_rb_wa_templates';","WA_KEY='emd_whatsapp_templates_v189';")
 rep("var CLOSE_KEY='emd_rb_close',CLOSINGS_KEY='emd_rb_closings';","var CLOSE_KEY='emd_v108_close',CLOSINGS_KEY='emd_v108_closings';")

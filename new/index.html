@@ -210,6 +210,16 @@ label.f em{color:var(--bad);font-style:normal}
 .scard{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:start;font:inherit;cursor:pointer}.scard .ic{font-size:22px}.scard small{display:block;color:var(--muted,#64748b);font-size:12px}.scard>span:nth-child(2){flex:1}.scard .n{font-size:20px}.scard.on{border-color:#c9a227;background:#fffbeb}
 .tag.ok{background:#ecfdf5;color:#065f46}.tag.gold{background:#fffbeb;color:#92400e}
 .cltxt{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;margin:8px 0;max-height:40vh;overflow:auto}
+.btn.glow{box-shadow:0 0 0 3px #f5d27a,0 0 16px rgba(201,162,39,.55);animation:emdGlow 1.6s ease-in-out infinite}@keyframes emdGlow{50%{box-shadow:0 0 0 3px #f5d27a,0 0 4px rgba(201,162,39,.2)}}@media (prefers-reduced-motion:reduce){.btn.glow{animation:none}}
+.aib{width:100%;margin:2px 0 10px;background:var(--soft)}.aib.on{background:linear-gradient(135deg,#0b1f3a,#1d3a66);color:#f5d27a;border-color:#c9a227}
+.aicard{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #bcd0f5;color:#0b1f3a;font-size:13px;font-weight:700;line-height:1.8}.aicard .btn{margin-top:6px;padding:6px 12px}.aiu{display:inline-block;background:#fff7d6;border-radius:6px;padding:0 6px;margin:2px;color:#7a5600}
+.from.ai{color:#1d3a66}
+.aiqs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.airow{display:flex;gap:6px;margin-bottom:10px}.airow .in{flex:1;min-width:0}
+.aiq{margin:8px 0 4px auto;max-width:85%;width:fit-content;background:var(--navy);color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;font-weight:700;font-size:13.5px}
+.aia{margin:0 0 8px;max-width:92%;padding:10px 12px;border-radius:14px 14px 14px 4px;background:#f7f3e6;border:1px solid #e3c766;font-size:13.5px;line-height:1.9;white-space:pre-line}.aia.err{background:#fffbeb;border-color:#fcd34d}
+body.dark .aicard,body.dark .aia{background:#1b2436;color:#e6edf8;border-color:#2c4670}
+.airc{border:1px solid #c9a227!important;background:#0b1f3a!important;color:#f5d27a!important}
+.airc-v{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.8;border:1px solid #bcd0f5;background:#eef4ff;color:#0b1f3a}.airc-v.g{background:#ecfdf3;border-color:#86efac}.airc-v.y{background:#fffbeb;border-color:#fcd34d}.airc-v.r{background:#fef2f2;border-color:#fca5a5}.airc-v small{display:block;color:#475569}
 .okbar{margin:4px 0 10px;padding:9px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;font-weight:700}
 textarea.msg{min-height:190px;font-size:15px;line-height:1.7}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -378,7 +388,7 @@ function storeName(){try{var p=JSON.parse(POS_LS.getItem('emd_business_profile_v
 
 /* ===== lib/util.js ===== */
 /* رقم النسخة الظاهر في «المزيد»: يُرفع مع كل تثبيت، ومعه اسم ذاكرة sw.js */
-var APP_VER='V302';function appVer(){return APP_VER+(CLOUD_SANDBOX?' (تجربة)':'')}
+var APP_VER='V303';function appVer(){return APP_VER+(CLOUD_SANDBOX?' (تجربة)':'')}
 /* ---------- 2) أدوات عامة ---------- */
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1051,7 +1061,7 @@ function storeHelpers(){return {storeKey:STORE_KEY,quickKey:QUICK_KEY,lk:functio
   openOrder:function(id){if(window.EMDStoreV411)window.EMDStoreV411.close();openOrder(id)},
   storeHtml:function(){if(!stHtml)stHtml=fetch('../store/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()});stHtml.catch(function(){stHtml=null});return stHtml}}}
 function storeLoad(){if(window.EMDStoreV411)return Promise.resolve(window.EMDStoreV411);if(stLoading)return stLoading;storeSeed();window.EMDH=storeHelpers();
-  stLoading=(window.EMDqr418?Promise.resolve():loadScript('qrcode.js?v=ef5a7a1f')).then(function(){return loadScript('store.js?v=39ba6e75')}).then(function(){return window.EMDStoreV411},function(e){stLoading=null;throw e});return stLoading}
+  stLoading=(window.EMDqr418?Promise.resolve():loadScript('qrcode.js?v=ef5a7a1f')).then(function(){return loadScript('store.js?v=a0932cd7')}).then(function(){return window.EMDStoreV411},function(e){stLoading=null;throw e});return stLoading}
 function storeOpen(tab){toast('🛍️ جارٍ فتح متجري…');storeLoad().then(function(X){X.open(tab)},function(){toast('تعذّر فتح متجري. تحقّق من الاتصال.')})}
 function storeOrdersOpen(){storeLoad().then(function(X){var L=X.orders();if(L.length===1)X.openOrd(L[0].id);else{X.open('ord');X.poll(true)}})}
 function quickOpen(){toast('⚡ جارٍ فتح الرابط السريع…');storeLoad().then(function(){window.EMDQuickV173.open()},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}
@@ -1587,6 +1597,7 @@ var HAY=new WeakMap();
 function hay(o){var h=HAY.get(o);if(h==null){h=normTxt([oid(o),onum(o),cname(o),cphone(o),cplace(o),o.company||'',o.note||'',items(o).map(iname).join(' ')].join(' '));HAY.set(o,h)}return h}
 
 function render(){
+  if(!db)return;  /* نسخة التجربة قبل اختيار البيانات: تبقى شاشة الاختيار */
   var v=$('view');
   document.querySelectorAll('nav#bar [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===state.view)});
   renderBar();nfBadge();stTick();headPaint();if(window.__lookSweep)setTimeout(lookSweep);
@@ -1700,8 +1711,8 @@ function homeImgPicked(f){if(!f)return;shrink(f,900,function(url){if(!url){toast
 function itemRow(x){
   var opts='<option value="">— اختر الصنف —</option>'+db.products.map(function(p){var nm=String(p.name||'');return '<option'+(x&&x.name&&normTxt(nm)===normTxt(iname(x))?' selected':'')+'>'+esc(nm)+'</option>'}).join('');
   if(x&&x.name&&!product(iname(x)))opts+='<option selected>'+esc(iname(x))+'</option>';
-  var from=x&&x.raw?'<div class="from">من الرسالة: «'+esc(x.raw)+'»'+(x.opts&&x.opts.length?' — يحتمل: '+x.opts.slice(0,4).map(esc).join(' أو '):' — غير مسجّل بهذا الاسم')+'. اختر الصحيح وسيتذكّره التطبيق.</div>':'';
-  return '<div class="it'+(from?' amb':'')+'"'+(x&&x.raw?' data-raw="'+esc(x.raw)+'"':'')+(x&&x.parsed?' data-parsed="1"':'')+'><select class="in" data-k="name">'+opts+'</select><input class="in" data-k="qty" inputmode="numeric" value="'+(x?qty(x):1)+'"><input class="in" data-k="price" inputmode="decimal" placeholder="السعر" value="'+(x&&x.name?money(itemPrice(x)):'')+'"><button type="button" data-act="delItem">✕</button>'+from+'</div>';
+  var from=x&&x.ai?'<div class="from ai">🧠 من الرسالة: «'+esc(x.raw)+'» — فهمه الذكاء الاصطناعي، وسيتعلّمه التحليل عند الحفظ.</div>':x&&x.raw?'<div class="from">من الرسالة: «'+esc(x.raw)+'»'+(x.opts&&x.opts.length?' — يحتمل: '+x.opts.slice(0,4).map(esc).join(' أو '):' — غير مسجّل بهذا الاسم')+'. اختر الصحيح وسيتذكّره التطبيق.</div>':'';
+  return '<div class="it'+(from&&!(x&&x.ai)?' amb':'')+'"'+(x&&x.raw?' data-raw="'+esc(x.raw)+'"':'')+(x&&x.parsed?' data-parsed="1"':'')+'><select class="in" data-k="name">'+opts+'</select><input class="in" data-k="qty" inputmode="numeric" value="'+(x?qty(x):1)+'"><input class="in" data-k="price" inputmode="decimal" placeholder="السعر" value="'+(x&&x.name?money(itemPrice(x)):'')+'"><button type="button" data-act="delItem">✕</button>'+from+'</div>';
 }
 function readItems(box){
   var out=[];box.querySelectorAll('.it').forEach(function(r){
@@ -1853,15 +1864,26 @@ function loadParser(){
   return parserP;
 }
 function importSheet(msg){
-  var d=openSheet('<div class="sh"><div><h3>📦 طلب جديد</h3><small>ألصق رسالة العميل كما هي، وسأستخرج الاسم والرقم والمكان والمنتجات.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+  /* مطابق لنافذة «🤖 استيراد طلب من رسالة» في التطبيق الحالي: «✨ تحليل الطلب» (يتوهج عند رسالة جاهزة من معالج الترحيب)، «🧠 قراءة ذكية»، «✍️ كتابة طلب يدوي»، «مسح»، «🧠 التعلّم»، «📝 رسائل جاهزة للعملاء» */
+  var d=openSheet('<div class="sh"><div><h3>🤖 استيراد طلب من رسالة</h3><small>الصق الرسالة كما وصلت، حتى لو كانت غير مرتبة.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<textarea class="in msg" id="rawMsg" placeholder="مثال:&#10;ابي ٢ عطر عود ملكي&#10;محمد 99112233&#10;نزوى">'+esc(msg||'')+'</textarea>'+
-    '<div class="foot"><button class="btn dark" data-act="doParse">🔎 تحليل الرسالة</button>'+(navigator.clipboard&&navigator.clipboard.readText?'<button class="btn" data-act="pasteMsg">📋 لصق</button>':'')+'</div>'+
-    '<button class="btn" data-act="manualOrder" style="width:100%;margin-top:6px">✍️ كتابة طلب يدوي</button>');
+    '<div class="foot"><button class="btn dark'+(msg?' glow':'')+'" data-act="doParse">✨ تحليل الطلب</button><button class="btn aib on" style="width:auto;margin:0" data-act="aiReadMsg">🧠 قراءة ذكية</button></div>'+
+    '<div class="foot"><button class="btn" data-act="manualOrder">✍️ كتابة طلب يدوي</button><button class="btn" data-act="clearMsg">مسح</button></div>'+
+    '<div class="foot"><button class="btn" data-act="learnSheet">🧠 التعلّم</button><button class="btn" data-act="tplOpen">📝 رسائل جاهزة للعملاء</button></div>'+
+    (navigator.clipboard&&navigator.clipboard.readText?'<button class="btn" data-act="pasteMsg" style="width:100%;margin-top:6px">📋 لصق من الحافظة</button>':''));
   loadParser().catch(function(){});
   setTimeout(function(){var t=$('rawMsg');if(t&&!t.value)t.focus()},60);
   return d;
 }
-function doParse(){
+/* «🧠 التعلّم»: الكلمات التي تعلّمها التحليل من تصحيحاتك (كلمة العميل = المنتج)، مع حذف أي كلمة */
+var LEARN_AK='emd_rb_learn103';
+function learnData(){var d;try{d=JSON.parse(lsGet(LEARN_AK)||'{}')||{}}catch(e){d={}}d.alias=d.alias||{};return d}
+function learnSheet(){var A=learnData().alias,K=Object.keys(A).filter(function(k){return A[k]&&A[k].p});
+  openSheet('<div class="sh"><div><h3>🧠 ما تعلّمه التطبيق</h3><small>عندما تصحّح منتجًا بعد التحليل يتعلّم التطبيق كلمة العميل، فيفهمها تلقائيًا في المرة القادمة.</small></div><button class="x" data-act="backImport">رجوع ✕</button></div>'+
+    (K.length?K.map(function(k){return '<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>«'+esc(A[k].src||k)+'» = <b>'+esc(A[k].p)+'</b></span><button class="btn" data-act="learnDel" data-k="'+esc(k)+'">🗑️ حذف</button></div>'}).join(''):'<p class="note">لم يتعلّم التطبيق أي كلمة بعد. ستظهر هنا الكلمات بعد أول تصحيح.</p>'))}
+function learnDel(k){var d=learnData();delete d.alias[k];lsSet(LEARN_AK,JSON.stringify(d));learnSheet()}
+function aiReadMsg(){var raw=($('rawMsg')||{}).value||'';if(!raw.trim()){toast('ألصق الرسالة أولًا');return}doParse(function(){aiRead(document.querySelector('[data-act=aiRead]'))})}
+function doParse(after){
   var raw=($('rawMsg')||{}).value||'';if(!raw.trim()){toast('ألصق الرسالة أولًا');return}
   lastMsg=raw;
   loadParser().then(function(P){
@@ -1872,7 +1894,8 @@ function doParse(){
     var c=r.phone&&custByKey(phoneKey(r.phone));
     if(c){if(!pre.name)pre.name=c.name||'';if(!pre.place)pre.place=c.place||''}
     var st={r:r,cust:c};
-    closeSheet();newOrder(pre,st);
+    aiLast={pre:JSON.parse(JSON.stringify(pre)),st:st};
+    closeSheet();newOrder(pre,st);if(after)after();
   }).catch(function(){toast('تعذّر تحميل المحلّل. تحقّق من الاتصال وحاول مجددًا.')});
 }
 function importBar(st){
@@ -1883,8 +1906,8 @@ function importBar(st){
   if(r.left.length)h+='<div class="left">🟡 كلمات لم تُفهم: '+r.left.map(function(x){return '<b>'+esc(x)+'</b>'}).join(' ')+'<small>إن كانت منتجًا فأضفه بزر «＋ إضافة منتج» واختره، وسيتعلّمه التطبيق للمرات القادمة.</small></div>';
   if(miss.length)h+='<div class="left">⚠️ لم أجد في الرسالة: '+miss.join('، ')+'. أكملها يدويًا.</div>';
   else if(amb)h+='<div class="left">⚠️ '+(amb===1?'منتج واحد يحتاج':'عدد '+amb+' منتجات تحتاج')+' اختيارك من القائمة.</div>';
-  else if(!r.left.length)h+='<div class="okbar">✅ فهمتُ الرسالة كاملة.</div>';
-  return h;
+  else if(!r.left.length&&!st.ai)h+='<div class="okbar">✅ فهمتُ الرسالة كاملة.</div>';
+  return h+aiImportBar(st);
 }
 function learnImport(box,st,o){
   try{
@@ -1895,6 +1918,109 @@ function learnImport(box,st,o){
     if(out&&out.length)setTimeout(function(){toast('🧠 تعلّمتُ: '+out.join('، '))},2600);
   }catch(e){}
 }
+
+/* ===== screens/ai.js ===== */
+/* ---------- الذكاء الاصطناعي (V303، منقول من V454): «🧠 قراءة ذكية» لرسالة الطلب، و«🤖 اسأل EMD» ----------
+   يمر عبر دالة الخادم emd-ai (Gemini). يحتاج حسابًا سحابيًّا (الرمز نفسه في lib/cloud.js).
+   الخصوصية: اسم العميل ورقمه لا يُرسلان؛ تُستبدل بـ[الاسم]/[عميل] و[رقم]، ولا يُرسل من بيانات المتجر إلا أعداد. */
+var AI_FN='https://pfkstppvnebagbdckgbu.supabase.co/functions/v1/emd-ai',AI_KEY='sb_publishable__tfVZiyph-xyB87GzmHrkQ_9DVpPHJ0';
+var AI_MSG={auth:'الذكاء الاصطناعي يحتاج حسابًا سحابيًّا. سجّل الدخول من «☁️ احفظ بياناتك بحساب» أولًا.',nokey:'الذكاء الاصطناعي لم يُفعَّل بعد في الخادم.',limit:'انتهى الحد اليومي للذكاء الاصطناعي، ويتجدد غدًا.',busy:'الخدمة مشغولة الآن. أعد المحاولة بعد دقيقة.',image:'تعذّر تجهيز صورة الإيصال.',net:'لا يوجد اتصال بالإنترنت.',budget:'توقف الذكاء الاصطناعي لهذا الشهر لبلوغ الميزانية، ويبقى التحليل العادي يعمل.'};
+function aiErr(e){return AI_MSG[e&&e.code||'']||'تعذّر الاتصال بالذكاء الاصطناعي. أعد المحاولة.'}
+function aiCall(body){
+  if(navigator.onLine===false)return Promise.reject({code:'net'});
+  return cToken().catch(function(){throw {code:'auth'}}).then(function(t){
+    return fetch(AI_FN,{method:'POST',headers:{apikey:AI_KEY,'Content-Type':'application/json','x-emd-token':t},body:JSON.stringify(body)})})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok||!j.ok)throw {code:j.error||'x'};return j})},function(e){throw e&&e.code?e:{code:'net'}})}
+function aiN(s){return normTxt(s).replace(/[ً-ْٰ]/g,'')}
+function aiRx(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+var AI_PHONE=/(?:\+|00)?(?:[0-9٠-٩۰-۹][ \-]?){7,}/g;
+function aiPhones(t){return String(t||'').replace(AI_PHONE,function(m){return / $/.test(m)?'[رقم] ':'[رقم]'})}
+function aiProdNames(text){
+  var P=[];db.products.forEach(function(p){var n=String(p&&p.name||'').trim();if(n&&P.indexOf(n)<0)P.push(n)});if(P.length<=400)return P;
+  var m=' '+aiN(text)+' '; /* كثرة المنتجات: نرسل الأقرب لكلمات الرسالة */
+  return P.map(function(p,i){var s=0;aiN(p).split(' ').forEach(function(w){w=w.replace(/^ال/,'');if(w.length>=2&&m.indexOf(w.slice(0,Math.min(w.length,4)))>=0)s+=w.length});return {p:p,s:s,i:i}})
+   .sort(function(a,b){return b.s-a.s||a.i-b.i}).slice(0,400).map(function(x){return x.p})}
+function aiProdWords(){return ' '+aiProdNames('').map(aiN).join(' ')+' '}
+/* رسالة الطلب: الأرقام، ثم اسم العميل الذي استخرجه التحليل العادي وكلماته */
+function aiMask(text,name){
+  var t=aiPhones(text);name=String(name||'').trim();if(name.length<2)return t;
+  var P=aiProdWords();if(P.indexOf(' '+aiN(name)+' ')>=0)return t; /* التحليل ظن اسم منتج اسمًا */
+  function sub(w){t=t.replace(new RegExp('(^|[\\s،,:.(])([ولب]?)'+aiRx(w)+'(?=$|[\\s،,:.)!؟?])','g'),'$1$2[الاسم]')}
+  sub(name);name.split(/\s+/).forEach(function(w){if(w.length<3||/^ال/.test(w)&&w.length<5||P.indexOf(' '+aiN(w)+' ')>=0)return;sub(w)});
+  return t}
+
+/* ═══ ١) القراءة الذكية لرسالة الطلب ═══ */
+var aiLast=null; // {pre,st} آخر تحليل عادي، لإعادة فتح النموذج أو التراجع
+function aiImportBar(st){
+  if(st.ai){var a=st.ai;
+    return '<div class="aicard"><b>✨ القراءة الذكية:</b> '+(a.ch.length?'صُحِّح '+esc(a.ch.join('، '))+'.':'لم تجد ما يحتاج تصحيحًا.')+
+      (a.learn.length?'<div>🧠 عند الحفظ سيتعلّم التحليل: '+a.learn.map(function(x){return '<span class="aiu">«'+esc(x[0])+'» = '+esc(x[1])+'</span>'}).join(' ')+'</div>':'')+
+      (a.unclear&&a.unclear.length?'<div>❔ لم يتأكد من: '+esc(a.unclear.join('، '))+'</div>':'')+
+      '<div class="note">راجع الخانات قبل الحفظ.</div><button type="button" class="btn" data-act="aiUndo">↩️ تراجع</button></div>'}
+  var weak=!st.r.phone||!st.r.place||!st.r.items.length||st.r.left.length||st.r.items.some(function(x){return !x.p});
+  return '<button type="button" class="btn aib'+(weak?' on':'')+'" data-act="aiRead">🧠 قراءة ذكية'+(weak?' — للرسائل الصعبة':'')+'</button>'}
+function aiRead(b){
+  if(!aiLast||!lastMsg)return;var X=aiLast,r=X.st.r;
+  if(b){b.disabled=true;b.textContent='⏳ جارٍ الفهم…'}
+  aiCall({action:'order',text:'(ملاحظة: [الاسم] و[رقم] بيانات أخفاها التطبيق عمدًا، فاترك name وphone فارغين ولا تخمّنهما.)\n'+aiMask(lastMsg,r.name),products:aiProdNames(lastMsg)})
+   .then(function(j){var o=j.order||{},pre=JSON.parse(JSON.stringify(X.pre)),ch=[],learn=[];
+     function put(k,v,l){v=String(v||'').trim();if(!v||/\[/.test(v)||aiN(pre[k]||'')===aiN(v))return;pre[k]=v;ch.push(l)}
+     put('name',o.name,'الاسم');put('phone',o.phone,'الرقم');put('place',o.place,'المكان');put('paymentMethod',o.payment,'طريقة الدفع');put('transfer',o.transfer,'رقم التحويل');
+     var nt=String(o.note||'').trim();if(nt&&aiN(pre.note||'').indexOf(aiN(nt))<0){pre.note=/^📝/.test(String(pre.note||'').trim())||!pre.note?nt:pre.note+' — '+nt;ch.push('الملاحظات')}
+     var its=(o.items||[]).filter(function(x){return x&&(x.product||x.said)});
+     if(its.length){
+       var rule={};r.items.forEach(function(x){if(x.p)rule[aiN(x.p)]=x.q});
+       var nw=its.map(function(x){var p=x.product?product(x.product):null,q=Math.max(1,+x.qty||1);
+         if(!p)return {name:'',qty:q,raw:x.said||x.product,parsed:1};
+         var it={name:p.name,qty:q,unitPrice:catPrice(p),parsed:1};
+         var said=String(x.said||'').trim();
+         if(rule[aiN(p.name)]==null&&said&&aiN(said)!==aiN(p.name)&&said.split(/\s+/).length<=4){it.raw=said;it.ai=1;learn.push([said,p.name])}
+         return it});
+       var a=pre.products.map(function(x){return aiN(x.name||x.raw)+'×'+x.qty}).join('|'),c=nw.map(function(x){return aiN(x.name||x.raw)+'×'+x.qty}).join('|');
+       if(a!==c){pre.products=nw;ch.push('المنتجات')}}
+     closeSheet();newOrder(pre,{r:r,cust:X.st.cust,ai:{ch:ch,learn:learn,unclear:o.unclear||[]}});
+     aiLast={pre:X.pre,st:X.st}})
+   .catch(function(e){toast(aiErr(e));if(b){b.disabled=false;b.textContent='🧠 قراءة ذكية'}})}
+function aiUndo(){if(!aiLast)return;closeSheet();newOrder(aiLast.pre,aiLast.st)}
+
+/* ═══ ٢) «🤖 اسأل EMD»: مساعد استخدام التطبيق ═══ */
+var aiHist=[],aiSeq=0,aiNameRe=null,aiNameKey='';
+function aiNames(){ /* أسماء العملاء كاملة وكلماتها (عدا كلمات المنتجات) ← [عميل] */
+  var L=db.orders.concat(db.customers||[]),k=L.length+':'+db.products.length;if(aiNameKey===k)return aiNameRe;
+  var P=aiProdWords(),S={};
+  L.forEach(function(o){var n=String(o&&o.name||'').trim();if(n.length<2||n.indexOf('[')>=0)return;S[n]=1;
+    n.split(/\s+/).forEach(function(w){if(w.length<3||/^ال/.test(w)&&w.length<5||P.indexOf(' '+aiN(w)+' ')>=0)return;S[w]=1})});
+  var W=Object.keys(S).sort(function(a,b){return b.length-a.length}).slice(0,4000).map(aiRx);
+  aiNameKey=k;aiNameRe=W.length?new RegExp('(^|[\\s،,:.(«"\'\\-])([ولب]?)(?:'+W.join('|')+')(?=$|[\\s،,:.)»"\'!؟?\\-])','g'):null;return aiNameRe}
+function aiHide(t){t=aiPhones(t);var r=null;try{r=aiNames()}catch(e){}if(r){t=t.replace(r,'$1$2[عميل]').replace(r,'$1$2[عميل]')}return t}
+function aiCtx(){
+  var st={},now=new Date(),td=now.toDateString(),mo=now.getFullYear()+'-'+now.getMonth(),nT=0,nM=0,sM=0,unp=0;
+  db.orders.forEach(function(o){var s=status(o);st[s]=(st[s]||0)+1;var t=odate(o),d=t?new Date(t):null;
+    if(d){if(d.toDateString()===td)nT++;if(d.getFullYear()+'-'+d.getMonth()===mo){nM++;(o.products||[]).forEach(function(p){sM+=(+p.qty||0)*(+p.unitPrice||0)})}}
+    if(o.paymentStatus!=='paid'&&s!=='cancelled')unp++});
+  var low=db.products.filter(function(p){var a=p&&(p.available!=null?p.available:p.stock);return a!=null&&a!==''&&+a<=2}).slice(0,15).map(function(p){return p.name});
+  var L=['عدد الطلبات: '+db.orders.length+' ('+Object.keys(st).map(function(k){return (ST[k]?ST[k].l:k)+' '+st[k]}).join('، ')+')','طلبات اليوم: '+nT,'طلبات هذا الشهر: '+nM+'، ومبيعاتها تقريبًا: '+Math.round(sM*1000)/1000+' ر.ع','طلبات غير مدفوعة بالكامل: '+unp,'عدد المنتجات: '+db.products.length];
+  if(low.length)L.push('منتجات قاربت النفاد: '+low.join('، '));
+  return aiHide(L.join('\n')).slice(0,2500)}
+var AI_QS=['كيف أضيف طلبًا من رسالة واتساب؟','كيف أطبع ملصقات عدة طلبات؟','كيف أنشئ متجري الإلكتروني؟','كيف أحفظ بياناتي وأنقلها لجوال آخر؟'];
+function askSheet(){
+  var d=openSheet('<div class="sh"><div><h3>🤖 اسأل EMD</h3><small>اسأل عن أي شيء في التطبيق، وسأشرح لك الخطوات.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+    '<div class="chips aiqs">'+AI_QS.map(function(q){return '<button type="button" class="chip" data-act="askQ">'+esc(q)+'</button>'}).join('')+'</div>'+
+    '<form id="aiAskF" class="airow"><input class="in" id="aiAskIn" maxlength="600" placeholder="اكتب سؤالك هنا…" autocomplete="off"><button class="btn dark" type="submit">اسأل</button></form>'+
+    '<div id="aiAns">'+aiHist.map(function(h){return aiBubble(h)}).join('')+'</div>'+
+    '<p class="note">إجابات بالذكاء الاصطناعي، وقد تخطئ أحيانًا. أسماء عملائك وأرقامهم لا تُرسل.</p>');
+  d.querySelector('#aiAskF').addEventListener('submit',function(e){e.preventDefault();var i=$('aiAskIn');askGo(i.value);i.value=''});
+  return d}
+function aiBubble(h){return '<div class="aiq">'+esc(h.q)+'</div><div class="aia'+(h.err?' err':'')+'">'+(h.a==null?'⏳ يكتب الإجابة…':esc(h.a))+'</div>'}
+function aiPaint(){var a=$('aiAns');if(a){a.innerHTML=aiHist.map(function(h){return aiBubble(h)}).join('');var l=a.lastElementChild;if(l&&l.scrollIntoView)l.scrollIntoView({block:'nearest'})}}
+function askGo(q){
+  q=String(q||'').trim();if(!q)return;var mq=aiHide(q).slice(0,600),h={q:q,a:null},id=++aiSeq;
+  var hist=[];aiHist.filter(function(x){return x.a&&!x.err}).slice(-3).forEach(function(x){hist.push({r:'u',t:x.mq},{r:'a',t:String(x.a).slice(0,600)})});
+  h.mq=mq;aiHist.push(h);aiHist=aiHist.slice(-8);aiPaint();
+  aiCall({action:'help',q:mq,hist:hist,ctx:aiCtx(),local:''})
+   .then(function(j){h.a=String(j.answer||'').trim()||'لم أجد إجابة مناسبة. جرّب صياغة أخرى، أو استخدم «🆘 مساعدة».'})
+   .catch(function(e){h.a=aiErr(e);h.err=1}).then(function(){if(id)aiPaint()})}
+window.EMDAI={call:aiCall,err:aiErr,n:aiN,mask:aiMask,hide:aiHide,ctx:aiCtx}; // للمتجر (lazy/store.js) وللاختبارات
 
 /* ===== screens/sheets.js ===== */
 function cardMore(id){
@@ -1910,7 +2036,7 @@ function moreSheet(){ // مثل «كل الصفحات» في التطبيق ال
   function g(a){a=a.filter(function(x){return !inBar[x[2]]});return a.length?'<div class="grid3">'+a.map(function(x){return '<button '+x[0]+'><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>':''}
   openSheet('<div class="sh"><div><h3>كل الصفحات</h3><small>اختر الصفحة التي تريدها.</small></div></div>'+
     g([['data-act="finance"','💰','المالية']].concat(shopMode()?[]:[['data-act="track"','🔗','التتبع']]).concat([['data-go="customers"','👤','العملاء'],['data-go="products"','📦','المنتجات'],['data-go="stock"','🏭','المخزن'],['data-act="direct"','🛒','بيع مباشر'],['data-go="perf"','📊','الأداء']]))+
-    '<div class="msec">أدوات</div>'+g([['data-act="alerts"','🔔','التنبيهات'],['data-act="store"','🛍️','متجري'],['data-act="settings"','⚙️','الإعدادات'],['data-act="icons"','🎛️','شكل الأزرار']])+
+    '<div class="msec">أدوات</div>'+g([['data-act="alerts"','🔔','التنبيهات'],['data-act="store"','🛍️','متجري'],['data-act="ask"','🤖','اسأل EMD'],['data-act="settings"','⚙️','الإعدادات'],['data-act="icons"','🎛️','شكل الأزرار']])+
     '<div class="mver">EMD Business • '+appVer()+'</div>');
 }
 function alertsSheet(){
@@ -2198,7 +2324,7 @@ function trNumber(o,used){var base=String(oid(o)||'0').replace(/[^0-9A-Za-z_-]/g
   while(used[n]){i++;n=seed+'-'+pad(i)}used[n]=1;return n}
 function trToken2(){try{var a=new Uint8Array(18);crypto.getRandomValues(a);return 'EMD-'+Array.from(a,function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return 'EMD-'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
 /* لكل طلب رقم تتبع EMD ورمز، يُنشآن مرة واحدة كما في التطبيق الحالي */
-function trEnsureAll(){var used={},ch=false;db.orders.forEach(function(o){var n=String(o.customerTrackingNumber||'').trim().replace(/\s+/g,'-');if(n){used[n]=1;if(n!==o.customerTrackingNumber){o.customerTrackingNumber=n;ch=true}}});
+function trEnsureAll(){if(!db)return;var used={},ch=false;db.orders.forEach(function(o){var n=String(o.customerTrackingNumber||'').trim().replace(/\s+/g,'-');if(n){used[n]=1;if(n!==o.customerTrackingNumber){o.customerTrackingNumber=n;ch=true}}});
   db.orders.forEach(function(o){if(!o.customerTrackingNumber){o.customerTrackingNumber=trNumber(o,used);ch=true}if(!o.trackingToken){o.trackingToken=trToken2();ch=true}});if(ch)save();return ch}
 var trAll=false;
 /* تسميات الحالة كما تظهر للعميل في صفحة التتبع (V316) */
@@ -2614,7 +2740,7 @@ function demo(n){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-go],[data-act],[data-filter]');if(!b)return;
   var card=b.closest('.card'),id=b.dataset.id||(card&&card.dataset.id),act=b.dataset.act;
-  if(!db&&!/^(demo|openFile|recopy)$/.test(act||'')){toast('اختر البيانات التي تريد التجربة عليها أولًا.');return}
+  if(!db&&!/^(demo|openFile|recopy|startEmpty)$/.test(act||'')){toast('اختر البيانات التي تريد التجربة عليها أولًا.');return}
   if(b.dataset.go){if(b.closest('.sheet'))closeSheet(b.closest('.sheet'));state.view=b.dataset.go;state.limit=30;state.pq='';state.cq='';render();window.scrollTo(0,0);return}
   if(b.dataset.filter){state.view='orders';state.filter=b.dataset.filter;state.limit=30;render();if(!b.classList.contains('chip'))window.scrollTo(0,0);return}
   switch(act){
@@ -2623,6 +2749,15 @@ document.addEventListener('click',function(e){
     case 'importMsg':importSheet('');break;
     case 'manualOrder':closeSheet();newOrder();break;
     case 'doParse':doParse();break;
+    case 'aiRead':aiRead(b);break;
+    case 'aiReadMsg':aiReadMsg();break;
+    case 'clearMsg':(function(){var t=$('rawMsg');if(t){t.value='';t.focus()}})();break;
+    case 'learnSheet':learnSheet();break;
+    case 'learnDel':learnDel(b.dataset.k);break;
+    case 'tplOpen':closeSheet();setRun(function(){EMDOrderTemplatesV121.open()});break;
+    case 'aiUndo':aiUndo();break;
+    case 'ask':closeSheetIfMenu(b);askSheet();break;
+    case 'askQ':askGo(b.textContent);break;
     case 'pasteMsg':navigator.clipboard.readText().then(function(t){var a=$('rawMsg');if(a&&t){a.value=t;doParse()}}).catch(function(){toast('اسمح بالوصول للحافظة أو ألصق يدويًا')});break;
     case 'backImport':closeSheet();importSheet(lastMsg);break;
     case 'open':openOrder(id);break;
@@ -2704,6 +2839,7 @@ document.addEventListener('click',function(e){
     case 'posSet':closeSheet();directLoad().then(function(){if(b.dataset.v==='prn'&&window.EMDPrnV444)EMDPrnV444.open();else if(window.EMDInvV443)EMDInvV443.designer(null)},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')});break;
     case 'soon':toast('«'+(b.dataset.what||'هذا القسم')+'» يُبنى في المرحلة القادمة');break;
     case 'recopy':recopy();break;
+    case 'startEmpty':startEmpty();break;
     case 'openFile':$('fileIn').click();break;
     case 'demo':closeSheet();adopt(demo(+b.dataset.n||40),'demo'+(b.dataset.n||40));boot();break;
   }
@@ -2732,7 +2868,8 @@ function welcome(){
   var live=lsGet(LIVE_KEY);
   $('view').innerHTML='<div class="welcome"><img src="logo.svg" alt=""><h2>التطبيق الجديد — تجربة</h2><p class="note">هذه نسخة تجريبية مبنية من الصفر. لا تغيّر أي شيء في تطبيقك الحالي. اختر البيانات التي تريد التجربة عليها:</p>'+
     (live?'<button class="btn dark" data-act="recopy">📋 نسخة من بياناتي في التطبيق</button>':'')+
-    '<button class="btn'+(live?'':' dark')+'" data-act="openFile">📂 فتح ملف نسخة احتياطية</button><button class="btn" data-act="demo" data-n="40">🧪 بيانات تجريبية</button><button class="btn" data-act="demo" data-n="1500">⚡ 1500 طلب لاختبار السرعة</button></div>';
+    '<button class="btn'+(live?'':' dark')+'" data-act="startEmpty">🚀 ابدأ متجرًا جديدًا (كما يراه مستخدم جديد)</button>'+
+    '<button class="btn" data-act="openFile">📂 فتح ملف نسخة احتياطية</button><button class="btn" data-act="demo" data-n="40">🧪 بيانات تجريبية</button><button class="btn" data-act="demo" data-n="1500">⚡ 1500 طلب لاختبار السرعة</button></div>';
   $('sbx').innerHTML='<span>🧪 <b>نسخة تجريبية من التطبيق الجديد</b></span>';
 }
 function boot(){
@@ -2742,8 +2879,11 @@ function boot(){
   db=fix(db);dirty();if(stockReconcile())save();syPrime();banner();
   storeRow();
 $('homeImgIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';homeImgPicked(f)});
-  render();setTimeout(modesFirstRun,1500);
+  render();if(firstRun())setTimeout(function(){setRun(function(){EMDOnboardV92.open()})},900);else setTimeout(modesFirstRun,1500);
 }
+/* أول تشغيل: لا طلبات ولا منتجات ولم يُكمل التاجر معالج الترحيب → نافذة «أهلًا بك في EMD Business» كما في التطبيق الحالي، ويأتي اختيار نوع النشاط في الفتح التالي */
+function firstRun(){try{return !db.orders.length&&!db.products.length&&!POS_LS.getItem('emd_v92_onboard')}catch(e){return false}}
+function startEmpty(){adopt({orders:[],products:[],customers:[]},'new');try{POS_LS.removeItem('emd_v92_onboard')}catch(e){}boot()}
 /* عامل الخدمة (sw.js في جذر الموقع): يُسجَّل فقط عندما تعمل هذه الصفحة في الجذر (بعد النشر)؛ في /new/ يبقى عامل التطبيق الحالي */
 if('serviceWorker' in navigator&&/^\/(index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){})}catch(e){}})}
 langBoot();icApply();boot();lkBoot();bkBoot();lookBoot();if(stCfgOn())stLoad().catch(function(){});cloudBoot();storeBoot();puBoot();

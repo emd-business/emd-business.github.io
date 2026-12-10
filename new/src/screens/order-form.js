@@ -1,8 +1,8 @@
 function itemRow(x){
   var opts='<option value="">— اختر الصنف —</option>'+db.products.map(function(p){var nm=String(p.name||'');return '<option'+(x&&x.name&&normTxt(nm)===normTxt(iname(x))?' selected':'')+'>'+esc(nm)+'</option>'}).join('');
   if(x&&x.name&&!product(iname(x)))opts+='<option selected>'+esc(iname(x))+'</option>';
-  var from=x&&x.raw?'<div class="from">من الرسالة: «'+esc(x.raw)+'»'+(x.opts&&x.opts.length?' — يحتمل: '+x.opts.slice(0,4).map(esc).join(' أو '):' — غير مسجّل بهذا الاسم')+'. اختر الصحيح وسيتذكّره التطبيق.</div>':'';
-  return '<div class="it'+(from?' amb':'')+'"'+(x&&x.raw?' data-raw="'+esc(x.raw)+'"':'')+(x&&x.parsed?' data-parsed="1"':'')+'><select class="in" data-k="name">'+opts+'</select><input class="in" data-k="qty" inputmode="numeric" value="'+(x?qty(x):1)+'"><input class="in" data-k="price" inputmode="decimal" placeholder="السعر" value="'+(x&&x.name?money(itemPrice(x)):'')+'"><button type="button" data-act="delItem">✕</button>'+from+'</div>';
+  var from=x&&x.ai?'<div class="from ai">🧠 من الرسالة: «'+esc(x.raw)+'» — فهمه الذكاء الاصطناعي، وسيتعلّمه التحليل عند الحفظ.</div>':x&&x.raw?'<div class="from">من الرسالة: «'+esc(x.raw)+'»'+(x.opts&&x.opts.length?' — يحتمل: '+x.opts.slice(0,4).map(esc).join(' أو '):' — غير مسجّل بهذا الاسم')+'. اختر الصحيح وسيتذكّره التطبيق.</div>':'';
+  return '<div class="it'+(from&&!(x&&x.ai)?' amb':'')+'"'+(x&&x.raw?' data-raw="'+esc(x.raw)+'"':'')+(x&&x.parsed?' data-parsed="1"':'')+'><select class="in" data-k="name">'+opts+'</select><input class="in" data-k="qty" inputmode="numeric" value="'+(x?qty(x):1)+'"><input class="in" data-k="price" inputmode="decimal" placeholder="السعر" value="'+(x&&x.name?money(itemPrice(x)):'')+'"><button type="button" data-act="delItem">✕</button>'+from+'</div>';
 }
 function readItems(box){
   var out=[];box.querySelectorAll('.it').forEach(function(r){

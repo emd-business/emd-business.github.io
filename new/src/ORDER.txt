@@ -32,6 +32,7 @@ screens/homecfg.js
 screens/home-orders.js
 screens/order-form.js
 screens/import.js
+screens/ai.js
 screens/sheets.js
 screens/prep.js
 screens/closing.js
