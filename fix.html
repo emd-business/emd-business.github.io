@@ -1,0 +1,16 @@
+<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><meta name="robots" content="noindex"><title>إصلاح تشغيل EMD Business</title>
+<style>html,body{margin:0;min-height:100%;background:#0f172a;color:#fff;font-family:system-ui,Tahoma,Arial}.w{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center;gap:14px}img{width:84px;height:84px;border-radius:20px}h1{font-size:20px;margin:0}p{margin:0;color:#cbd5e1;font-size:15px;line-height:1.8;max-width:360px}.s{width:28px;height:28px;border-radius:50%;border:3px solid rgba(212,175,55,.25);border-top-color:#d4af37;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}a{display:inline-block;background:#d4af37;color:#0f172a;font-weight:800;border-radius:14px;padding:13px 22px;text-decoration:none}</style></head>
+<body><div class="w"><img src="/icon-192.png" alt=""><h1>إصلاح تشغيل التطبيق</h1><div class="s" id="s"></div>
+<p id="m">جارٍ إصلاح ملفات التشغيل المؤقتة… بياناتك (الطلبات والمنتجات والعملاء) لن تُمس.</p></div>
+<script>
+/* يحذف فقط عامل الخدمة وذاكرة ملفات التطبيق المؤقتة (emd-app-*)، ولا يلمس localStorage */
+(function(){var p=[];
+try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(L){return Promise.all(L.map(function(r){return r.unregister()}))}))}catch(e){}
+try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('emd-app-')===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}
+Promise.all(p).catch(function(){}).then(function(){
+  document.getElementById('s').style.display='none';
+  document.getElementById('m').innerHTML='✅ تم الإصلاح. سيُفتح التطبيق الآن…<br><br>';
+  var a=document.createElement('a');a.href='/?fix='+Date.now();a.textContent='افتح EMD Business';document.getElementById('m').after(a);
+  setTimeout(function(){location.replace('/?fix='+Date.now())},1500);
+});})();
+</script></body></html>
