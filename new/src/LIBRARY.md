@@ -111,10 +111,10 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 دورة الطلب: التجهيز ← الشحن ← الاستلام، وتغيير الحالة setStatus.
 
 **الدوال (9):** `nowIso`، `addEvent`، `packList`، `packDone`، `setPackItem`، `finishPacking`، `shipOrder`، `receiveOrder`، `daysSince`
-### `lib/print.js` — 41 سطر
+### `lib/print.js` — 42 سطر
 الطباعة بإطار مخفي printDoc، وفتح الفاتورة openInvoice (يحمّل lazy/invoice.js).
 
-**الدوال (12):** `printDoc`، `printHead`، `loadScript`، `withDocs`، `lbLoad`، `lbRun`، `openLabels`، `quickLabel`، `quickLabelSettings`، `qlOpt`، `invLoad`، `openInvoice`
+**الدوال (13):** `printDoc`، `printHead`، `loadScript`، `withDocs`، `lbLoad`، `lbRun`، `openLabels`، `isDesk`، `quickLabel`، `quickLabelSettings`، `qlOpt`، `invLoad`، `openInvoice`
 ### `lib/sync.js` — 133 سطر
 دمج البيانات بين الأجهزة سجلًا سجلًا mergeDb، مع حماية حالة الشحن (V285).
 
@@ -199,10 +199,10 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 الرئيسية وصفحة الطلبات: البحث (الرقم المطابق أولًا + تلميح الأرشيف V288)، ووضع التحديد وشريطه (V36/V298).
 
 **الدوال (23):** `hay`، `render`، `homeHtml`، `filtered`، `qNum`، `idNum`، `archHint`، `ibTime`، `ibDay`، `ibTodo`، `cardHtml`، `ordersHtml`، `selBar`، `selRefresh`، `bulkActsSheet`، `exportSel`، `refreshList`، `heroSrc`، `heroImg`، `homeImgSheet`، `homeImgPicked`، `stHint`، `stHelp`
-### `screens/order-form.js` — 146 سطر
+### `screens/order-form.js` — 158 سطر
 نموذج الطلب الجديد/التعديل newOrder وحفظه.
 
-**الدوال (10):** `itemRow`، `readItems`، `feeRowHtml`، `formHtml`، `bindForm`، `suggest`، `collect`، `newOrder`، `afterSave`، `openOrder`
+**الدوال (11):** `itemRow`، `readItems`، `feeRowHtml`، `formHtml`، `bindForm`، `suggest`، `collect`، `newOrder`، `afterSave`، `openOrder`، `ofSummary`
 ### `screens/import.js` — 62 سطر
 «🤖 استيراد طلب من رسالة»: التحليل، القراءة الذكية، التعلّم، الرسائل الجاهزة.
 
@@ -310,4 +310,4 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 - `tools/ux.py`: تحسينات «ما يُتوِّه المستخدم» (مراجعة 2026-12-11) على الوحدات المنقولة lazy/*.js — يُشغَّل من test-all.sh بعد fusha.py.
 
 ---
-المجموع: 47 ملفًا أساسيًّا، 531 دالة، 23 وحدة عند الطلب.
+المجموع: 47 ملفًا أساسيًّا، 533 دالة، 23 وحدة عند الطلب.

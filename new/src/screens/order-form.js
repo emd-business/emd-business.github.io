@@ -126,12 +126,13 @@ function openOrder(id){
   var opts=FLOW.concat(['cancelled']).map(function(k){return '<option value="'+k+'"'+(k===s?' selected':'')+'>'+ST[k].i+' '+ST[k].l+'</option>'}).join('');
   var hist=(Array.isArray(o.history)?o.history.slice(-6).reverse():[]).map(function(h){var st=ST[h.status]||{l:h.status,i:'•'};var at=new Date(h.at);return '<div>'+st.i+' '+esc(st.l)+(isNaN(at)?'':' — '+at.toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}))+'</div>'}).join('');
   var d=openSheet('<div class="sh"><div><h3>📋 تفاصيل الطلب</h3><small>'+esc(onum(o))+(t?' — '+t.toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'')+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
-    '<form id="frm" novalidate><label class="f" for="fStatus">🔄 حالة الطلب</label><select class="in" id="fStatus">'+opts+'</select>'+formHtml(o,false)+
+    '<form id="frm" novalidate>'+ofSummary(o)+'<div class="of-edit hide"><label class="f" for="fStatus">🔄 حالة الطلب</label><select class="in" id="fStatus">'+opts+'</select>'+formHtml(o,false)+'<div class="foot"><button class="btn green" type="submit">💾 حفظ التعديلات</button><button class="btn" type="button" data-ofx="1">إلغاء التعديل</button></div></div>'+
     (hist?'<div class="hist"><b>سجل الطلب</b>'+hist+'</div>':'')+
-    '<div class="foot"><button class="btn green" type="submit">💾 حفظ التعديلات</button><button class="btn" type="button" data-act="waSend" data-id="'+esc(id)+'">💬 واتساب</button><button class="btn" type="button" data-act="copyNum" data-id="'+esc(id)+'">📋 نسخ رقم الطلب</button></div>'+
-    '<div class="foot" style="margin-top:4px"><button class="btn" type="button" data-act="label" data-id="'+esc(id)+'">🏷️ ملصق الشحن</button>'+(qlOpt().modal?'<button class="btn" type="button" data-act="qlabel" data-id="'+esc(id)+'">🏷️ ملصق سريع</button>':'')+'<button class="btn" type="button" data-act="invoice" data-id="'+esc(id)+'">🧾 الفاتورة</button></div>'+
+    '<div class="foot"><button class="btn dark of-eb" type="button" data-ofe="1">✏️ تعديل الطلب</button><button class="btn" type="button" data-act="waSend" data-id="'+esc(id)+'">💬 واتساب</button><button class="btn" type="button" data-act="copyNum" data-id="'+esc(id)+'">📋 نسخ رقم الطلب</button></div>'+
+    '<div class="foot" style="margin-top:4px"><button class="btn" type="button" data-act="label" data-id="'+esc(id)+'">🏷️ ملصق الشحن</button>'+(qlOpt().modal&&!isDesk()?'<button class="btn" type="button" data-act="qlabel" data-id="'+esc(id)+'" title="طباعة مباشرة على الطابعة الحرارية بالبلوتوث">⚡ طباعة حرارية</button>':'')+'<button class="btn" type="button" data-act="invoice" data-id="'+esc(id)+'">🧾 الفاتورة</button></div>'+
     (s!=='cancelled'?'<button class="btn red" type="button" data-act="cancelOrder" data-id="'+esc(id)+'" style="width:100%;margin-top:4px">❌ إلغاء الطلب</button>':'')+'</form>');
   var box=d.querySelector('#frm');bindForm(box,o);
+  d.addEventListener('click',function(e){var on=e.target.closest('[data-ofe]'),off=e.target.closest('[data-ofx]');if(!on&&!off)return;var ed=!!on;d.querySelector('.of-edit').classList.toggle('hide',!ed);d.querySelector('.of-sum').classList.toggle('hide',ed);d.querySelector('.of-eb').classList.toggle('hide',ed);if(ed){var f=d.querySelector('#fStatus');if(f)f.focus()}});
   try{document.dispatchEvent(new CustomEvent('emd:orderOpen',{detail:{id:id}}))}catch(e){}  /* وحدات لاحقة (مثل تخصيص المتجر) تضيف صندوقها هنا */
   box.addEventListener('submit',function(e){
     e.preventDefault();if(stDeny('edit'))return;
@@ -144,3 +145,14 @@ function openOrder(id){
     if(later)moveOrder(o,later);
   });
 }
+
+/* عرض مختصر للطلب قبل التعديل (مراجعة 2026-12-11: كانت النافذة تفتح نموذج تعديل كاملًا حتى لمجرد النظر) */
+function ofSummary(o){var s=status(o),ps=payState(o),its=items(o);
+  var pay=ps==='paid'?'✅ مدفوع':paid(o)>0?'🌓 مدفوع جزئيًا · المتبقي '+money(remaining(o)):'⏳ غير مدفوع';
+  var r=function(k,v){return v?'<div class="of-r"><span>'+k+'</span><b>'+v+'</b></div>':''};
+  return '<div class="of-sum"><div class="of-st" style="--sc:'+ST[s].c+'">'+ST[s].i+' '+esc(ST[s].l)+'</div>'+
+    r('👤 العميل',esc(cname(o)||'—'))+r('📱 الرقم','<bdi>'+esc(cphone(o)||'—')+'</bdi>')+r('📍 المكان',esc(cplace(o)||'—'))+
+    '<div class="of-items">'+(its.length?its.map(function(x){return '<div><span>'+esc(iname(x))+' × '+qty(x)+'</span><b>'+money(itemPrice(x)*qty(x))+'</b></div>'}).join(''):'<div class="mute">لا توجد منتجات</div>')+'</div>'+
+    (num(o.deliveryFee)?r('🚚 التوصيل',money(num(o.deliveryFee))):'')+(num(o.discount)?r('🏷️ الخصم',money(num(o.discount))):'')+
+    r('💰 الإجمالي',money(total(o))+' '+CUR)+r('💳 الدفع',pay)+
+    r('🚚 الشركة',esc(o.company||''))+r('🔢 التتبع',esc(o.tracking||''))+r('📝 ملاحظات',esc(o.notes||o.note||''))+'</div>'}

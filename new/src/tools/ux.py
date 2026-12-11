@@ -7,6 +7,8 @@ PAIRS=[
  ("var TABS=[['design','🎨 التصميم'],['id','الهوية'],['front','الواجهة'],['contact','التواصل'],['ship','التوصيل والدفع'],['prod','المنتجات'],['pub','الرابط']]",
   "var TABS=[['design','🎨 شكل المتجر'],['id','🏷️ الاسم والشعار'],['front','📝 نصوص الصفحة'],['contact','📞 التواصل'],['ship','🚚 التوصيل والدفع'],['prod','📦 المنتجات'],['pub','🔗 الرابط والنشر']]"),
  ("نص شريط الإعلان في تبويب «الواجهة»","نص شريط الإعلان في تبويب «📝 نصوص الصفحة»"),
+ # صور معاينة التصاميم من new/t/ (أُعيد تصوير ما ظهر فيه شعار مكسور، 2026-12-11)؛ t/ في الجذر للتطبيق الحي يبقى كما هو
+ ("base=new URL('../t/',location.href).href","base=new URL('t/',location.href).href"),
 ]
 EN={'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
 files={f:open(f,encoding='utf8').read() for f in glob.glob(os.path.join(S,'lazy','*.js'))}
