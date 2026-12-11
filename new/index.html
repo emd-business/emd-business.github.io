@@ -631,8 +631,8 @@ function stockReconcile(quiet){
     if(!quiet){
       var lst=function(a){return a.slice(0,5).join('، ')+(a.length>5?' و'+(a.length-5)+' غيرها':'')};
       if(blocked.length)rcAlert((blocked.length>1?'تم إيقاف حجز '+blocked.length+' طلبات: ':'تم إيقاف حجز الطلب ')+lst(blocked)+' لأن الكمية غير متوفرة.');
-      else if(fixed.length)rcAlert('رجّعنا '+fixed.length+' طلب مشحون لحالته الصحيحة: '+lst(fixed));
-      else if(promoted.length)rcAlert('تم تحديث حالة الطلبات حسب المخزون المتوفر.');
+      else if(fixed.length)rcAlert('أُعيدت طلبات مشحونة ('+fixed.length+') إلى حالتها الصحيحة: '+lst(fixed));
+      else if(promoted.length)rcAlert('توفرت المنتجات، فانتقلت هذه الطلبات إلى «جاهزة للتجهيز»: '+lst(promoted));
     }
     return ch;
   }finally{RC_BUSY=false}
@@ -1855,7 +1855,7 @@ function readItems(box){
   });return out;
 }
 /* رسوم التوصيل مدفوعة أو غير مدفوعة (V137): تظهر على الملصق */
-function feeRowHtml(v){v=v==='paid'||v==='unpaid'?v:'';return '<div class="e137-fee" id="feeSeg"><span>🚚 رسوم التوصيل</span><button type="button" data-feep="paid" class="'+(v==='paid'?'on':'')+'">✓ مدفوعة</button><button type="button" data-feep="unpaid" class="'+(v==='unpaid'?'on':'')+'">غير مدفوعة</button></div>'}
+function feeRowHtml(v){v=v==='paid'||v==='unpaid'?v:'';return '<div class="e137-fee" id="feeSeg"><span>هل دفع العميل رسوم التوصيل؟</span><button type="button" data-feep="paid" class="'+(v==='paid'?'on':'')+'">✓ مدفوعة</button><button type="button" data-feep="unpaid" class="'+(v==='unpaid'?'on':'')+'">غير مدفوعة</button></div>'}
 function formHtml(o,isNew){
   var comp=companies(),pState=o?payState(o):'unpaid';
   var f=function(id,lbl,val,ph,extra){return '<label class="f" for="'+id+'">'+lbl+'</label><input class="in" id="'+id+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'" '+(extra||'')+'>'};
@@ -1970,7 +1970,7 @@ function openOrder(id){
   var d=openSheet('<div class="sh"><div><h3>📋 تفاصيل الطلب</h3><small>'+esc(onum(o))+(t?' — '+t.toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'')+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<form id="frm" novalidate><label class="f" for="fStatus">🔄 حالة الطلب</label><select class="in" id="fStatus">'+opts+'</select>'+formHtml(o,false)+
     (hist?'<div class="hist"><b>سجل الطلب</b>'+hist+'</div>':'')+
-    '<div class="foot"><button class="btn green" type="submit">💾 حفظ التعديلات</button><button class="btn" type="button" data-act="waSend" data-id="'+esc(id)+'">💬</button><button class="btn" type="button" data-act="copyNum" data-id="'+esc(id)+'">📋</button></div>'+
+    '<div class="foot"><button class="btn green" type="submit">💾 حفظ التعديلات</button><button class="btn" type="button" data-act="waSend" data-id="'+esc(id)+'">💬 واتساب</button><button class="btn" type="button" data-act="copyNum" data-id="'+esc(id)+'">📋 نسخ رقم الطلب</button></div>'+
     '<div class="foot" style="margin-top:4px"><button class="btn" type="button" data-act="label" data-id="'+esc(id)+'">🏷️ ملصق الشحن</button>'+(qlOpt().modal?'<button class="btn" type="button" data-act="qlabel" data-id="'+esc(id)+'">🏷️ ملصق سريع</button>':'')+'<button class="btn" type="button" data-act="invoice" data-id="'+esc(id)+'">🧾 الفاتورة</button></div>'+
     (s!=='cancelled'?'<button class="btn red" type="button" data-act="cancelOrder" data-id="'+esc(id)+'" style="width:100%;margin-top:4px">❌ إلغاء الطلب</button>':'')+'</form>');
   var box=d.querySelector('#frm');bindForm(box,o);

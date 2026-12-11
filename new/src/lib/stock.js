@@ -58,8 +58,8 @@ function stockReconcile(quiet){
     if(!quiet){
       var lst=function(a){return a.slice(0,5).join('، ')+(a.length>5?' و'+(a.length-5)+' غيرها':'')};
       if(blocked.length)rcAlert((blocked.length>1?'تم إيقاف حجز '+blocked.length+' طلبات: ':'تم إيقاف حجز الطلب ')+lst(blocked)+' لأن الكمية غير متوفرة.');
-      else if(fixed.length)rcAlert('رجّعنا '+fixed.length+' طلب مشحون لحالته الصحيحة: '+lst(fixed));
-      else if(promoted.length)rcAlert('تم تحديث حالة الطلبات حسب المخزون المتوفر.');
+      else if(fixed.length)rcAlert('أُعيدت طلبات مشحونة ('+fixed.length+') إلى حالتها الصحيحة: '+lst(fixed));
+      else if(promoted.length)rcAlert('توفرت المنتجات، فانتقلت هذه الطلبات إلى «جاهزة للتجهيز»: '+lst(promoted));
     }
     return ch;
   }finally{RC_BUSY=false}
