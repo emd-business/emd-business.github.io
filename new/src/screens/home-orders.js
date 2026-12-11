@@ -98,7 +98,7 @@ function ordersHtml(){
     (todo.n?'<div class="ib-att"><div class="n">'+todo.n+'</div><div><b>'+(todo.n===1?'طلب واحد يحتاج خطوة منك':todo.n===2?'طلبان يحتاجان خطوة منك':'طلبات تحتاج خطوة منك')+'</b><small>'+todo.txt+'</small></div><button class="btn dark" data-filter="'+(state.filter==='todo'?'all':'todo')+'">'+(state.filter==='todo'?'الكل':'ابدأ ▸')+'</button></div>':'<div class="ib-att ok"><div class="n">✅</div><div><b>لا توجد طلبات تنتظر خطوة منك</b><small>كل الطلبات مكتملة.</small></div></div>')+
     '<div class="tools"></div><div id="list">'+archHint(list)+(shown.length?rows:'<div class="empty">لا توجد طلبات مطابقة.</div>')+'</div>'+
     (list.length>shown.length?'<button class="btn moreBtn" data-act="showMore">عرض المزيد ('+(list.length-shown.length)+')</button>':'')+
-    '<button class="ib-fab" data-act="quickLink">⚡ رابط طلب سريع</button>';
+    '<button class="ib-fab" data-act="quickLink" title="رابط طلب سريع" aria-label="رابط طلب سريع">⚡<span> رابط طلب سريع</span></button>';
 }
 /* تحديد عدة طلبات في صفحة الطلبات (V36 + V341 + V298 في التطبيق الحالي): ملصقات المحدد، طباعة المحدد، إجراءات المحدد، تصدير المحدد */
 function selBar(){if(!state.selMode)return '';var n=selIds().length;

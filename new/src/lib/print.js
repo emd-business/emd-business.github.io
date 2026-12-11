@@ -29,7 +29,7 @@ function lbLoad(){if(window.EMDLabelV418)return Promise.resolve();if(LB_P)return
   LB_P=loadScript('qrcode.js?v=1').catch(function(){}).then(function(){return loadScript('label.js?v=1')}).catch(function(e){LB_P=null;throw e});return LB_P}
 function lbRun(fn){lbLoad().then(fn,function(){toast('تعذّر تحميل أداة الملصق. تحقّق من الاتصال وحاول مجددًا.')})}
 function openLabels(ids){var os=ids.map(findOrder).filter(Boolean);if(!os.length){toast('حدّد طلبًا واحدًا على الأقل');return}lbRun(function(){EMDLabelV418.open(os.map(oid))})}
-function quickLabel(id){if(findOrder(id))lbRun(function(){EMDLabelDesignV423.quick(id)})}
+function quickLabel(id){if(!findOrder(id))return;var desk=!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&!('ontouchstart' in window),bt=window.EMDPrinterV422&&EMDPrinterV422.connected&&EMDPrinterV422.connected();if(desk&&!bt){openLabels([id]);return}lbRun(function(){EMDLabelDesignV423.quick(id)})}
 function quickLabelSettings(){lbRun(function(){EMDQuickV424.open()})}
 /* إظهار زر «🏷️ ملصق» في البطاقة و«🏷️ ملصق سريع» في نافذة الطلب (V424) */
 function qlOpt(){var d={};try{d=JSON.parse(POS_LS.getItem('emd424_quick')||'{}')||{}}catch(e){}return {card:d.card!==false,modal:d.modal!==false}}

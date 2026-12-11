@@ -13,6 +13,7 @@ function boot(){
   if(!db)return welcome();
   db=fix(db);dirty();if(stockReconcile())save();syPrime();banner();
   storeRow();
+(function(){var on=false;window.addEventListener('scroll',function(){var v=(window.scrollY||0)>120;if(v!==on){on=v;document.body.classList.toggle('scrolled',v)}},{passive:true})})();
 $('homeImgIn').addEventListener('change',function(){var f=this.files&&this.files[0];this.value='';homeImgPicked(f)});
   render();if(firstRun())setTimeout(function(){setRun(function(){EMDOnboardV92.open()})},900);else setTimeout(modesFirstRun,1500);
 }
