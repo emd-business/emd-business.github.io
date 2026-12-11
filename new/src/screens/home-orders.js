@@ -26,11 +26,11 @@ function homeHtml(){
   var hh=h%12||12;
   var hid=hcHidden(),pri=hcPri();
   var cards=hcOrder().filter(function(k){return !hid[k]}).map(function(k){
-    return '<button class="stat'+(pri.indexOf(k)>-1&&ix.counts[k]>0?' emd339-priority':'')+'" data-filter="'+k+'"><b>'+ix.counts[k]+'</b><span>'+statIcon(k)+''+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</span></button>';
+    return '<button class="stat'+(pri.indexOf(k)>-1&&ix.counts[k]>0?' emd339-priority':'')+'" data-filter="'+k+'" title="'+esc(stHint(k))+'"><b>'+ix.counts[k]+'</b><span>'+statIcon(k)+''+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</span></button>';
   }).join('');
   var P={hero:'<div class="hero"><div><h2>'+esc(greet)+'</h2>'+(lk.clock!==false?'<div class="clock"><bdi>'+pad(hh)+':'+pad(now.getMinutes())+'<span class="s">:'+pad(now.getSeconds())+'</span></bdi> <span>'+(h<12?'ص':'م')+'</span></div>':'')+'<div class="date">'+esc(greg)+(hijri&&lk.hijri!==false?' · '+esc(hijri):'')+'</div></div>'+heroImg(lk)+'</div>'+modesHome(),
     strip:'<div class="money" data-act="finance" role="button"><div><small>مبيعات اليوم</small><b>'+money(ix.sales)+'</b></div><div><small>غير محصّل</small><b class="gold">'+money(ix.unpaid)+'</b></div><div><small>ربح الشهر</small><b>'+money(ix.profit)+'</b></div><div class="cap">💰 اضغط لفتح المالية · '+CUR+'</div></div>',
-    grid:storeHomeCard()+(shopMode()?cashCards():'<div class="stats">'+cards+'</div>'),
+    grid:storeHomeCard()+(shopMode()?cashCards():'<div class="stats">'+cards+'</div><button class="st-help" data-act="stHelp">❔ ما معنى هذه المراحل؟</button>'),
     actions:(shopMode()?'':'<div class="quick"><button class="btn dark" data-act="importMsg">🤖 إدخال من رسالة</button><button class="btn" data-act="newOrder">✍️ كتابة طلب يدوي</button>'+(shopMode()?'':'<button class="btn" data-act="prepNow">🧑‍💼 ماذا أجهز الآن؟</button>')+'<button class="btn" data-act="closing">📊 تقفيلة اليوم</button></div>'),
     daily:(state.dayOpen?'<button class="fold" data-act="dayFold">▲ إخفاء تفاصيل اليوم</button>'+dayHtml():'<button class="fold" data-act="dayFold">▼ تفاصيل اليوم والتوصيات <small>(لوحة اليوم، ما يحتاج انتباهك)</small></button>')};
   return hcSections().map(function(k){return P[k]||''}).join('');
@@ -141,3 +141,8 @@ function homeImgSheet(){var has=!!heroSrc();
   if(!has){$('homeImgIn').click();return}
   openSheet('<div class="sh"><h3>🖼️ صورة الرئيسية</h3><button class="x" data-act="close">إغلاق ✕</button></div><div class="list"><button data-act="homeImgPick">🔄 تغيير الصورة</button><button data-act="homeImgDel" class="red">🗑️ حذف الصورة</button></div>')}
 function homeImgPicked(f){if(!f)return;shrink(f,900,function(url){if(!url){toast('تعذّرت قراءة الصورة');return}homeImgSet(url);render();toast('✅ تم حفظ صورة الرئيسية')})}
+
+/* شرح مراحل الطلب (مراجعة 2026-12-11: المراحل متقاربة على التاجر الجديد) */
+var ST_HINT={new:'وصل الطلب ولم تعتمده بعد. راجعه ثم اعتمده.',waiting:'اعتمدته، لكن بعض منتجاته غير متوفرة في المخزون. يتحول تلقائيًا إلى «جاهزة للتجهيز» عند إضافة الكمية.',ready:'كل منتجاته متوفرة. يمكنك البدء بتغليفه الآن.',packing:'بدأت بتغليفه ولم يُشحن بعد.',shipped:'خرج مع المندوب أو شركة التوصيل.',received:'وصل إلى العميل، والطلب مكتمل.',cancelled:'أُلغي، ولا يُحسب في المبيعات.'};
+function stHint(k){return ST_HINT[k]||''}
+function stHelp(){openSheet('<div class="sh"><h3>❔ مراحل الطلب</h3><button class="x" data-act="close">إغلاق ✕</button></div><p class="note">يمر كل طلب بهذه المراحل بالترتيب:</p><div class="st-steps">'+['new','waiting','ready','packing','shipped','received','cancelled'].filter(function(k){return ST[k]}).map(function(k,i){return '<div><b>'+statIcon(k)+' '+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</b><small>'+ST_HINT[k]+'</small></div>'}).join('')+'</div>')}

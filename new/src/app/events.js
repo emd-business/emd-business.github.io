@@ -84,6 +84,7 @@ document.addEventListener('click',function(e){
     case 'homeImgPick':closeSheet(b.closest('.sheet'));$('homeImgIn').click();break;
     case 'homeImgDel':if(confirm('حذف صورة الرئيسية؟')){homeImgSet('');closeSheet(b.closest('.sheet'));render()}break;
     case 'quickLink':quickOpen();break;
+    case 'stHelp':stHelp();break;
     case 'archSearch':archWin(($('q')||{}).value||'');break;
     case 'archOpenId':archWin(b.dataset.id);break;
     case 'storeOrders':storeOrdersOpen();break;

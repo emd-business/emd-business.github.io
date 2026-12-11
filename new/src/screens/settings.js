@@ -48,8 +48,9 @@ function setClose(){var m=$('setHub');if(m)m.remove();var g=$('e445G');if(g)g.re
 function setPaint(){var b=$('setBody');if(b)b.innerHTML=setBody()}
 function settingsSheet(){setClose();
   var m=document.createElement('div');m.id='setHub';m.className='emd327-settings-modal show';
-  m.innerHTML='<div class="emd327-settings-card" role="dialog" aria-modal="true"><div class="emd327-head"><div><h2>⚙️ إعدادات EMD Business</h2><div class="emd327-sub">مركز واحد لإعدادات النظام، الأمان، البيانات، والذكاء الاصطناعي. أدوات التشغيل اليومية تبقى خارج الإعدادات.</div></div><button type="button" class="emd327-close" data-sx="1">إغلاق ✕</button></div><div id="setBody"></div></div>';
+  m.innerHTML='<div class="emd327-settings-card" role="dialog" aria-modal="true"><div class="emd327-head"><div><h2>⚙️ إعدادات EMD Business</h2><div class="emd327-sub">مركز واحد لإعدادات النظام، الأمان، البيانات، والذكاء الاصطناعي. أدوات التشغيل اليومية تبقى خارج الإعدادات.</div></div><button type="button" class="emd327-close" data-sx="1">إغلاق ✕</button></div><input id="setQ" class="in set-q" type="search" placeholder="🔎 ابحث في الإعدادات، مثل: الفاتورة، الرمز، واتساب" aria-label="بحث في الإعدادات"><div id="setBody"></div></div>';
   document.body.appendChild(m);setPaint();
+  $('setQ').addEventListener('input',function(){setFind(this.value)});
   m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-sx]'))return setClose();
     var b=e.target.closest('[data-si],[data-sg]');if(b){e.stopPropagation();if(b.hasAttribute('data-sg'))return setGroup(b.getAttribute('data-sg'));setRunItem(b.getAttribute('data-si'))}
     else if(e.target.closest('[data-act]'))setTimeout(setClose,0)});
@@ -86,3 +87,9 @@ function demo(n){
   var customers=names.map(function(nm,c){return {name:nm,phone:'9'+(1000000+c*7919%8999999),place:places[c%places.length],orders:[]}});
   return {orders:orders,products:products,customers:customers,orderSeq:n+1};
 }
+
+/* بحث في الإعدادات (مراجعة 2026-12-11): يعرض كل أداة يطابق اسمها أو وصفها، ومنها ما داخل المجموعات */
+function setFind(q){var b=$('setBody');if(!b)return;q=String(q||'').trim();if(!q)return setPaint();
+  var n=function(x){return String(x).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()},nq=n(q);
+  var ks=Object.keys(SET_I).filter(function(k){if(k==='branches'&&mode()!=='company')return false;var it=SET_I[k],d=typeof it[1]==='function'?it[1]():it[1];return n(it[0]+' '+d).indexOf(nq)>-1});
+  b.innerHTML=ks.length?'<div class="e445-sec"><div class="e445-t">نتائج البحث</div><div class="emd327-grid">'+ks.map(setItem).join('')+'</div></div>':'<div class="empty">لا توجد إعدادات مطابقة لـ «'+esc(q)+'».</div>'}

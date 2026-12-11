@@ -70,7 +70,7 @@ function pset(k){return S.prod[k]||(S.prod[k]={on:false,desc:'',old:''})}
 
 
 /* النافذة */
-var TABS=[['design','🎨 التصميم'],['id','الهوية'],['front','الواجهة'],['contact','التواصل'],['ship','التوصيل والدفع'],['prod','المنتجات'],['pub','الرابط']],tab='id',q='';
+var TABS=[['design','🎨 شكل المتجر'],['id','🏷️ الاسم والشعار'],['front','📝 نصوص الصفحة'],['contact','📞 التواصل'],['ship','🚚 التوصيل والدفع'],['prod','📦 المنتجات'],['pub','🔗 الرابط والنشر']],tab='id',q='';
 function open(t){build();poll();if(t)tab=t;if(!S.name)S.name=bizName()||'';$('emd411Store').classList.add('show');paint();document.documentElement.style.overflow='hidden'}
 function close(){var w=$('emd411Store');if(w)w.classList.remove('show');document.documentElement.style.overflow=''}
 window.EMDStoreV411={save:save,paint:paint,open:open,close:close,openOrd:openOrd,state:function(){return S},poll:poll,publish:publish,orders:function(){return ORD}};
@@ -1358,7 +1358,7 @@ function box(){var m=mode(),S=St()||{},an=String(S.announce||'');
    bt('hide','🚫 لا تظهر للعميل، وتحددها أنت','لا يرى العميل أي مبلغ للتوصيل، بل «يحدد المتجر رسوم التوصيل عند التواصل معك». تكتب الرسوم بنفسك في الطلب.')+'</div>'+
    (m==='courier'?'<p class="hint">الرسوم العامة ورسوم المناطق تظهر للعميل للعلم فقط («مسقط · 2.000 للمندوب»)، ولا يعمل «توصيل مجاني فوق».</p>':'')+
    (m==='hide'?'<p class="hint">يختار العميل منطقته دون أسعار، والإجمالي للمنتجات فقط. الرسوم والمناطق أعلاه تبقى محفوظة لو رجعت لخيار آخر.</p>':'')+
-   (m&&/مجان/.test(an)?'<p class="hint w">⚠️ نص شريط الإعلان في تبويب «الواجهة» يذكر التوصيل المجاني: «'+esc(an)+'». غيّره حتى لا يتعارض مع هذا الخيار.</p>':'')+
+   (m&&/مجان/.test(an)?'<p class="hint w">⚠️ نص شريط الإعلان في تبويب «📝 نصوص الصفحة» يذكر التوصيل المجاني: «'+esc(an)+'». غيّره حتى لا يتعارض مع هذا الخيار.</p>':'')+
    (S.pubAt?'<p class="hint w">اضغط «🚀 انشر متجري» في تبويب «الرابط» ليظهر التغيير في متجرك.</p>':'')+'</div>'}
 function hookZ(){var f=window.EMD156Z;if(!f||f.__e266)return !!f;var w=function(){return box()+f.apply(this,arguments)};w.__e266=1;window.EMD156Z=w;return true}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-e266]');if(!b)return;setMode(b.getAttribute('data-e266'));

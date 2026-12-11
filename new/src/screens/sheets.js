@@ -8,7 +8,7 @@ function cardMore(id){
 }
 function moreSheet(){ // مثل «كل الصفحات» في التطبيق الحالي (V410 + V159): ما هو في الشريط السفلي لا يتكرر هنا
   var inBar={};barSlots().forEach(function(k){if(BAR_OPT[k])inBar[BAR_OPT[k][1]]=1});
-  function g(a){a=a.filter(function(x){return !inBar[x[2]]});return a.length?'<div class="grid3">'+a.map(function(x){return '<button '+x[0]+'><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>':''}
+  function g(a){a=a.filter(function(x){return !inBar[x[2]]});return a.length?'<div class="grid3">'+a.map(function(x){return '<button '+x[0]+'><i>'+x[1]+'</i>'+x[2]+(MS_SUB[x[2]]?'<small class="msub">'+MS_SUB[x[2]]+'</small>':'')+'</button>'}).join('')+'</div>':''}
   openSheet('<div class="sh"><div><h3>كل الصفحات</h3><small>اختر الصفحة التي تريدها.</small></div></div>'+
     g([['data-act="finance"','💰','المالية']].concat(shopMode()?[]:[['data-act="track"','🔗','التتبع']]).concat([['data-go="customers"','👤','العملاء'],['data-go="products"','📦','المنتجات'],['data-go="stock"','🏭','المخزن'],['data-act="direct"','🛒','بيع مباشر'],['data-go="perf"','📊','الأداء']]))+
     '<div class="msec">أدوات</div>'+g([['data-act="bulk"','📣','رسالة جماعية'],['data-act="alerts"','🔔','التنبيهات'],['data-act="store"','🛍️','متجري'],['data-act="ask"','🤖','اسأل EMD'],['data-act="settings"','⚙️','الإعدادات'],['data-act="icons"','🎛️','شكل الأزرار']])+
@@ -27,3 +27,6 @@ function alertsSheet(){
 
 
 /* ---------- 4ب) المنتجات والمخزون والعملاء ---------- */
+
+/* سطر يوضح كل صفحة متقاربة (مراجعة 2026-12-11) */
+var MS_SUB={'المالية':'المال: الربح والمصاريف','الأداء':'الطلبات والعملاء','المنتجات':'الأسعار والصور','المخزن':'الكميات المتوفرة','التتبع':'روابط تتبع الشحن','بيع مباشر':'فاتورة فورية','متجري':'متجرك على الإنترنت','الإعدادات':'إعدادات التطبيق','شكل الأزرار':'ترتيب الشريط السفلي'};

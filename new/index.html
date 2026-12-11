@@ -68,6 +68,7 @@ header{padding:14px 0 8px}
 .tkc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}.tkc small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px;word-break:break-all}.tkc small.ok{color:#15803d}
 .msec{font-size:12.5px;font-weight:800;color:var(--mute);margin:14px 2px 8px}.mver{text-align:center;color:var(--mute);font-size:12px;margin-top:14px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set-q{margin:0 0 10px;width:100%}.ship-short{border:1px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px}.ship-short ul{margin:6px 0;padding-inline-start:18px;color:#78350f}.ship-short label{display:flex;gap:8px;align-items:center;font-weight:800}.ship-short.shake{animation:shk .3s 2}@keyframes shk{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}.st-help{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted,#64748b);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer}.st-steps{display:grid;gap:8px}.st-steps div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}.st-steps b{display:block;font-size:14px}.st-steps small{color:#64748b;font-size:12.5px;line-height:1.6}.grid3 .msub{font-size:10.5px;font-weight:600;color:#64748b;line-height:1.3}
 .stat{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);padding:16px;text-align:right}
 .stat b{display:block;font-size:30px;font-weight:900}
 .stat span{display:flex;align-items:center;gap:0;font-weight:400;font-size:16px}.stat span>i{margin-inline-end:7px}
@@ -339,7 +340,7 @@ body:not(.hopen) .hbtns .hx,body:not(.hopen) .hbtns #emd108Chip{display:none!imp
 <div class="wrap">
   <header>
     <div class="brand"><img src="logo.svg" alt=""><div><h1>EMD Business</h1><small>إدارة الطلبات والمخزون</small><div class="srow hide" id="storeName"></div></div></div>
-    <div class="hbtns"><button id="cloudChip" class="cchip off hx" data-act="cloud">☁️ احفظ بياناتك بحساب</button><button id="langChip" class="hx emd-no-i18n" data-act="langChip">🌐 English</button><button id="emd101Chip" class="emd101-chip hx" data-act="support">🆘 مساعدة</button><button data-act="settings">⚙️ الإعدادات</button><button class="hx" data-act="importMsg">🤖 استيراد طلب</button><button id="logoutChip" class="hx lgout hide" data-act="logout">🔒 تسجيل خروج</button><button class="hx wactl" data-act="waCtl">💬 التحكم برسائل واتساب</button><button id="stStub" class="hx" data-act="staffChip">👥 الموظفين</button><button id="hReload" data-act="reload" aria-label="تحديث"><span>🔄</span></button><button id="hMore" data-act="headMore">☰ <span>المزيد</span></button></div>
+    <div class="hbtns"><button id="cloudChip" class="cchip off hx" data-act="cloud">☁️ احفظ بياناتك بحساب</button><button id="langChip" class="hx emd-no-i18n" data-act="langChip">🌐 English</button><button id="emd101Chip" class="emd101-chip hx" data-act="support">🆘 مساعدة</button><button data-act="settings">⚙️ الإعدادات</button><button class="hx" data-act="importMsg">🤖 استيراد طلب</button><button id="logoutChip" class="hx lgout hide" data-act="logout">🔒 تسجيل خروج</button><button class="hx wactl" data-act="waCtl">💬 التحكم برسائل واتساب</button><button id="stStub" class="hx" data-act="staffChip">👥 الموظفين</button><button id="hReload" data-act="reload" aria-label="تحديث"><span>🔄</span></button><button id="hMore" data-act="headMore" title="الحساب واللغة والمساعدة والموظفين">👤 <span>حسابي</span></button></div>
   </header>
   <main id="view"></main>
 </div>
@@ -477,13 +478,14 @@ function findOrder(id){for(var i=0;i<db.orders.length;i++)if(oid(db.orders[i])==
 function nextId(){var max=0;db.orders.forEach(function(o){var r=oid(o).replace(/^#/,'');if(/^\d+$/.test(r))max=Math.max(max,+r)});db.orderSeq=max+2;return '#'+String(max+1).padStart(4,'0')}
 
 /* تغيير الحالة مع ربط المخزون (نفس قواعد التطبيق الحالي: الخصم عند الشحن، والإرجاع عند الإلغاء) */
+var SHIP_NOSTOCK_OK=false; // تُفعَّل من نافذة الشحن بعد أن يختار التاجر الشحن دون خصم (بدل نافذة المتصفح)
 function setStatus(o,to,silent){
   var from=status(o);if(from===to)return true;
   if(to==='shipped'&&o.stockDeducted!==true){
     var sh=shortage(o);
     if(sh.length){
       var msg=sh.map(function(x){return x.missing?('• '+x.name+': غير مسجل في المنتجات'):('• '+x.name+': المطلوب '+x.need+' والمتوفر '+x.have)}).join('\n');
-      if(!confirm('لا يكفي المخزون لشحن هذا الطلب:\n'+msg+'\n\nهل تريد الشحن دون خصم من المخزون؟'))return false;
+      if(!SHIP_NOSTOCK_OK&&!confirm('لا يكفي المخزون لشحن هذا الطلب:\n'+msg+'\n\nهل تريد الشحن دون خصم من المخزون؟'))return false;
     }else{
       items(o).forEach(function(x){var p=product(iname(x));if(p)p.stock=Math.max(0,num(p.stock)-qty(x))});
       o.stockDeducted=true;o.stockDeductedAt=new Date().toISOString();
@@ -1138,7 +1140,7 @@ function storeHelpers(){return {storeKey:STORE_KEY,quickKey:QUICK_KEY,lk:functio
   openOrder:function(id){if(window.EMDStoreV411)window.EMDStoreV411.close();openOrder(id)},
   storeHtml:function(){if(!stHtml)stHtml=fetch('../store/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()});stHtml.catch(function(){stHtml=null});return stHtml}}}
 function storeLoad(){if(window.EMDStoreV411)return Promise.resolve(window.EMDStoreV411);if(stLoading)return stLoading;storeSeed();window.EMDH=storeHelpers();
-  stLoading=(window.EMDqr418?Promise.resolve():loadScript('qrcode.js?v=ef5a7a1f')).then(function(){window.EMDPosH=window.EMDPosH||posHelpers();return loadScript('studio.js?v=a74238c8').catch(function(){})}).then(function(){return loadScript('store.js?v=a2f40f6c')}).then(function(){return window.EMDStoreV411},function(e){stLoading=null;throw e});return stLoading}
+  stLoading=(window.EMDqr418?Promise.resolve():loadScript('qrcode.js?v=ef5a7a1f')).then(function(){window.EMDPosH=window.EMDPosH||posHelpers();return loadScript('studio.js?v=a74238c8').catch(function(){})}).then(function(){return loadScript('store.js?v=30c41582')}).then(function(){return window.EMDStoreV411},function(e){stLoading=null;throw e});return stLoading}
 function storeOpen(tab){toast('🛍️ جارٍ فتح متجري…');storeLoad().then(function(X){X.open(tab)},function(){toast('تعذّر فتح متجري. تحقّق من الاتصال.')})}
 function storeOrdersOpen(){storeLoad().then(function(X){var L=X.orders();if(L.length===1)X.openOrd(L[0].id);else{X.open('ord');X.poll(true)}})}
 function quickOpen(){toast('⚡ جارٍ فتح الرابط السريع…');storeLoad().then(function(){window.EMDQuickV173.open()},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}
@@ -1634,7 +1636,7 @@ function langToggle(){langSet(langGet()==='en'?'ar':'en')}
 function langDesc(){return langGet()==='en'?'الحالية: English. اضغط للتبديل إلى العربية.':'الحالية: العربية. اضغط للتبديل إلى English.'}
 window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};
 function langBoot(){if(langGet()!=='en')return;window.EMDLangV98.lang=function(){return 'en'};window.EMDPosH=window.EMDPosH||posHelpers();
-  loadScript('lang.js?v=d33305e1').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
+  loadScript('lang.js?v=fc8792f4').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
 /* زر «🌐 English» أعلى معالج الإعداد (كما في التطبيق الحالي) */
 function langWiz(){var h=document.querySelector('#emd92Ov .emd92-hero');if(!h||h.parentNode.querySelector('.emd98-wiz'))return;var en=langGet()==='en';
   var b=document.createElement('button');b.type='button';b.className='emd98-lang emd98-wiz emd-no-i18n';b.style.cssText='display:block;margin:0 auto 10px';
@@ -1644,7 +1646,7 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 /* ===== lib/head.js ===== */
 /* رأس الصفحة كما في التطبيق الحالي (V410): ظاهر دائمًا «⚙️ الإعدادات» و«🔄» و«☰ المزيد»،
    و«☰ المزيد» يُظهر بقية الأزرار في الرأس نفسه: الحساب، English، مساعدة، الموظفين، استيراد طلب، تسجيل خروج، التحكم برسائل واتساب */
-function headToggle(){var on=document.body.classList.toggle('hopen');var s=document.querySelector('#hMore span');if(s)s.textContent=on?'إخفاء':'المزيد'}
+function headToggle(){var on=document.body.classList.toggle('hopen');var s=document.querySelector('#hMore span');if(s)s.textContent=on?'إخفاء':'حسابي'}
 function headPaint(){
   var lg=$('langChip');if(lg)lg.textContent=langGet()==='en'?'🌐 عربي':'🌐 English';
   var lo=$('logoutChip');if(lo)lo.classList.remove('hide');
@@ -1716,11 +1718,11 @@ function homeHtml(){
   var hh=h%12||12;
   var hid=hcHidden(),pri=hcPri();
   var cards=hcOrder().filter(function(k){return !hid[k]}).map(function(k){
-    return '<button class="stat'+(pri.indexOf(k)>-1&&ix.counts[k]>0?' emd339-priority':'')+'" data-filter="'+k+'"><b>'+ix.counts[k]+'</b><span>'+statIcon(k)+''+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</span></button>';
+    return '<button class="stat'+(pri.indexOf(k)>-1&&ix.counts[k]>0?' emd339-priority':'')+'" data-filter="'+k+'" title="'+esc(stHint(k))+'"><b>'+ix.counts[k]+'</b><span>'+statIcon(k)+''+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</span></button>';
   }).join('');
   var P={hero:'<div class="hero"><div><h2>'+esc(greet)+'</h2>'+(lk.clock!==false?'<div class="clock"><bdi>'+pad(hh)+':'+pad(now.getMinutes())+'<span class="s">:'+pad(now.getSeconds())+'</span></bdi> <span>'+(h<12?'ص':'م')+'</span></div>':'')+'<div class="date">'+esc(greg)+(hijri&&lk.hijri!==false?' · '+esc(hijri):'')+'</div></div>'+heroImg(lk)+'</div>'+modesHome(),
     strip:'<div class="money" data-act="finance" role="button"><div><small>مبيعات اليوم</small><b>'+money(ix.sales)+'</b></div><div><small>غير محصّل</small><b class="gold">'+money(ix.unpaid)+'</b></div><div><small>ربح الشهر</small><b>'+money(ix.profit)+'</b></div><div class="cap">💰 اضغط لفتح المالية · '+CUR+'</div></div>',
-    grid:storeHomeCard()+(shopMode()?cashCards():'<div class="stats">'+cards+'</div>'),
+    grid:storeHomeCard()+(shopMode()?cashCards():'<div class="stats">'+cards+'</div><button class="st-help" data-act="stHelp">❔ ما معنى هذه المراحل؟</button>'),
     actions:(shopMode()?'':'<div class="quick"><button class="btn dark" data-act="importMsg">🤖 إدخال من رسالة</button><button class="btn" data-act="newOrder">✍️ كتابة طلب يدوي</button>'+(shopMode()?'':'<button class="btn" data-act="prepNow">🧑‍💼 ماذا أجهز الآن؟</button>')+'<button class="btn" data-act="closing">📊 تقفيلة اليوم</button></div>'),
     daily:(state.dayOpen?'<button class="fold" data-act="dayFold">▲ إخفاء تفاصيل اليوم</button>'+dayHtml():'<button class="fold" data-act="dayFold">▼ تفاصيل اليوم والتوصيات <small>(لوحة اليوم، ما يحتاج انتباهك)</small></button>')};
   return hcSections().map(function(k){return P[k]||''}).join('');
@@ -1831,6 +1833,11 @@ function homeImgSheet(){var has=!!heroSrc();
   if(!has){$('homeImgIn').click();return}
   openSheet('<div class="sh"><h3>🖼️ صورة الرئيسية</h3><button class="x" data-act="close">إغلاق ✕</button></div><div class="list"><button data-act="homeImgPick">🔄 تغيير الصورة</button><button data-act="homeImgDel" class="red">🗑️ حذف الصورة</button></div>')}
 function homeImgPicked(f){if(!f)return;shrink(f,900,function(url){if(!url){toast('تعذّرت قراءة الصورة');return}homeImgSet(url);render();toast('✅ تم حفظ صورة الرئيسية')})}
+
+/* شرح مراحل الطلب (مراجعة 2026-12-11: المراحل متقاربة على التاجر الجديد) */
+var ST_HINT={new:'وصل الطلب ولم تعتمده بعد. راجعه ثم اعتمده.',waiting:'اعتمدته، لكن بعض منتجاته غير متوفرة في المخزون. يتحول تلقائيًا إلى «جاهزة للتجهيز» عند إضافة الكمية.',ready:'كل منتجاته متوفرة. يمكنك البدء بتغليفه الآن.',packing:'بدأت بتغليفه ولم يُشحن بعد.',shipped:'خرج مع المندوب أو شركة التوصيل.',received:'وصل إلى العميل، والطلب مكتمل.',cancelled:'أُلغي، ولا يُحسب في المبيعات.'};
+function stHint(k){return ST_HINT[k]||''}
+function stHelp(){openSheet('<div class="sh"><h3>❔ مراحل الطلب</h3><button class="x" data-act="close">إغلاق ✕</button></div><p class="note">يمر كل طلب بهذه المراحل بالترتيب:</p><div class="st-steps">'+['new','waiting','ready','packing','shipped','received','cancelled'].filter(function(k){return ST[k]}).map(function(k,i){return '<div><b>'+statIcon(k)+' '+(k==='new'?'طلبات جديدة':k==='waiting'?'بانتظار المنتجات':k==='ready'?'جاهزة للتجهيز':ST[k].l)+'</b><small>'+ST_HINT[k]+'</small></div>'}).join('')+'</div>')}
 
 /* ===== screens/order-form.js ===== */
 function itemRow(x){
@@ -2182,7 +2189,7 @@ function cardMore(id){
 }
 function moreSheet(){ // مثل «كل الصفحات» في التطبيق الحالي (V410 + V159): ما هو في الشريط السفلي لا يتكرر هنا
   var inBar={};barSlots().forEach(function(k){if(BAR_OPT[k])inBar[BAR_OPT[k][1]]=1});
-  function g(a){a=a.filter(function(x){return !inBar[x[2]]});return a.length?'<div class="grid3">'+a.map(function(x){return '<button '+x[0]+'><i>'+x[1]+'</i>'+x[2]+'</button>'}).join('')+'</div>':''}
+  function g(a){a=a.filter(function(x){return !inBar[x[2]]});return a.length?'<div class="grid3">'+a.map(function(x){return '<button '+x[0]+'><i>'+x[1]+'</i>'+x[2]+(MS_SUB[x[2]]?'<small class="msub">'+MS_SUB[x[2]]+'</small>':'')+'</button>'}).join('')+'</div>':''}
   openSheet('<div class="sh"><div><h3>كل الصفحات</h3><small>اختر الصفحة التي تريدها.</small></div></div>'+
     g([['data-act="finance"','💰','المالية']].concat(shopMode()?[]:[['data-act="track"','🔗','التتبع']]).concat([['data-go="customers"','👤','العملاء'],['data-go="products"','📦','المنتجات'],['data-go="stock"','🏭','المخزن'],['data-act="direct"','🛒','بيع مباشر'],['data-go="perf"','📊','الأداء']]))+
     '<div class="msec">أدوات</div>'+g([['data-act="bulk"','📣','رسالة جماعية'],['data-act="alerts"','🔔','التنبيهات'],['data-act="store"','🛍️','متجري'],['data-act="ask"','🤖','اسأل EMD'],['data-act="settings"','⚙️','الإعدادات'],['data-act="icons"','🎛️','شكل الأزرار']])+
@@ -2201,6 +2208,9 @@ function alertsSheet(){
 
 
 /* ---------- 4ب) المنتجات والمخزون والعملاء ---------- */
+
+/* سطر يوضح كل صفحة متقاربة (مراجعة 2026-12-11) */
+var MS_SUB={'المالية':'المال: الربح والمصاريف','الأداء':'الطلبات والعملاء','المنتجات':'الأسعار والصور','المخزن':'الكميات المتوفرة','التتبع':'روابط تتبع الشحن','بيع مباشر':'فاتورة فورية','متجري':'متجرك على الإنترنت','الإعدادات':'إعدادات التطبيق','شكل الأزرار':'ترتيب الشريط السفلي'};
 
 /* ===== screens/prep.js ===== */
 /* ماذا أجهز الآن؟ — شاشة واحدة بثلاثة تبويبات: التجهيز، الشحن، الاستلام
@@ -2297,12 +2307,13 @@ function shipSheet(ids){
     (comp.length?'<div class="chips">'+comp.slice(0,6).map(function(c){return '<button type="button" class="chip" data-co="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+
     '<label class="f" for="sMe">📦 طريقة التوصيل</label><select class="in" id="sMe">'+['مندوب','مكتب','توصيل للمنزل','استلام من الفرع'].map(function(m){return '<option'+((o1.method||o1.deliveryMethod||'مندوب')===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select>'+
     (one?'<label class="f" for="sTr">🔢 رقم التتبع <small class="mute">(اختياري)</small></label><input class="in" id="sTr" value="'+esc(o1.tracking||'')+'">':'')+
-    '<div class="foot"><button class="btn green" type="submit">🚚 تأكيد الشحن</button><button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
+    shipShortBox(os)+'<div class="foot"><button class="btn green" type="submit">🚚 تأكيد الشحن</button><button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
   d.addEventListener('click',function(e){var c=e.target.closest('[data-co]');if(c)$('sCo').value=c.dataset.co});
   d.querySelector('#shf').addEventListener('submit',function(e){e.preventDefault();
     var info={company:$('sCo').value,method:$('sMe').value,tracking:one?$('sTr').value:null},ok=0,err='';
     if(!String(info.company).trim()){toast('اكتب شركة التوصيل');return}
-    os.forEach(function(o){var r=shipOrder(o,info);if(r)err=r;else ok++});
+    var nsk=$('sNoStk');if(nsk&&!nsk.checked){toast('المخزون لا يكفي: اختر «اشحن دون خصم من المخزون» أو أضف الكمية أولًا');nsk.closest('.ship-short').classList.add('shake');return}
+    SHIP_NOSTOCK_OK=!!nsk;try{os.forEach(function(o){var r=shipOrder(o,info);if(r)err=r;else ok++})}finally{SHIP_NOSTOCK_OK=false}
     closeSheet(d);state.sel={};
     toast(ok?'🚚 تم شحن '+(ok===1?onum(os[0]):nOrders(ok))+(err?' · '+err:''):err);
     afterFlow();
@@ -2343,6 +2354,11 @@ function printHandover(company){
     '<div class="sign"><div>توقيع المستلم من '+esc(company)+'</div><div>توقيع المتجر</div></div>');
 }
 
+/* تنبيه نقص المخزون داخل نافذة الشحن بتصميم التطبيق (بدل نافذة المتصفح، مراجعة 2026-12-11) */
+function shipShortBox(os){var rows=[];os.forEach(function(o){if(o.stockDeducted===true)return;shortage(o).forEach(function(x){rows.push((os.length>1?esc(onum(o))+' · ':'')+esc(x.name)+': '+(x.missing?'غير مسجل في المنتجات':'المطلوب '+x.need+' والمتوفر '+x.have))})});
+  if(!rows.length)return '';
+  return '<div class="ship-short"><b>⚠️ المخزون لا يكفي لهذا الشحن</b><ul>'+rows.slice(0,12).map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul><label><input type="checkbox" id="sNoStk"> اشحن دون خصم من المخزون</label></div>'}
+
 /* ===== screens/closing.js ===== */
 /* تقفيلة اليوم: ملخص اليوم، إرساله للمدير بواتساب أو بالبريد، وتذكير يومي بوقت محدد
    الإعدادات تُقرأ من التطبيق الحالي مرة واحدة (emd_v108_close) وتُحفظ في مفتاح التجربة */
@@ -2376,7 +2392,7 @@ function closingText(r){
 }
 function closingSheet(){
   var C=closeCfg(),today=dkey(new Date()),r=closingReport(today),txt=closingText(r),done=closings().filter(function(x){return x.dk===today})[0];
-  var d=openSheet('<div class="sh"><div><h3>📊 تقفيلة اليوم</h3><small>ملخص يومك، وترسله للمدير بضغطة.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+  var d=openSheet('<div class="sh"><div><h3>📊 تقفيلة اليوم</h3><small>ملخص اليوم فقط، ترسله للمدير بضغطة. للأرباح والمصاريف لأي فترة افتح «💰 المالية».</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<div class="kpis"><div class="kpi"><b>'+r.newO+'</b><span>طلبات اليوم</span></div><div class="kpi"><b>'+money(r.sales)+'</b><span>مبيعات اليوم</span></div><div class="kpi"><b>'+money(r.paidToday)+'</b><span>المحصّل اليوم</span></div><div class="kpi"><b>'+money(r.due)+'</b><span>غير المحصّل</span></div></div>'+
     '<pre class="cltxt">'+esc(txt)+'</pre>'+
     (done?'<div class="okbar">✅ تم تقفيل اليوم — '+new Date(done.at).toLocaleTimeString('ar-OM',{hour:'2-digit',minute:'2-digit'})+'</div>':'')+
@@ -2579,7 +2595,7 @@ function clRestore(id,label){if(!confirm('الرجوع إلى نسخة '+label+'
 /* ===== screens/products.js ===== */
 function productsHtml(){ // مثل صفحة المنتجات في التطبيق الحالي (V127 + V52/V81 + V224)
   var st=pStats();
-  return '<div class="card pcard"><div class="prow0"><h2>📦 المنتجات</h2><span class="qe-hb"><button class="btn" data-act="quickEdit">✏️ تعديل سريع</button><button class="btn dark" data-act="addProduct">➕ منتج</button></span></div>'+
+  return '<div class="card pcard"><div class="prow0"><h2>📦 المنتجات</h2><span class="qe-hb"><button class="btn" data-go="stock" title="الكميات المتوفرة">🏭 المخزن</button><button class="btn" data-act="quickEdit">✏️ تعديل سريع</button><button class="btn dark" data-act="addProduct">➕ منتج</button></span></div>'+
     (mode()==='online'?'':'<div class="rowb" style="margin:0 0 10px"><button class="btn sm" data-act="posTool" data-v="xls">📥 استيراد من Excel</button><button class="btn sm" data-act="posTool" data-v="bar">🏷️ ملصقات الباركود</button></div>')+
     '<div id="productsList">'+(db.products.length?db.products.map(function(p,i){var s=st(p),u=String(p.image||p.img||p.imageUrl||'');u=/^data:image\/|^https:\/\//.test(u)?u:'';
       return '<div class="product"><div class="pimg52" data-act="pImg" data-pi="'+i+'">'+(u?'<img class="pim52" loading="lazy" src="'+esc(u)+'" alt="">':'<div class="pph52">📦</div>')+'</div>'+
@@ -2595,7 +2611,7 @@ function pSmart(i){var p=db.products[i];if(!p)return;var s=pStats()(p);
 function stockHtml(){
   /* مثل صفحة «🏭 المخزون» في التطبيق الحالي: قائمة بسيطة بالفعلي والمحجوز والمتاح */
   var rows=db.products.map(function(p){return {p:p,a:available(p.name),r:index().reserved[normTxt(p.name)]||0}});
-  return '<div class="card"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><p class="psub">المتاح = المخزون الفعلي − المحجوز.</p>'+
+  return '<div class="card"><div class="prow0"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><button class="btn" data-go="products" title="الأسعار والصور">📦 المنتجات</button></div><p class="psub">المتاح = المخزون الفعلي − المحجوز.</p>'+
     (rows.length?rows.map(function(x){var p=x.p;return '<div class="stk"><span>📦 <b>'+esc(p.name)+'</b><br><span class="muted">فعلي: '+num(p.stock)+' · 🔒 محجوز: '+x.r+' · 🟢 متاح: '+x.a+'</span></span>'+pimg(p)+'</div>'}).join(''):'<div class="empty">لا توجد منتجات.</div>')+'</div>';
 }
 function productSheet(i,prefillName){
@@ -2851,8 +2867,9 @@ function setClose(){var m=$('setHub');if(m)m.remove();var g=$('e445G');if(g)g.re
 function setPaint(){var b=$('setBody');if(b)b.innerHTML=setBody()}
 function settingsSheet(){setClose();
   var m=document.createElement('div');m.id='setHub';m.className='emd327-settings-modal show';
-  m.innerHTML='<div class="emd327-settings-card" role="dialog" aria-modal="true"><div class="emd327-head"><div><h2>⚙️ إعدادات EMD Business</h2><div class="emd327-sub">مركز واحد لإعدادات النظام، الأمان، البيانات، والذكاء الاصطناعي. أدوات التشغيل اليومية تبقى خارج الإعدادات.</div></div><button type="button" class="emd327-close" data-sx="1">إغلاق ✕</button></div><div id="setBody"></div></div>';
+  m.innerHTML='<div class="emd327-settings-card" role="dialog" aria-modal="true"><div class="emd327-head"><div><h2>⚙️ إعدادات EMD Business</h2><div class="emd327-sub">مركز واحد لإعدادات النظام، الأمان، البيانات، والذكاء الاصطناعي. أدوات التشغيل اليومية تبقى خارج الإعدادات.</div></div><button type="button" class="emd327-close" data-sx="1">إغلاق ✕</button></div><input id="setQ" class="in set-q" type="search" placeholder="🔎 ابحث في الإعدادات، مثل: الفاتورة، الرمز، واتساب" aria-label="بحث في الإعدادات"><div id="setBody"></div></div>';
   document.body.appendChild(m);setPaint();
+  $('setQ').addEventListener('input',function(){setFind(this.value)});
   m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-sx]'))return setClose();
     var b=e.target.closest('[data-si],[data-sg]');if(b){e.stopPropagation();if(b.hasAttribute('data-sg'))return setGroup(b.getAttribute('data-sg'));setRunItem(b.getAttribute('data-si'))}
     else if(e.target.closest('[data-act]'))setTimeout(setClose,0)});
@@ -2889,6 +2906,12 @@ function demo(n){
   var customers=names.map(function(nm,c){return {name:nm,phone:'9'+(1000000+c*7919%8999999),place:places[c%places.length],orders:[]}});
   return {orders:orders,products:products,customers:customers,orderSeq:n+1};
 }
+
+/* بحث في الإعدادات (مراجعة 2026-12-11): يعرض كل أداة يطابق اسمها أو وصفها، ومنها ما داخل المجموعات */
+function setFind(q){var b=$('setBody');if(!b)return;q=String(q||'').trim();if(!q)return setPaint();
+  var n=function(x){return String(x).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()},nq=n(q);
+  var ks=Object.keys(SET_I).filter(function(k){if(k==='branches'&&mode()!=='company')return false;var it=SET_I[k],d=typeof it[1]==='function'?it[1]():it[1];return n(it[0]+' '+d).indexOf(nq)>-1});
+  b.innerHTML=ks.length?'<div class="e445-sec"><div class="e445-t">نتائج البحث</div><div class="emd327-grid">'+ks.map(setItem).join('')+'</div></div>':'<div class="empty">لا توجد إعدادات مطابقة لـ «'+esc(q)+'».</div>'}
 
 /* ===== app/events.js ===== */
 /* ---------- 6) الأحداث (مستمع واحد للصفحة كلها) ---------- */
@@ -2977,6 +3000,7 @@ document.addEventListener('click',function(e){
     case 'homeImgPick':closeSheet(b.closest('.sheet'));$('homeImgIn').click();break;
     case 'homeImgDel':if(confirm('حذف صورة الرئيسية؟')){homeImgSet('');closeSheet(b.closest('.sheet'));render()}break;
     case 'quickLink':quickOpen();break;
+    case 'stHelp':stHelp();break;
     case 'archSearch':archWin(($('q')||{}).value||'');break;
     case 'archOpenId':archWin(b.dataset.id);break;
     case 'storeOrders':storeOrdersOpen();break;

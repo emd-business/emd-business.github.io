@@ -1,0 +1,22 @@
+# تحسينات «ما يُتوِّه المستخدم» (مراجعة 2026-12-11) على الوحدات المنقولة lazy/*.js — يُشغَّل من test-all.sh بعد fusha.py.
+# مثل fusha.py: كل زوج (النص كما نُقل من التطبيق الحي، البديل). آمن للتكرار.
+import os,glob,json
+S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAIRS=[
+ # تبويبات منشئ المتجر: أسماء أوضح بدل «التصميم/الهوية/الواجهة» المتقاربة
+ ("var TABS=[['design','🎨 التصميم'],['id','الهوية'],['front','الواجهة'],['contact','التواصل'],['ship','التوصيل والدفع'],['prod','المنتجات'],['pub','الرابط']]",
+  "var TABS=[['design','🎨 شكل المتجر'],['id','🏷️ الاسم والشعار'],['front','📝 نصوص الصفحة'],['contact','📞 التواصل'],['ship','🚚 التوصيل والدفع'],['prod','📦 المنتجات'],['pub','🔗 الرابط والنشر']]"),
+ ("نص شريط الإعلان في تبويب «الواجهة»","نص شريط الإعلان في تبويب «📝 نصوص الصفحة»"),
+]
+EN={'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
+files={f:open(f,encoding='utf8').read() for f in glob.glob(os.path.join(S,'lazy','*.js'))}
+for a,b in PAIRS:
+  hit=sum(s.count(a) for s in files.values());done=sum(s.count(b) for s in files.values())
+  assert hit or done,'لم يعد موجودًا: '+a[:60]
+  for f in files:files[f]=files[f].replace(a,b)
+L=os.path.join(S,'lazy','lang.js');A='"المزيد": "More",';s=files[L];assert A in s
+add=''.join(' '+json.dumps(k,ensure_ascii=False)+': '+json.dumps(v,ensure_ascii=False)+',' for k,v in EN.items() if json.dumps(k,ensure_ascii=False)+':' not in s)
+if add:files[L]=s.replace(A,A+add,1)
+for f,s in files.items():
+  if open(f,encoding='utf8').read()!=s:open(f,'w',encoding='utf8').write(s)
+print('ux:',len(PAIRS),'تبديل،',len(EN),'ترجمة')

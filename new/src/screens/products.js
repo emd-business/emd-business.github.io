@@ -1,6 +1,6 @@
 function productsHtml(){ // مثل صفحة المنتجات في التطبيق الحالي (V127 + V52/V81 + V224)
   var st=pStats();
-  return '<div class="card pcard"><div class="prow0"><h2>📦 المنتجات</h2><span class="qe-hb"><button class="btn" data-act="quickEdit">✏️ تعديل سريع</button><button class="btn dark" data-act="addProduct">➕ منتج</button></span></div>'+
+  return '<div class="card pcard"><div class="prow0"><h2>📦 المنتجات</h2><span class="qe-hb"><button class="btn" data-go="stock" title="الكميات المتوفرة">🏭 المخزن</button><button class="btn" data-act="quickEdit">✏️ تعديل سريع</button><button class="btn dark" data-act="addProduct">➕ منتج</button></span></div>'+
     (mode()==='online'?'':'<div class="rowb" style="margin:0 0 10px"><button class="btn sm" data-act="posTool" data-v="xls">📥 استيراد من Excel</button><button class="btn sm" data-act="posTool" data-v="bar">🏷️ ملصقات الباركود</button></div>')+
     '<div id="productsList">'+(db.products.length?db.products.map(function(p,i){var s=st(p),u=String(p.image||p.img||p.imageUrl||'');u=/^data:image\/|^https:\/\//.test(u)?u:'';
       return '<div class="product"><div class="pimg52" data-act="pImg" data-pi="'+i+'">'+(u?'<img class="pim52" loading="lazy" src="'+esc(u)+'" alt="">':'<div class="pph52">📦</div>')+'</div>'+
@@ -16,7 +16,7 @@ function pSmart(i){var p=db.products[i];if(!p)return;var s=pStats()(p);
 function stockHtml(){
   /* مثل صفحة «🏭 المخزون» في التطبيق الحالي: قائمة بسيطة بالفعلي والمحجوز والمتاح */
   var rows=db.products.map(function(p){return {p:p,a:available(p.name),r:index().reserved[normTxt(p.name)]||0}});
-  return '<div class="card"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><p class="psub">المتاح = المخزون الفعلي − المحجوز.</p>'+
+  return '<div class="card"><div class="prow0"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><button class="btn" data-go="products" title="الأسعار والصور">📦 المنتجات</button></div><p class="psub">المتاح = المخزون الفعلي − المحجوز.</p>'+
     (rows.length?rows.map(function(x){var p=x.p;return '<div class="stk"><span>📦 <b>'+esc(p.name)+'</b><br><span class="muted">فعلي: '+num(p.stock)+' · 🔒 محجوز: '+x.r+' · 🟢 متاح: '+x.a+'</span></span>'+pimg(p)+'</div>'}).join(''):'<div class="empty">لا توجد منتجات.</div>')+'</div>';
 }
 function productSheet(i,prefillName){

@@ -30,13 +30,14 @@ function findOrder(id){for(var i=0;i<db.orders.length;i++)if(oid(db.orders[i])==
 function nextId(){var max=0;db.orders.forEach(function(o){var r=oid(o).replace(/^#/,'');if(/^\d+$/.test(r))max=Math.max(max,+r)});db.orderSeq=max+2;return '#'+String(max+1).padStart(4,'0')}
 
 /* تغيير الحالة مع ربط المخزون (نفس قواعد التطبيق الحالي: الخصم عند الشحن، والإرجاع عند الإلغاء) */
+var SHIP_NOSTOCK_OK=false; // تُفعَّل من نافذة الشحن بعد أن يختار التاجر الشحن دون خصم (بدل نافذة المتصفح)
 function setStatus(o,to,silent){
   var from=status(o);if(from===to)return true;
   if(to==='shipped'&&o.stockDeducted!==true){
     var sh=shortage(o);
     if(sh.length){
       var msg=sh.map(function(x){return x.missing?('• '+x.name+': غير مسجل في المنتجات'):('• '+x.name+': المطلوب '+x.need+' والمتوفر '+x.have)}).join('\n');
-      if(!confirm('لا يكفي المخزون لشحن هذا الطلب:\n'+msg+'\n\nهل تريد الشحن دون خصم من المخزون؟'))return false;
+      if(!SHIP_NOSTOCK_OK&&!confirm('لا يكفي المخزون لشحن هذا الطلب:\n'+msg+'\n\nهل تريد الشحن دون خصم من المخزون؟'))return false;
     }else{
       items(o).forEach(function(x){var p=product(iname(x));if(p)p.stock=Math.max(0,num(p.stock)-qty(x))});
       o.stockDeducted=true;o.stockDeductedAt=new Date().toISOString();

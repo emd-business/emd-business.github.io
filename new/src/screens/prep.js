@@ -92,12 +92,13 @@ function shipSheet(ids){
     (comp.length?'<div class="chips">'+comp.slice(0,6).map(function(c){return '<button type="button" class="chip" data-co="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+
     '<label class="f" for="sMe">📦 طريقة التوصيل</label><select class="in" id="sMe">'+['مندوب','مكتب','توصيل للمنزل','استلام من الفرع'].map(function(m){return '<option'+((o1.method||o1.deliveryMethod||'مندوب')===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select>'+
     (one?'<label class="f" for="sTr">🔢 رقم التتبع <small class="mute">(اختياري)</small></label><input class="in" id="sTr" value="'+esc(o1.tracking||'')+'">':'')+
-    '<div class="foot"><button class="btn green" type="submit">🚚 تأكيد الشحن</button><button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
+    shipShortBox(os)+'<div class="foot"><button class="btn green" type="submit">🚚 تأكيد الشحن</button><button class="btn" type="button" data-act="close">إلغاء</button></div></form>');
   d.addEventListener('click',function(e){var c=e.target.closest('[data-co]');if(c)$('sCo').value=c.dataset.co});
   d.querySelector('#shf').addEventListener('submit',function(e){e.preventDefault();
     var info={company:$('sCo').value,method:$('sMe').value,tracking:one?$('sTr').value:null},ok=0,err='';
     if(!String(info.company).trim()){toast('اكتب شركة التوصيل');return}
-    os.forEach(function(o){var r=shipOrder(o,info);if(r)err=r;else ok++});
+    var nsk=$('sNoStk');if(nsk&&!nsk.checked){toast('المخزون لا يكفي: اختر «اشحن دون خصم من المخزون» أو أضف الكمية أولًا');nsk.closest('.ship-short').classList.add('shake');return}
+    SHIP_NOSTOCK_OK=!!nsk;try{os.forEach(function(o){var r=shipOrder(o,info);if(r)err=r;else ok++})}finally{SHIP_NOSTOCK_OK=false}
     closeSheet(d);state.sel={};
     toast(ok?'🚚 تم شحن '+(ok===1?onum(os[0]):nOrders(ok))+(err?' · '+err:''):err);
     afterFlow();
@@ -137,3 +138,8 @@ function printHandover(company){
     '<table><tr><th>#</th><th>الطلب</th><th>العميل</th><th>الهاتف</th><th>المكان</th><th>القطع</th><th>التحصيل</th></tr>'+os.map(function(o,i){var n=0;items(o).forEach(function(x){n+=qty(x)});return '<tr><td>'+(i+1)+'</td><td>'+esc(onum(o))+'</td><td>'+esc(cname(o)||'—')+'</td><td>'+esc(cphone(o))+'</td><td>'+esc(cplace(o)||'—')+'</td><td>'+n+'</td><td>'+(remaining(o)?money(remaining(o)):'مدفوع')+'</td></tr>'}).join('')+'</table>'+
     '<div class="sign"><div>توقيع المستلم من '+esc(company)+'</div><div>توقيع المتجر</div></div>');
 }
+
+/* تنبيه نقص المخزون داخل نافذة الشحن بتصميم التطبيق (بدل نافذة المتصفح، مراجعة 2026-12-11) */
+function shipShortBox(os){var rows=[];os.forEach(function(o){if(o.stockDeducted===true)return;shortage(o).forEach(function(x){rows.push((os.length>1?esc(onum(o))+' · ':'')+esc(x.name)+': '+(x.missing?'غير مسجل في المنتجات':'المطلوب '+x.need+' والمتوفر '+x.have))})});
+  if(!rows.length)return '';
+  return '<div class="ship-short"><b>⚠️ المخزون لا يكفي لهذا الشحن</b><ul>'+rows.slice(0,12).map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul><label><input type="checkbox" id="sNoStk"> اشحن دون خصم من المخزون</label></div>'}

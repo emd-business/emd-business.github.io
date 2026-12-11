@@ -40,7 +40,7 @@ python3 tools/library.py          # تحديث هذا الملف
 1. اسحب آخر index.html حي إلى `/home/user/emd-business.github.io/`.
 2. شغّل كل `tools/port-*.py`: ما تغيّر في الكتل المنقولة يدخل تلقائيًّا. إن فشل `rep()` (AssertionError) فقد تغيّر نص في الحي: حدّث الاستبدال.
 3. الكتلة الجديدة كليًّا: إن كانت مستقلة (نافذة) اصنع لها `tools/port-<اسم>.py` على نمط port-rate.py / port-bulk.py، وأضف زر الدخول في الشاشة المناسبة وفي `app/events.js`. وإن كانت تعديلًا على شيء مبني في النواة فانقلها يدويًّا إلى الملف المناسب في lib/ أو screens/.
-4. `sh test-all.sh` (يشغّل tools/fusha.py أولًا: يحوّل العبارات العامية المنقولة إلى الفصحى، ويتوقف إن تغيّرت عبارة في الحي) ثم فحص الشاشات، ثم ارفع إلى new/ فقط.
+4. `sh test-all.sh` (يشغّل tools/fusha.py ثم ux.py أولًا: يحوّل العبارات العامية المنقولة إلى الفصحى، ويتوقف إن تغيّرت عبارة في الحي) ثم فحص الشاشات، ثم ارفع إلى new/ فقط.
 5. حدّث جدول «ما نُقل من الحي» أدناه في tools/library.py.
 
 ## ما نُقل من التطبيق الحي (حتى V298)
@@ -83,7 +83,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 النوافذ السفلية openSheet/closeSheet، التنبيه toast، تحميل الوحدات loadScript.
 
 **الدوال (4):** `toast`، `openSheet`، `closeSheetIfMenu`، `closeSheet`
-### `lib/orders.js` — 69 سطر
+### `lib/orders.js` — 70 سطر
 الطلب: الحالات ST، الرقم onum، العميل cname/cphone، المنتجات items، السجل history.
 
 **الدوال (18):** `by`، `status`، `oid`، `items`، `qty`، `iname`، `cname`، `cphone`، `cplace`، `odate`، `firstPos`، `prefix`، `idsFmt`، `onum`، `findOrder`، `nextId`، `setStatus`، `upsertCustomer`
@@ -195,10 +195,10 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 تخصيص الرئيسية.
 
 **الدوال (6):** `hcJson`، `hcMerge`، `hcOrder`، `hcHidden`، `hcPri`، `hcSections`
-### `screens/home-orders.js` — 143 سطر
+### `screens/home-orders.js` — 148 سطر
 الرئيسية وصفحة الطلبات: البحث (الرقم المطابق أولًا + تلميح الأرشيف V288)، ووضع التحديد وشريطه (V36/V298).
 
-**الدوال (21):** `hay`، `render`، `homeHtml`، `filtered`، `qNum`، `idNum`، `archHint`، `ibTime`، `ibDay`، `ibTodo`، `cardHtml`، `ordersHtml`، `selBar`، `selRefresh`، `bulkActsSheet`، `exportSel`، `refreshList`، `heroSrc`، `heroImg`، `homeImgSheet`، `homeImgPicked`
+**الدوال (23):** `hay`، `render`، `homeHtml`، `filtered`، `qNum`، `idNum`، `archHint`، `ibTime`، `ibDay`، `ibTodo`، `cardHtml`، `ordersHtml`، `selBar`، `selRefresh`، `bulkActsSheet`، `exportSel`، `refreshList`، `heroSrc`، `heroImg`، `homeImgSheet`، `homeImgPicked`، `stHint`، `stHelp`
 ### `screens/order-form.js` — 146 سطر
 نموذج الطلب الجديد/التعديل newOrder وحفظه.
 
@@ -211,14 +211,14 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 الذكاء الاصطناعي: القراءة الذكية aiRead (V254–V277: إعادة المحاولة، الاحتمالات، السلسلة، طلب الانتظار، الملاحظات) و«🤖 اسأل EMD».
 
 **الدوال (23):** `aiErr`، `aiCall`، `aiN`، `aiRx`، `aiPhones`، `aiProdNames`، `aiProdWords`، `aiMask`، `aiTok`، `aiAmbOf`، `aiSay`، `aiSerPick`، `aiNoteOk`، `aiImportBar`، `aiRead`، `aiUndo`، `aiNames`، `aiHide`، `aiCtx`، `askSheet`، `aiBubble`، `aiPaint`، `askGo`
-### `screens/sheets.js` — 29 سطر
+### `screens/sheets.js` — 32 سطر
 النوافذ العامة: «كل الصفحات» moreSheet، التنبيهات، قائمة البطاقة.
 
 **الدوال (3):** `cardMore`، `moreSheet`، `alertsSheet`
-### `screens/prep.js` — 139 سطر
+### `screens/prep.js` — 145 سطر
 «ماذا أجهز الآن؟»: التجهيز والشحن والاستلام.
 
-**الدوال (15):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`
+**الدوال (16):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`، `shipShortBox`
 ### `screens/closing.js` — 57 سطر
 تقفيلة اليوم.
 
@@ -243,15 +243,15 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 صفحة العملاء وزر «📣 رسالة جماعية».
 
 **الدوال (4):** `customersHtml`، `customerProfile`، `customerEdit`، `customersManage`
-### `screens/settings.js` — 88 سطر
+### `screens/settings.js` — 95 سطر
 الإعدادات وبيانات التجربة وأقسامها (ومنها «🧾 تصميم الفاتورة»).
 
-**الدوال (13):** `invpOn`، `setItem`، `setEntry`، `setBody`، `setClose`، `setPaint`، `settingsSheet`، `setRunItem`، `setGroup`، `srcLabel`، `recopy`، `banner`، `demo`
-### `app/events.js` — 131 سطر
+**الدوال (14):** `invpOn`، `setItem`، `setEntry`، `setBody`، `setClose`، `setPaint`، `settingsSheet`، `setRunItem`، `setGroup`، `srcLabel`، `recopy`، `banner`، `demo`، `setFind`
+### `app/events.js` — 132 سطر
 مستمع نقرات واحد للصفحة كلها: كل data-act هنا.
 
 **الدوال (1):** `ck`
-### `app/boot.js` — 29 سطر
+### `app/boot.js` — 30 سطر
 التشغيل: التحميل الأول، المؤقتات (التتبع، الموافقة، التنبيهات، الأرشيف).
 
 **الدوال (4):** `welcome`، `boot`، `firstRun`، `startEmpty`
@@ -268,7 +268,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 | `lazy/icons.js` | 20 KB | مُولَّد بـ tools/port-icons.py من V412 — لا تعدّل هنا |
 | `lazy/invoice.js` | 84 KB | مُولَّد بـ tools/port-invoice.py من V273 وV286 وV287 — لا تعدّل هنا |
 | `lazy/label.js` | 90 KB | مُولَّد بـ tools/port-label.py من V418 وV422 وV423 وV424 وV137 وV138 وV143 وV155 — لا تعدّل هنا |
-| `lazy/lang.js` | 260 KB | مُولَّد بـ tools/port-lang.py من V98 وV412 وV413 وV141 — لا تعدّل هنا |
+| `lazy/lang.js` | 261 KB | مُولَّد بـ tools/port-lang.py من V98 وV412 وV413 وV141 — لا تعدّل هنا |
 | `lazy/lock.js` | 18 KB | مُولَّد بـ tools/port-lock.py من V73 وV74 وV80 — لا تعدّل هنا |
 | `lazy/look.js` | 41 KB | مُولَّد بـ tools/port-look.py من V89 وV409 — لا تعدّل هنا |
 | `lazy/modes.js` | 34 KB | مُولَّد بـ tools/port-modes.py من V416 وV417 — لا تعدّل هنا |
@@ -307,6 +307,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 - `tools/port-support.py`: يبني src/lazy/support.js من «مركز المساعدة والدعم» V101 في التطبيق الحالي، عبر window.EMDSupH
 - `tools/port-wactl.py`: يبني src/lazy/wactl.js: «💬 التحكم برسائل واتساب» من التطبيق الحالي — V190 (الرسائل الافتراضية) + V192 (النافذة) + V193 (تفعيل كل رسالة).
 - `tools/publish.py`: !/usr/bin/env python3
+- `tools/ux.py`: تحسينات «ما يُتوِّه المستخدم» (مراجعة 2026-12-11) على الوحدات المنقولة lazy/*.js — يُشغَّل من test-all.sh بعد fusha.py.
 
 ---
-المجموع: 47 ملفًا أساسيًّا، 527 دالة، 23 وحدة عند الطلب.
+المجموع: 47 ملفًا أساسيًّا، 531 دالة، 23 وحدة عند الطلب.

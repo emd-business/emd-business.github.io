@@ -1,6 +1,6 @@
 /* رأس الصفحة كما في التطبيق الحالي (V410): ظاهر دائمًا «⚙️ الإعدادات» و«🔄» و«☰ المزيد»،
    و«☰ المزيد» يُظهر بقية الأزرار في الرأس نفسه: الحساب، English، مساعدة، الموظفين، استيراد طلب، تسجيل خروج، التحكم برسائل واتساب */
-function headToggle(){var on=document.body.classList.toggle('hopen');var s=document.querySelector('#hMore span');if(s)s.textContent=on?'إخفاء':'المزيد'}
+function headToggle(){var on=document.body.classList.toggle('hopen');var s=document.querySelector('#hMore span');if(s)s.textContent=on?'إخفاء':'حسابي'}
 function headPaint(){
   var lg=$('langChip');if(lg)lg.textContent=langGet()==='en'?'🌐 عربي':'🌐 English';
   var lo=$('logoutChip');if(lo)lo.classList.remove('hide');

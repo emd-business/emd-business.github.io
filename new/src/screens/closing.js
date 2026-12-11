@@ -30,7 +30,7 @@ function closingText(r){
 }
 function closingSheet(){
   var C=closeCfg(),today=dkey(new Date()),r=closingReport(today),txt=closingText(r),done=closings().filter(function(x){return x.dk===today})[0];
-  var d=openSheet('<div class="sh"><div><h3>📊 تقفيلة اليوم</h3><small>ملخص يومك، وترسله للمدير بضغطة.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+  var d=openSheet('<div class="sh"><div><h3>📊 تقفيلة اليوم</h3><small>ملخص اليوم فقط، ترسله للمدير بضغطة. للأرباح والمصاريف لأي فترة افتح «💰 المالية».</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<div class="kpis"><div class="kpi"><b>'+r.newO+'</b><span>طلبات اليوم</span></div><div class="kpi"><b>'+money(r.sales)+'</b><span>مبيعات اليوم</span></div><div class="kpi"><b>'+money(r.paidToday)+'</b><span>المحصّل اليوم</span></div><div class="kpi"><b>'+money(r.due)+'</b><span>غير المحصّل</span></div></div>'+
     '<pre class="cltxt">'+esc(txt)+'</pre>'+
     (done?'<div class="okbar">✅ تم تقفيل اليوم — '+new Date(done.at).toLocaleTimeString('ar-OM',{hour:'2-digit',minute:'2-digit'})+'</div>':'')+
