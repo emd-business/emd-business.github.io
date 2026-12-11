@@ -107,6 +107,27 @@ var EMDH=window.EMDH;
 var st=document.createElement('style');st.id='emdStoreCss';st.textContent='''+json.dumps(css,ensure_ascii=False)+''';document.head.appendChild(st);
 '''
 body='\n'.join(mods)
+
+# صفحات التصاميم: 8 أقسام بدل 3 (طلب عماد 2026-12-11 «قسمهم صفحات لكل قسم»)
+SECS=['☕ قهوة ومخابز','🍰 حلويات','🍔 مطاعم وأكل','🌿 عطور وبخور','👗 أزياء وخياطة','💄 تجميل وعناية','🎁 هدايا ومناسبات','🖨 طباعة وخدمات']
+SEC={1:'awning bottlerack chalet dough enso homecorner infusion majlis marble mihmas oven rainy slowbrew arch calm',
+2:'bake bite candy cbox cookie3d crumble cutout engrave fort gazette globe hive hotel jelly lab mosaic orbit patisserie plan ripen souq tale tiers tray wish moon story factory',
+3:'camp combo cornfield crew dawn deli dukkan falaj fishboat foodcart foodvan fries gearworks grandma grill harbor heat iftar jukebox popcorn rest scale scrubjar spicesouk stack truck vending wonderworks',
+4:'apothecary blend coil dune ember excavate frankincense hafah incenseroute jars jasmine luban mabkhara majlis2 moonphase mortar oud oudlog prism pyramid ripple roseterrace royal smartburner smoke vitrine champ',
+5:'loom bauhaus bolts bout boutique bridal buttons cloak crossstitch cuttable dressform dunes filigree fitting generations khareef khatt lattice mandoos midnight paperchain paperdoll pattern peacock pearl pincushion qamariya rack rail redcarpet runway sewing silk sizecard spools tailorstreet vogue wardrobe zari',
+6:'aloe backstage beforeafter foam hair hammam herbarium kohl lipstick nightlamp palette ringlight salon scissors serum skinlayers stones henna',
+7:'airship arcade balloon bloom comic conserv constell curtain epic firework fireflies ballroom invite letter memories moongarden musicbox oilfest origami palace passport photobooth post premiere series shopfront silent skylantern train umbrella unbox vase wrap capsule',
+8:'artboard battery cmyk copier crt daybreak elevator fold giveaway herbar ig ink laser lens pcb photo print3d scope smarthome stamp sticker teardown typeset velvet washer almanac'}
+PGN={k:i for i,v in SEC.items() for k in v.split()}
+assert len(PGN)==sum(len(v.split()) for v in SEC.values()),'مكرر'
+m=re.search(r'PG=(\{[^}]*\})',body);old=json.loads(m.group(1))
+miss=set(old)-set(PGN);assert not miss,miss
+body=body[:m.start(1)]+json.dumps(PGN,separators=(',',':'))+body[m.end(1):]
+o="N=['الطعام والحلويات','الأزياء والجمال والعطور','الهدايا والخدمات']";assert body.count(o)==1;body=body.replace(o,'N='+json.dumps(SECS,ensure_ascii=False))
+for a,b in [("p=isLx?(PG[k]||3):3","p=isLx?(PG[k]||8):8"),("var c=[0,0,0,0];","var c=[0].concat(N.map(function(){return 0}));")]:
+    assert body.count(a)==1,a;body=body.replace(a,b)
+o=".e208p{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;";assert head.count(o)==1
+head=head.replace(o,".e208p{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;")
 # مفاتيح الجهاز الجانبية: في التجربة تُكتب بأسماء منفصلة
 for k in ['emd225_rc','emd415_rej','emd_v72_customer_events','emd173_quick','emd249_whohint','emd246_dz']:
     body=body.replace("localStorage.getItem('"+k+"'","localStorage.getItem(EMDH.lk('"+k+"')").replace("localStorage.setItem('"+k+"'","localStorage.setItem(EMDH.lk('"+k+"')")
