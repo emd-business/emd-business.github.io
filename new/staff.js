@@ -120,9 +120,9 @@ function onOv(e){if(e.target===ov)return closeOv();var b=e.target.closest('[data
   if(k==='add'){editId=null;view='emp';return render()}
   if(k==='edit'){editId=b.dataset.id;view='emp';return render()}
   if(k==='preset'){var ps=PRESETS[+b.dataset.i][1];[].slice.call(ov.querySelectorAll('[data-perm]')).forEach(function(x){x.checked=ps.indexOf(x.dataset.perm)>=0});return}
-  if(k==='setowner'||k==='chowner'){if(k==='chowner'){chOwner=true;return render()}var p=String(($('emd108OP')||{}).value||'').replace(/\D/g,'');if(p.length!==4){toast('الرمز لازم ٤ أرقام');return}var sl=salt();hash(p,sl).then(function(h){var c2=cfg();c2.owner={pin:h,salt:sl};wr(SK,c2);chOwner=false;render();toast('✅ انحفظ رمز المدير')});return}
+  if(k==='setowner'||k==='chowner'){if(k==='chowner'){chOwner=true;return render()}var p=String(($('emd108OP')||{}).value||'').replace(/\D/g,'');if(p.length!==4){toast('يجب أن يتكون الرمز من ٤ أرقام');return}var sl=salt();hash(p,sl).then(function(h){var c2=cfg();c2.owner={pin:h,salt:sl};wr(SK,c2);chOwner=false;render();toast('✅ انحفظ رمز المدير')});return}
   if(k==='saveemp'){var n=String(($('emd108N')||{}).value||'').trim(),p2=String(($('emd108P')||{}).value||'').replace(/\D/g,'');if(!n){msg('اكتب اسم الموظف');return}
-    var s=editId?c.staff.find(function(x){return x.id===editId}):null;if(!s&&p2.length!==4){msg('الرمز السري لازم ٤ أرقام');return}if(p2&&p2.length!==4){msg('الرمز السري لازم ٤ أرقام');return}
+    var s=editId?c.staff.find(function(x){return x.id===editId}):null;if(!s&&p2.length!==4){msg('يجب أن يتكون الرمز السري من ٤ أرقام');return}if(p2&&p2.length!==4){msg('يجب أن يتكون الرمز السري من ٤ أرقام');return}
     var perms=[].slice.call(ov.querySelectorAll('[data-perm]:checked')).map(function(x){return x.dataset.perm}),off=$('emd108Off');
     var done=function(h,sl){var c3=cfg();var t=editId?c3.staff.find(function(x){return x.id===editId}):null;if(!t){t={id:'st_'+Date.now().toString(36),createdAt:new Date().toISOString()};c3.staff.push(t)}t.name=n;t.perms=perms;t.active=!(off&&off.checked);if(h){t.pin=h;t.salt=sl}setCfg(c3);audit(editId?'تعديل موظف':'إضافة موظف',n);editId=null;view='staff';render();toast('✅ انحفظ')};
     if(p2){var sl2=salt();hash(p2,sl2).then(function(h){done(h,sl2)})}else done(null);return}
@@ -265,7 +265,7 @@ function recover(){
     if(f.until&&Date.now()<f.until){er.textContent='🚫 محاولات كثيرة. حاول بعد '+Math.ceil((f.until-Date.now())/60000)+' دقيقة.';return}
     var code=norm($('emd119C').value),np=$('emd119P').value.replace(/\D/g,'');
     if(code.length<12){er.textContent='اكتب الرمز كاملًا (١٢ حرفًا).';return}
-    if(np.length!==4){er.textContent='الرمز الجديد لازم يكون ٤ أرقام.';return}
+    if(np.length!==4){er.textContent='يجب أن يتكون الرمز الجديد من ٤ أرقام.';return}
     var c2=rd();
     hash(code,c2.owner.rec.salt).then(function(h){
       if(h!==c2.owner.rec.h){var n=(f.n||0)+1,o={n:n};if(n>=5){o={n:0,until:Date.now()+5*60000};er.textContent='🚫 ٥ محاولات غلط. انتظر ٥ دقائق.'}else er.textContent='❌ رمز الاسترجاع غير صحيح ('+(5-n)+' محاولات متبقية)';try{PLS.setItem(FK,JSON.stringify(o))}catch(e){}return}

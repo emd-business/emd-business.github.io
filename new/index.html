@@ -957,7 +957,7 @@ function archRefresh(){archLast=Date.now();return archAll().then(function(a){var
 function archTick(){if(!document.hidden&&Date.now()-archLast>6e4)archRefresh()}
 /* نافذة «🗄️ أرشيف الطلبات» (V67) تُحمَّل عند الطلب من lazy/archive.js (tools/port-archive.py) */
 var ARCH_P=null;
-function archLoad(){if(!ARCH_P){window.EMDPosH=window.EMDPosH||posHelpers();ARCH_P=loadScript('archive.js?v=8f46ac5b').catch(function(e){ARCH_P=null;throw e})}return ARCH_P}
+function archLoad(){if(!ARCH_P){window.EMDPosH=window.EMDPosH||posHelpers();ARCH_P=loadScript('archive.js?v=6ae65d5b').catch(function(e){ARCH_P=null;throw e})}return ARCH_P}
 function archWin(q){archLoad().then(function(){EMDArchiveV67.open(q==null?undefined:q)},function(){toast('تعذّر فتح الأرشيف. تحقّق من الاتصال.')})}
 /* الأرشفة التلقائية مثل التطبيق الحالي: بعد 9 ثوانٍ من الفتح ثم كل 6 ساعات (لا تعمل في التجربة) */
 function archAutoRun(){if(!cloudCanWrite())return;archLoad().then(function(){return EMDArchiveV67.reconcile().then(function(){return EMDArchiveV67.archiveNow(false)})}).then(function(n){if(n){toast('🗄️ نُقل '+n+' طلب مستلم إلى الأرشيف');dirty();render();archRefresh()}}).catch(function(e){console.warn('archive',e)})}
@@ -1317,7 +1317,7 @@ function supHelpers(){return {api:function(){return {url:CL_URL,key:CL_KEY,versi
   session:function(){try{return cSession()}catch(e){return null}},db:function(){return db||{}},sizeKb:function(){try{return Math.round(JSON.stringify(db).length/1024)}catch(e){return 0}},
   canWrite:cloudCanWrite,push:function(){return cloudCanWrite()?cloudPush():Promise.resolve()},after:function(){dirty();save();render()},lk:function(k){return CLOUD_SANDBOX?'emd_rb_'+k.replace(/^emd_/,''):k}}}
 function supLoad(){if(window.EMD101)return Promise.resolve(window.EMD101);if(supLoading)return supLoading;window.EMDSupH=supHelpers();
-  supLoading=loadScript('support.js?v=6d39ca81').then(function(){if(!window.EMD101)throw new Error('support');return window.EMD101},function(e){supLoading=null;throw e});return supLoading}
+  supLoading=loadScript('support.js?v=c569b967').then(function(){if(!window.EMD101)throw new Error('support');return window.EMD101},function(e){supLoading=null;throw e});return supLoading}
 function supportOpen(){supLoad().then(function(X){X.open('home')},function(){toast('تعذّر فتح المساعدة. تحقّق من الاتصال.')})}
 /* الردود الجديدة: فحص كل 30 دقيقة لمن سجّل الدخول، وأول فحص بعد 6 ثوانٍ من الفتح */
 /* وتعديلات الدعم المعلّقة (V222): كل 10 دقائق */
@@ -1361,7 +1361,7 @@ function posHelpers(){return {db:function(){return db},ls:POS_LS,openOrder:funct
     alias:{EMDProductImageV81:{pick:function(cb){v81Pick(cb)}},save:function(){dirty();saveNow()},render:function(){dirty();render()},renderProducts:function(){dirty();if(state.view==='products')render()},toast:toast,EMDBusinessProfileV333:{get:function(){return dsHelpers().profile()}},EMDLookV89:{accentHex:dsLook,logoImg:function(){return dsLogo&&dsLogo.complete&&dsLogo.naturalWidth?dsLogo:null}},EMDMoneyV75:{total:function(o){return total(o)},paid:function(o){return paid(o)},remaining:function(o){return remaining(o)},payState:function(o){return payState(o)},invoice:function(id){openInvoice(id)}},EMDStaffV108:{who:function(){return {id:'owner',name:dsMgr(),owner:true}},can:function(){return true}},EMDCloudV93:{api:{uid:function(){return cUid()},token:function(){return cToken()}}},EMDPrefixV129:{fmt:function(s){return idsFmt(String(s))}}},nat:function(f){try{return /\{\s*\[native code\]\s*\}$/.test(Function.prototype.toString.call(f))}catch(e){return false}}}}
 function directLoad(){if(window.EMDDirectV113)return Promise.resolve(window.EMDDirectV113);if(dsLoading)return dsLoading;window.EMDDirH=dsHelpers();
   var w=dsWant();dsVariant=w;
-  dsLoading=(w==='live'?loadScript('direct.js?v=b3d6006e'):loadScript('direct453.js?v=2fd271df').then(function(){return loadScript('qrcode.js?v=ef5a7a1f').catch(function(){})}).then(function(){window.EMDPosH=posHelpers();return loadScript('pos.js?v=831fc6c9')}).then(function(){return lbLoad().catch(function(){})/* طباعة البلوتوث (V422) لنقطة البيع */}).then(function(){if(w==='co')return loadScript('company.js?v=b9a61832')})).then(function(){if(!window.EMDDirectV113)throw new Error('direct');return window.EMDDirectV113},function(e){dsLoading=null;throw e});return dsLoading}
+  dsLoading=(w==='live'?loadScript('direct.js?v=747c3fb1'):loadScript('direct453.js?v=2fd271df').then(function(){return loadScript('qrcode.js?v=ef5a7a1f').catch(function(){})}).then(function(){window.EMDPosH=posHelpers();return loadScript('pos.js?v=831fc6c9')}).then(function(){return lbLoad().catch(function(){})/* طباعة البلوتوث (V422) لنقطة البيع */}).then(function(){if(w==='co')return loadScript('company.js?v=b9a61832')})).then(function(){if(!window.EMDDirectV113)throw new Error('direct');return window.EMDDirectV113},function(e){dsLoading=null;throw e});return dsLoading}
 function directOpen(tab,id){directLoad().then(function(X){X.open(tab||'new',id)},function(){toast('تعذّر فتح البيع المباشر. تحقّق من الاتصال.')})}
 
 /* ===== lib/finance.js ===== */
@@ -1549,7 +1549,7 @@ function setHelpers(){var h=posHelpers(),L=h.ls;
     get length(){try{return LS.length}catch(e){return 0}},key:function(i){try{return LS.key(i)}catch(e){return null}}};
   h.alias.EMDArchiveV67={exportAll:function(){return archAll()}};return h}
 function setLoad(){if(window.EMDBusinessProfileV333&&window.EMDOrderTemplatesV121)return Promise.resolve();if(SET_P)return SET_P;window.EMDSetH=window.EMDSetH||setHelpers();
-  SET_P=loadScript('settings.js?v=3b5d4076').catch(function(e){SET_P=null;throw e});return SET_P}
+  SET_P=loadScript('settings.js?v=bcf9e8ec').catch(function(e){SET_P=null;throw e});return SET_P}
 function setRun(fn){setLoad().then(fn,function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}
 /* المدير = كل الصلاحيات (حتى يُنقل نظام الموظفين) */
 function stOwner(){try{var w=window.EMDStaffV108&&EMDStaffV108.who();return !window.EMDStaffV108||!!(w&&w.owner)}catch(e){return true}}
@@ -1567,7 +1567,7 @@ function pwaInstall(){
 var ST_P=null;
 function stCfgOn(){try{var c=JSON.parse(POS_LS.getItem('emd_v108_staff')||'null');return !!(c&&c.enabled)}catch(e){return false}}
 function stLoad(){if(window.EMDStaffV108)return Promise.resolve(window.EMDStaffV108);if(ST_P)return ST_P;window.EMDPosH=window.EMDPosH||posHelpers();
-  ST_P=loadScript('staff.js?v=60b2df8b').then(function(){return window.EMDStaffV108},function(e){ST_P=null;throw e});return ST_P}
+  ST_P=loadScript('staff.js?v=7a9cd414').then(function(){return window.EMDStaffV108},function(e){ST_P=null;throw e});return ST_P}
 function stCan(p){try{return !window.EMDStaffV108||!EMDStaffV108.on()||EMDStaffV108.can(p)}catch(e){return true}}
 function stDeny(p){if(stCan(p))return false;toast('🔒 ليست لديك صلاحية لهذا الإجراء.');return true}
 function stWho(){try{var w=window.EMDStaffV108&&EMDStaffV108.on()&&EMDStaffV108.who();return w?{id:w.id,name:w.name}:null}catch(e){return null}}
@@ -1609,7 +1609,7 @@ function lookFancy(v){return String(v.accent||'').toLowerCase()!=='#18202a'||v.m
 function lookBody(v){var b=document.body,z={s:.92,m:1,l:1.1,xl:1.2}[v.size]||1;b.style.zoom=z===1?'':String(z);b.classList.toggle('emd335-compact',v.density==='compact')}
 var LOOK_P=null;
 function lookLoad(){if(window.__lookSweep)return Promise.resolve();if(LOOK_P)return LOOK_P;window.EMDPosH=window.EMDPosH||posHelpers();
-  LOOK_P=loadScript('look.js?v=a88d4210').catch(function(e){LOOK_P=null;throw e});return LOOK_P}
+  LOOK_P=loadScript('look.js?v=f0812ef1').catch(function(e){LOOK_P=null;throw e});return LOOK_P}
 function lookBoot(){lookMigrate();var v=lookGet();lookBody(v);if(lookFancy(v))lookLoad().catch(function(){})}
 function lookOpen(){lookLoad().then(function(){EMDLookV89.open()},function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}
 function lookSweep(){try{if(window.__lookSweep)__lookSweep()}catch(e){}}
@@ -1633,7 +1633,7 @@ function langToggle(){langSet(langGet()==='en'?'ar':'en')}
 function langDesc(){return langGet()==='en'?'الحالية: English. اضغط للتبديل إلى العربية.':'الحالية: العربية. اضغط للتبديل إلى English.'}
 window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};
 function langBoot(){if(langGet()!=='en')return;window.EMDLangV98.lang=function(){return 'en'};window.EMDPosH=window.EMDPosH||posHelpers();
-  loadScript('lang.js?v=d623408b').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
+  loadScript('lang.js?v=d33305e1').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
 /* زر «🌐 English» أعلى معالج الإعداد (كما في التطبيق الحالي) */
 function langWiz(){var h=document.querySelector('#emd92Ov .emd92-hero');if(!h||h.parentNode.querySelector('.emd98-wiz'))return;var en=langGet()==='en';
   var b=document.createElement('button');b.type='button';b.className='emd98-lang emd98-wiz emd-no-i18n';b.style.cssText='display:block;margin:0 auto 10px';

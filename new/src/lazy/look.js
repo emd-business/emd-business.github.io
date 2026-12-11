@@ -169,7 +169,7 @@ function body(){
    '<div style="font-size:13px;font-weight:700;margin:2px 0 6px">🖼️ صورة بجانب التحية</div>'+seg('homeImg',[['custom','صورة من اختيارك'],['logo','شعار المتجر'],['none','بدون']],draft.homeImg||'custom')+
    ((draft.homeImg||'custom')==='custom'?'<div class="emd90-row">'+(lsGet(HOMEIMG)?'<img src="'+esc(lsGet(HOMEIMG))+'" alt=""><button type="button" data-k="homeimg">🔄 تغيير الصورة</button><button type="button" class="red" data-k="delhome">🗑️ حذف</button>':'<button type="button" data-k="homeimg">📷 اختيار صورة</button>')+'</div>':'')+
    (homeSrc(draft)?'<div style="font-size:13px;font-weight:700;margin:12px 0 6px">🖼️ إطار الصورة</div>'+seg('frame',[['none','بدون'],['circle','⭕ دائري'],['white','⬜ أبيض'],['grad','🌈 ملوّن']],draft.frame||'none'):'')+
-   ((draft.homeImg==='logo'&&!logo())?'<div style="font-size:11.5px;color:#b45309;margin-top:6px">ما فيه شعار محفوظ — أضفه من «هوية متجرك» فوق.</div>':'')+
+   ((draft.homeImg==='logo'&&!logo())?'<div style="font-size:11.5px;color:#b45309;margin-top:6px">لا يوجد شعار محفوظ — أضفه من «هوية متجرك» في الأعلى.</div>':'')+
    '<label class="emd89-tg">إظهار الساعة<input type="checkbox" data-t="clock" '+(draft.clock!==false?'checked':'')+'></label>'+
    '<label class="emd89-tg">إظهار التاريخ الهجري<input type="checkbox" data-t="hijri" '+(draft.hijri!==false?'checked':'')+'></label></div>'+
   '<div class="emd89-foot"><button type="button" class="emd89-ok" data-k="x">✓ تم</button><button type="button" class="emd89-rst" data-k="rst">↩️ الافتراضي</button></div><div class="emd89-saved" id="emd89Saved"></div>';

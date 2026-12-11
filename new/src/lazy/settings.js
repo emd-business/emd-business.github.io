@@ -159,7 +159,7 @@ function toast(t){var e=document.createElement('div');e.className='emd103-toast'
 function open(){close();C=cfg();var m=document.createElement('div');m.id='emd121Modal';document.body.appendChild(m);
   m.innerHTML='<div class="box"><h3>📝 رسائل طلب جاهزة لعملائك</h3><p>اختر الشكل، عدّل ما تريد، ثم انسخه أو أرسله لعميلك. يملأ العميل بياناته ويعيده إليك، والتطبيق يقرأه تلقائيًا في «استيراد طلب».</p><div class="st" id="emd121St"></div>'
    +'<textarea id="emd121Tx" aria-label="نص الرسالة"></textarea>'
-   +'<div class="op"><b style="font-size:14px">⚙️ خيارات</b><input type="text" id="emd121Gr" placeholder="رسالة الترحيب (اتركها فاضية للافتراضية)"><input type="text" id="emd121Dl" placeholder="خيارات التوصيل: مكتب أو مندوب…"><label class="c"><input type="checkbox" id="emd121Cat"> إضافة قائمة منتجاتي</label><label class="c"><input type="checkbox" id="emd121Pr"> إظهار الأسعار في القائمة</label><input type="text" id="emd121PN" inputmode="tel" placeholder="رقم التحويل (اختياري)"><input type="text" id="emd121PM" placeholder="باسم (اسم المستفيد، اختياري)"><input type="text" id="emd121Cl" placeholder="جملة الختام"></div>'
+   +'<div class="op"><b style="font-size:14px">⚙️ خيارات</b><input type="text" id="emd121Gr" placeholder="رسالة الترحيب (اتركها فارغة لاستخدام الرسالة الافتراضية)"><input type="text" id="emd121Dl" placeholder="خيارات التوصيل: مكتب أو مندوب…"><label class="c"><input type="checkbox" id="emd121Cat"> إضافة قائمة منتجاتي</label><label class="c"><input type="checkbox" id="emd121Pr"> إظهار الأسعار في القائمة</label><input type="text" id="emd121PN" inputmode="tel" placeholder="رقم التحويل (اختياري)"><input type="text" id="emd121PM" placeholder="باسم (اسم المستفيد، اختياري)"><input type="text" id="emd121Cl" placeholder="جملة الختام"></div>'
    +'<div class="acts"><button class="g" data-a="copy">📋 نسخ الرسالة</button><button class="w" data-a="wa">💬 إرسال واتساب</button><button class="l" data-a="reset">↩︎ إعادة توليد</button><button class="l" data-a="x">إغلاق</button></div></div>';
   var tx=document.getElementById('emd121Tx');
   function sync(){document.getElementById('emd121St').innerHTML=STYLES.map(function(s){return '<button data-a="st" data-v="'+s[0]+'" class="'+(C.style===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('');tx.value=gen(C)}
@@ -796,7 +796,7 @@ function state(){
 function dots(){var h='';for(var i=0;i<5;i++)h+='<i class="'+(i===step?'on':i<step?'done':'')+'"></i>';return '<div class="emd92-dots">'+h+'</div>'}
 function view(){
   if(step===0)return dots()+'<div class="emd92-hero">👋</div><h3 style="text-align:center">أهلًا بك في EMD Business</h3><p class="emd92-sub" style="text-align:center">نجهّز متجرك في دقيقتين، وبعدها تبدأ تستقبل طلباتك بسهولة.</p>'+
-    '<ul class="emd92-why"><li>🤖 الصق رسالة العميل من واتساب، والتطبيق يطلّع الاسم والرقم والمنتجات لحاله</li><li>🚚 تتبّع الشحنات وأرسل للعميل رابط التتبع برسالة جاهزة</li><li>💰 اعرف مبيعاتك وأرباحك والمبالغ اللي ما تحصّلت</li></ul>'+
+    '<ul class="emd92-why"><li>🤖 الصق رسالة العميل من واتساب، والتطبيق يطلّع الاسم والرقم والمنتجات لحاله</li><li>🚚 تتبّع الشحنات وأرسل للعميل رابط التتبع برسالة جاهزة</li><li>💰 اعرف مبيعاتك وأرباحك والمبالغ التي لم تُحصَّل</li></ul>'+
     '<div class="emd92-act"><button class="emd92-go" data-k="next">🚀 ابدأ الإعداد</button><button class="emd92-gh" data-k="login">☁️ عندي حساب، سجّل دخول</button><button class="emd92-gh" data-k="restore">📂 عندي ملف نسخة احتياطية</button><button class="emd92-link" data-k="skip">تخطي، بجهّز لاحقًا</button></div>';
   if(step===1){var lg=lsGet(LOGO)||'';
     return dots()+'<h3>🏪 متجرك</h3><p class="emd92-sub">يظهر اسم متجرك وشعارك في التطبيق والفواتير ورسائل واتساب للعملاء.</p>'+
@@ -804,20 +804,20 @@ function view(){
     '<div class="emd92-f"><label>اسم المتجر<input id="emd92Store" value="'+esc(S.store)+'" placeholder="مثال: مكتبة النور" maxlength="40"></label>'+
     '<label>اسمك (للتحية)<input id="emd92Owner" value="'+esc(S.owner)+'" placeholder="مثال: أحمد" maxlength="20"></label></div></div>'+
     '<div class="emd92-f"><label>رقم واتساب المتجر<input id="emd92Wa" value="'+esc(S.wa)+'" inputmode="tel" placeholder="مثال: 99999999" maxlength="16"></label></div>'+
-    '<div class="emd92-tip">كل شي هنا تقدر تغيّره بعدين من الإعدادات ← المظهر والهوية.</div>'+nav();}
-  if(step===2)return dots()+'<h3>📦 منتجاتك</h3><p class="emd92-sub">اكتب المنتجات اللي تبيعها. التطبيق بيتعرّف عليها في رسائل واتساب، ويحسب السعر والمخزون لحاله.</p>'+
+    '<div class="emd92-tip">كل شيء هنا يمكنك تغييره لاحقًا من الإعدادات ← المظهر والهوية.</div>'+nav();}
+  if(step===2)return dots()+'<h3>📦 منتجاتك</h3><p class="emd92-sub">اكتب المنتجات التي تبيعها. سيتعرّف التطبيق عليها في رسائل واتساب، ويحسب السعر والمخزون تلقائيًا.</p>'+
     '<div class="emd92-phead"><span>اسم المنتج</span><span style="text-align:center">السعر ر.ع</span><span style="text-align:center">الكمية</span><span></span></div>'+
     S.prods.map(function(p,i){return '<div class="emd92-prow" data-i="'+i+'"><input class="n" data-f="name" value="'+esc(p.name)+'" placeholder="'+(i===0?'مثال: جزء عم':'منتج '+(i+1))+'"><input class="p" data-f="price" inputmode="decimal" value="'+esc(p.price)+'" placeholder="0.000"><input class="s" data-f="stock" inputmode="numeric" value="'+esc(p.stock)+'" placeholder="0"><button type="button" data-k="delp" aria-label="حذف">✕</button></div>'}).join('')+
     '<button type="button" class="emd92-add" data-k="addp">＋ منتج آخر</button>'+
-    '<div class="emd92-tip">السعر والكمية اختياريين. تقدر تضيف صور المنتجات بعدين من صفحة المنتجات.</div>'+nav();
+    '<div class="emd92-tip">السعر والكمية اختياريان. يمكنك إضافة صور المنتجات لاحقًا من صفحة المنتجات.</div>'+nav();
   if(step===3){var all=COMPANIES.slice();S.comps.forEach(function(c){if(!all.some(function(x){return nrm(x)===nrm(c)}))all.push(c)});
-    return dots()+'<h3>🚚 شركات الشحن</h3><p class="emd92-sub">اختر الشركات اللي تتعامل معها، تطلع لك أزرار جاهزة وقت الطلب بدل ما تكتبها كل مرة.</p>'+
+    return dots()+'<h3>🚚 شركات الشحن</h3><p class="emd92-sub">اختر الشركات التي تتعامل معها، فتظهر لك أزرار جاهزة وقت الطلب بدل كتابتها كل مرة.</p>'+
     '<div class="emd92-chips">'+all.map(function(c){var on=S.comps.some(function(x){return nrm(x)===nrm(c)});return '<button type="button" data-c="'+esc(c)+'" class="'+(on?'on':'')+'">'+(on?'✓ ':'')+esc(c)+'</button>'}).join('')+'</div>'+
     '<div class="emd92-cadd"><input id="emd92Comp" placeholder="شركة أخرى…" maxlength="30"><button type="button" data-k="addc">إضافة</button></div>'+nav();}
   var d=D()||{},np=(d.products||[]).length,nm=String(J(PROF,{}).name||'').trim();
   return dots()+'<div class="emd92-hero">🎉</div><h3 style="text-align:center">متجرك جاهز'+(S.owner?' يا '+esc(S.owner):'')+'!</h3>'+
     '<div class="emd92-done">'+(nm?'✅ المتجر: <b>'+esc(nm)+'</b><br>':'')+'✅ المنتجات: <b>'+np+'</b><br>✅ شركات الشحن: <b>'+(S.comps.length?esc(S.comps.join('، ')):'—')+'</b></div>'+
-    '<p class="emd92-sub" style="margin-top:10px">جرّب الحين أهم ميزة: لصقنا لك رسالة طلب تجريبية، اضغط «تحليل الطلب» وشوف كيف التطبيق يقراها.</p>'+
+    '<p class="emd92-sub" style="margin-top:10px">جرّب الآن أهم ميزة: لصقنا لك رسالة طلب تجريبية، اضغط «تحليل الطلب» وشاهد كيف يقرؤها التطبيق.</p>'+
     '<div class="emd92-act"><button class="emd92-go" data-k="try">🤖 جرّب أول طلب من رسالة</button><button class="emd92-gh" data-k="finish">ابدأ الاستخدام</button></div>'+
     '<button class="emd92-gh" data-k="signup" style="width:100%;margin-top:8px">☁️ أنشئ حساب يحفظ بياناتك في السحابة</button><div class="emd92-tip">بالحساب تنحفظ بياناتك تلقائيًا، وتفتحها من أي جهاز لو ضاع جوالك.</div>';
 }
