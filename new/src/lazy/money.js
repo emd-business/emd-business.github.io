@@ -171,7 +171,7 @@ function periodChips(){var P=[['today','اليوم'],['week','آخر 7 أيام'
 function sumHtml(){
   var s=summary(cur.period),h=periodChips();
   h+='<div class="emd75-big"><small>صافي الربح التقديري</small><b class="'+(s.profit<0?'neg':'')+'">'+fmt(s.profit)+' '+CUR+'</b>'+
-    '<div class="eq">المبيعات '+fmt(s.sales)+' − تكلفة المنتجات '+fmt(s.cost)+' − المصروفات '+fmt(s.ex)+'</div></div>';
+    '<div class="eq">المبيعات '+fmt(s.sales)+' − تكلفة المنتجات '+fmt(s.cost)+' − المصروفات '+fmt(s.ex)+'</div>'+(function(){var n=arr(D()&&D().products).filter(function(p){return !catCost(p)}).length;return n?'<div class="eq" style="color:#b45309;font-weight:800">⚠️ '+n+' '+(n===1?'منتج':n<=10?'منتجات':'منتجًا')+' بلا تكلفة، فالربح الظاهر أعلى من الحقيقي. أضف التكلفة من «🏷️ الأسعار».</div>':''})()+'</div>';
   h+='<div class="emd75-grid"><div class="emd75-card"><small>المبيعات · '+(s.count-(s.ds?s.ds.count:0))+' طلب'+(s.ds&&s.ds.count?' + '+s.ds.count+' بيع مباشر':'')+'</small><b>'+fmt(s.sales)+'</b></div>'+
     '<div class="emd75-card good"><small>المحصّل</small><b>'+fmt(s.col)+'</b></div>'+
     '<div class="emd75-card warn"><small>غير محصّل</small><b>'+fmt(s.due)+'</b></div>'+

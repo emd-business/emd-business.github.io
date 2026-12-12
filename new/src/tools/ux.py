@@ -16,6 +16,8 @@ PAIRS=[
  ("حدّد سعر البيع مرة وحدة، وكل طلب جديد ياخذ السعر تلقائيًا.","حدّد سعر البيع مرة واحدة، وكل طلب جديد يأخذ السعر تلقائيًا."),
  # «20 طلب» في التحصيل
  ("<div class=\"eq\">'+list.length+' طلب</div>","<div class=\"eq\">'+(list.length===1?'طلب واحد':list.length===2?'طلبان':list.length<=10?list.length+' طلبات':list.length+' طلبًا')+'</div>"),
+ # تنبيه: منتجات بلا تكلفة تجعل صافي الربح غير دقيق (مراجعة الاستخدام 2026-12-12)
+ ("− المصروفات \'+fmt(s.ex)+\'</div></div>\';","− المصروفات \'+fmt(s.ex)+\'</div>\'+(function(){var n=arr(D()&&D().products).filter(function(p){return !catCost(p)}).length;return n?\'<div class=\"eq\" style=\"color:#b45309;font-weight:800\">⚠️ \'+n+\' \'+(n===1?\'منتج\':n<=10?\'منتجات\':\'منتجًا\')+\' بلا تكلفة، فالربح الظاهر أعلى من الحقيقي. أضف التكلفة من «🏷️ الأسعار».</div>\':\'\'})()+\'</div>\';"),
 ]
 EN={'لم تأخذ':"You haven't taken",'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
 files={f:open(f,encoding='utf8').read() for f in glob.glob(os.path.join(S,'lazy','*.js'))}
