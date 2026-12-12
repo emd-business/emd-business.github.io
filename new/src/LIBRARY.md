@@ -215,23 +215,23 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 النوافذ العامة: «كل الصفحات» moreSheet، التنبيهات، قائمة البطاقة.
 
 **الدوال (3):** `cardMore`، `moreSheet`، `alertsSheet`
-### `screens/prep.js` — 155 سطر
+### `screens/prep.js` — 145 سطر
 «ماذا أجهز الآن؟»: التجهيز والشحن والاستلام.
 
-**الدوال (17):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`، `shipShortBox`، `recvAsk`
+**الدوال (16):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`، `shipShortBox`
 ### `screens/closing.js` — 57 سطر
 تقفيلة اليوم.
 
 **الدوال (8):** `closeCfg`، `closeSave`، `closings`، `dayOf`، `closingReport`، `closingText`، `closingSheet`، `closingTick`
-### `screens/insights.js` — 96 سطر
+### `screens/insights.js` — 94 سطر
 تفاصيل اليوم والأداء وتتبع الطلبات.
 
-**الدوال (21):** `insActive`، `insToday`، `insRow`، `insAge`، `insReco`، `dayHtml`، `nfMode`، `nfOk`، `nfReady`، `nfWaiting`، `nfMsg`، `nfSend`، `perfHtml`، `nfSetMode`، `trNumber`، `trToken2`، `trEnsureAll`، `trSummary`، `trackSheet`، `insCopy`، `pcs`
+**الدوال (20):** `insActive`، `insToday`، `insRow`، `insAge`، `insReco`، `dayHtml`، `nfMode`، `nfOk`، `nfReady`، `nfWaiting`، `nfMsg`، `nfSend`، `perfHtml`، `nfSetMode`، `trNumber`، `trToken2`، `trEnsureAll`، `trSummary`، `trackSheet`، `insCopy`
 ### `screens/account.js` — 76 سطر
 نافذة الحساب: دخول، حساب جديد (مع مربع الموافقة V272)، نسيت كلمة المرور.
 
 **الدوال (15):** `cloudPaint`، `clStatusHtml`، `clPw`، `clHead`، `clHtml`، `cloudMsg`، `clPaintSheet`، `cloudSheet`، `clVal`، `clBusy`، `clAfterLogin`، `clClick`، `clLoadRemote`، `clLoadHist`، `clRestore`
-### `screens/products.js` — 107 سطر
+### `screens/products.js` — 102 سطر
 صفحة المنتجات ونموذج المنتج والصور.
 
 **الدوال (12):** `productsHtml`، `pStats`، `pSmart`، `stockHtml`، `productSheet`، `shrink`، `addStockSheet`، `v81Compress`، `v81Pick`، `v81Sheet`، `pImgSheet`، `addProductSheet`
@@ -243,7 +243,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 صفحة العملاء وزر «📣 رسالة جماعية».
 
 **الدوال (4):** `customersHtml`، `customerProfile`، `customerEdit`، `customersManage`
-### `screens/settings.js` — 101 سطر
+### `screens/settings.js` — 95 سطر
 الإعدادات وبيانات التجربة وأقسامها (ومنها «🧾 تصميم الفاتورة»).
 
 **الدوال (14):** `invpOn`، `setItem`، `setEntry`، `setBody`، `setClose`، `setPaint`، `settingsSheet`، `setRunItem`، `setGroup`، `srcLabel`، `recopy`، `banner`، `demo`، `setFind`
@@ -310,4 +310,4 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 - `tools/ux.py`: تحسينات «ما يُتوِّه المستخدم» (مراجعة 2026-12-11) على الوحدات المنقولة lazy/*.js — يُشغَّل من test-all.sh بعد fusha.py.
 
 ---
-المجموع: 47 ملفًا أساسيًّا، 535 دالة، 23 وحدة عند الطلب.
+المجموع: 47 ملفًا أساسيًّا، 533 دالة، 23 وحدة عند الطلب.
