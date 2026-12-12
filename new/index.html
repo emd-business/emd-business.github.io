@@ -188,9 +188,9 @@ nav#bar .plus .ic{background:var(--navy);color:#fff;width:42px;height:42px;borde
 .sheet{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
-.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;padding:4px 0 10px;z-index:2}
-.sh h3{margin:0;font-size:21px;font-weight:900}
-.sh small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
+.sheet .box>.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;padding:4px 0 10px;z-index:2}
+.sheet .box>.sh h3{margin:0;font-size:21px;font-weight:900}
+.sheet .box>.sh small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}
 .x{background:var(--soft);border-radius:12px;padding:8px 13px;font-weight:700}
 label.f{display:block;font-weight:800;font-size:14px;margin:12px 0 5px}
 label.f em{color:var(--bad);font-style:normal}
@@ -1366,7 +1366,7 @@ function posHelpers(){return {db:function(){return db},ls:POS_LS,openOrder:funct
     alias:{EMDProductImageV81:{pick:function(cb){v81Pick(cb)}},save:function(){dirty();saveNow()},render:function(){dirty();render()},renderProducts:function(){dirty();if(state.view==='products')render()},toast:toast,EMDBusinessProfileV333:{get:function(){return dsHelpers().profile()}},EMDLookV89:{accentHex:dsLook,logoImg:function(){return dsLogo&&dsLogo.complete&&dsLogo.naturalWidth?dsLogo:null}},EMDMoneyV75:{total:function(o){return total(o)},paid:function(o){return paid(o)},remaining:function(o){return remaining(o)},payState:function(o){return payState(o)},invoice:function(id){openInvoice(id)}},EMDStaffV108:{who:function(){return {id:'owner',name:dsMgr(),owner:true}},can:function(){return true}},EMDCloudV93:{api:{uid:function(){return cUid()},token:function(){return cToken()}}},EMDPrefixV129:{fmt:function(s){return idsFmt(String(s))}}},nat:function(f){try{return /\{\s*\[native code\]\s*\}$/.test(Function.prototype.toString.call(f))}catch(e){return false}}}}
 function directLoad(){if(window.EMDDirectV113)return Promise.resolve(window.EMDDirectV113);if(dsLoading)return dsLoading;window.EMDDirH=dsHelpers();
   var w=dsWant();dsVariant=w;
-  dsLoading=(w==='live'?loadScript('direct.js?v=747c3fb1'):loadScript('direct453.js?v=2fd271df').then(function(){return loadScript('qrcode.js?v=ef5a7a1f').catch(function(){})}).then(function(){window.EMDPosH=posHelpers();return loadScript('pos.js?v=831fc6c9')}).then(function(){return lbLoad().catch(function(){})/* طباعة البلوتوث (V422) لنقطة البيع */}).then(function(){if(w==='co')return loadScript('company.js?v=b9a61832')})).then(function(){if(!window.EMDDirectV113)throw new Error('direct');return window.EMDDirectV113},function(e){dsLoading=null;throw e});return dsLoading}
+  dsLoading=(w==='live'?loadScript('direct.js?v=fc9a7f69'):loadScript('direct453.js?v=4acff4dd').then(function(){return loadScript('qrcode.js?v=ef5a7a1f').catch(function(){})}).then(function(){window.EMDPosH=posHelpers();return loadScript('pos.js?v=831fc6c9')}).then(function(){return lbLoad().catch(function(){})/* طباعة البلوتوث (V422) لنقطة البيع */}).then(function(){if(w==='co')return loadScript('company.js?v=b9a61832')})).then(function(){if(!window.EMDDirectV113)throw new Error('direct');return window.EMDDirectV113},function(e){dsLoading=null;throw e});return dsLoading}
 function directOpen(tab,id){directLoad().then(function(X){X.open(tab||'new',id)},function(){toast('تعذّر فتح البيع المباشر. تحقّق من الاتصال.')})}
 
 /* ===== lib/finance.js ===== */
