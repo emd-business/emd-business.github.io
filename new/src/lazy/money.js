@@ -188,7 +188,7 @@ function sumHtml(){
 function dueHtml(){
   var all=dues(),f=cur.dueF,list=all.filter(function(x){if(f==='cour')return method(x.o)==='cod'&&/shipped|out_for_delivery|received/.test(x.o.status);if(f==='late')return x.days>=3;return true});
   var tot=list.reduce(function(a,x){return a+x.rem},0);
-  var h='<div class="emd75-big"><small>مبالغ لم تُحصّل بعد</small><b>'+fmt(tot)+' '+CUR+'</b><div class="eq">'+list.length+' طلب</div></div>';
+  var h='<div class="emd75-big"><small>مبالغ لم تُحصّل بعد</small><b>'+fmt(tot)+' '+CUR+'</b><div class="eq">'+(list.length===1?'طلب واحد':list.length===2?'طلبان':list.length<=10?list.length+' طلبات':list.length+' طلبًا')+'</div></div>';
   h+='<div class="emd75-chips">'+[['all','الكل'],['cour','مع المندوب'],['late','متأخر 3 أيام+']].map(function(p){return '<button class="emd75-chip'+(f===p[0]?' on':'')+'" data-a="dueF" data-v="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>';
   if(!list.length)h+='<div class="emd75-empty">✅ ما عليك مبالغ معلّقة هنا.</div>';
   else h+='<div class="emd75-list">'+list.slice(0,300).map(function(x){var o=x.o,id=oid(o),m=method(o),st=String(o.status||'');
@@ -371,7 +371,7 @@ function onChange112(t){
 function priceHtml(){
   var ps=arr(D().products);
   if(!ps.length)return '<div class="emd75-empty">لا توجد منتجات محفوظة بعد.</div>';
-  var h='<div class="emd75-note" style="background:#f1f5f9;color:#475569">حدّد سعر البيع مرة وحدة، وكل طلب جديد ياخذ السعر تلقائيًا. التكلفة اختيارية، لكن بدونها لا يمكن حساب الربح الحقيقي.</div>';
+  var h='<div class="emd75-note" style="background:#f1f5f9;color:#475569">حدّد سعر البيع مرة واحدة، وكل طلب جديد يأخذ السعر تلقائيًا. التكلفة اختيارية، لكن بدونها لا يمكن حساب الربح الحقيقي.</div>';
   h+='<div class="emd75-pr h"><div>المنتج</div><div>سعر البيع</div><div>التكلفة</div></div><div class="emd75-list" style="gap:6px">';
   h+=ps.map(function(p,i){var s=catPrice(p),c=catCost(p),w9=c>0&&s>0&&c>s;return '<div class="emd75-pr'+(w9?' emd289-bad':'')+'"><div style="display:flex;gap:8px;align-items:center"><button type="button" class="emd75-pimg" data-a="pimg" data-v="'+i+'" title="صورة المنتج">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':'📷')+'</button><b style="font-size:14px">'+esc(p.name||p.productName||'منتج')+'</b></div><input data-pi="'+i+'" data-k="s" inputmode="decimal" value="'+(s?fmt(s):'')+'" placeholder="0.000"><input data-pi="'+i+'" data-k="c" inputmode="decimal" value="'+(c?fmt(c):'')+'" placeholder="0.000">'+(w9?'<div class="emd289-w">⚠️ التكلفة أعلى من سعر البيع. تأكد من الفاصلة العشرية.</div>':'')+'</div>'}).join('');
   h+='</div><div class="emd75-sticky"><button class="emd75-btn" data-a="savePrices">💾 حفظ الأسعار</button></div>';

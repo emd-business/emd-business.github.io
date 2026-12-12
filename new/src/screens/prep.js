@@ -112,7 +112,7 @@ function advanceOrder(o){
   if(s==='new'||s==='waiting'){if(s==='waiting'&&shortage(o).length){toast('⏳ المنتجات غير متوفرة بعد');return}setStatus(o,'ready');afterFlow();return}
   if(s==='ready'){packSheet(oid(o));return}
   if(s==='packing'){if(o.packed===true)shipSheet([oid(o)]);else packSheet(oid(o));return}
-  if(s==='shipped'){if(confirm('تأكيد استلام العميل للطلب '+onum(o)+'؟')){receiveOrder(o);toast('📬 تم تأكيد الاستلام');afterFlow()}}
+  if(s==='shipped')recvAsk(o);
 }
 function moveOrder(o,to){
   var s=status(o);if(s===to)return;
@@ -143,3 +143,13 @@ function printHandover(company){
 function shipShortBox(os){var rows=[];os.forEach(function(o){if(o.stockDeducted===true)return;shortage(o).forEach(function(x){rows.push((os.length>1?esc(onum(o))+' · ':'')+esc(x.name)+': '+(x.missing?'غير مسجل في المنتجات':'المطلوب '+x.need+' والمتوفر '+x.have))})});
   if(!rows.length)return '';
   return '<div class="ship-short"><b>⚠️ المخزون لا يكفي لهذا الشحن</b><ul>'+rows.slice(0,12).map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul><label><input type="checkbox" id="sNoStk"> اشحن دون خصم من المخزون</label></div>'}
+
+/* تأكيد الاستلام بنافذة التطبيق، مع خيار تسجيل الدفع إن كان الطلب غير مدفوع (مراجعة الاستخدام 2026-12-12) */
+function recvAsk(o){var unpaid=payState(o)!=='paid'&&remaining(o)>0.0005,rest=remaining(o);
+  var d=openSheet('<div class="sh"><div><h3>📬 تأكيد الاستلام</h3><small><bdi>'+esc(onum(o))+'</bdi> · '+esc(cname(o)||cphone(o))+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div><p class="note">هل استلم العميل طلبه؟</p>'+
+    (unpaid?'<label class="ship-short" style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="rcPaid"> استلمتُ المبلغ: '+money(rest)+' '+CUR+'</label>':'')+
+    '<div class="foot"><button class="btn green" data-rc="ok">📬 نعم، استلم طلبه</button><button class="btn" data-act="close">إلغاء</button></div>');
+  d.addEventListener('click',function(e){if(!e.target.closest('[data-rc]'))return;var pd=d.querySelector('#rcPaid');
+    receiveOrder(o);
+    if(pd&&pd.checked){o.paymentStatus='paid';o.paidAmount=total(o);o.paidAt=new Date().toISOString();if(!Array.isArray(o.history))o.history=[];o.history.push({type:'payment',detail:'تسجيل دفع '+money(o.paidAmount)+' '+CUR+' عند الاستلام',at:o.paidAt});save()}
+    closeSheet(d);toast('📬 تم تأكيد الاستلام'+(pd&&pd.checked?' وتسجيل الدفع':''));afterFlow()})}

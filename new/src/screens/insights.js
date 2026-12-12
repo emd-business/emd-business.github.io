@@ -51,7 +51,7 @@ function perfHtml(){
   return '<div class="ph"><h2>📊 مركز الأداء</h2><small>ملخص عملي لأداء الطلبات والمنتجات والمخزون.</small></div>'+
     '<div class="pgrid">'+[['📋 إجمالي الطلبات',all.length],['📅 طلبات اليوم',insToday().length],['🟢 جاهزة',c('ready')],['🛠️ قيد التجهيز',c('packing')],['🚚 مشحونة',c('shipped')],['📬 مستلمة',rec]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
     '<div class="pcard"><h3>🏆 الإنجاز</h3><div class="prow ln"><span>نسبة الطلبات المستلمة</span><b>'+pct+'%</b></div><div class="prow ln"><span>⏳ بانتظار المنتجات</span><b>'+c('waiting')+'</b></div></div>'+
-    '<div class="pcard"><h3>🔥 الأكثر طلبًا</h3>'+(tops.length?tops.map(function(n,i){return '<div class="prow ln"><span>'+(i+1)+'. '+esc(n)+'</span><i class="pill">'+top[n]+' قطعة</i></div>'}).join(''):'<p class="note">لا توجد طلبات بعد.</p>')+'</div>'+
+    '<div class="pcard"><h3>🔥 الأكثر طلبًا</h3>'+(tops.length?tops.map(function(n,i){return '<div class="prow ln"><span>'+(i+1)+'. '+esc(n)+'</span><i class="pill">'+pcs(top[n])+'</i></div>'}).join(''):'<p class="note">لا توجد طلبات بعد.</p>')+'</div>'+
     '<div class="pcard"><h3>📦 المخزون الذي يحتاج انتباه</h3>'+(low.length?low.map(function(x){return '<div class="prow ln"><span>'+esc(x.n)+'</span><i class="pill'+(x.a<=0?' bad':'')+'">متاح '+Math.max(0,x.a)+'</i></div>'}).join(''):'<p class="note">لا توجد منتجات بعد.</p>')+'</div>'+
     '<div class="pcard"><div class="prow"><span><b>🔔 إشعارات توفر المنتجات</b><small>يتابع العملاء الذين طلبوا إشعارهم عند وصول المنتج.</small></span><span class="tag">'+(md==='manual'?'يدوي':md==='approval'?'موافقة قبل الإرسال':'تلقائي')+'</span></div>'+
       '<div class="nfm"><b>طريقة الإشعار</b>'+[['manual','يدوي — EMD ينبهك وأنت ترسل'],['approval','يحتاج موافقة — يظهر لك الإرسال قبل التنفيذ'],['auto','تلقائي — يحتاج ربط WhatsApp Business API للإرسال الحقيقي']].map(function(m){return '<label><input type="radio" name="nfm" value="'+m[0]+'"'+(md===m[0]?' checked':'')+'> '+m[1]+'</label>'}).join('')+'</div>'+
@@ -92,3 +92,5 @@ function trackSheet(){trEnsureAll();var L=db.orders.filter(function(o){return st
     else if(k==='test'){b.disabled=true;trLink(o).then(function(u){b.disabled=false;window.open(u,'_blank','noopener')},function(er){b.disabled=false;toast(er.message||'تعذر إنشاء رابط التتبع العام. تأكد من اتصال الإنترنت ثم حاول مرة أخرى.')})}
     else if(k==='link'||k==='sync'){b.disabled=true;trLink(o).then(function(u){if(k==='link')insCopy(u,'🔗 نُسخ رابط التتبع');else toast('✅ تم تحديث صفحة العميل');closeSheet(d);trackSheet()},function(er){b.disabled=false;toast(er.message||'تعذّر إنشاء الرابط')})}})}
 function insCopy(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast(msg)},function(){prompt('انسخ:',t)});else prompt('انسخ:',t)}
+
+function pcs(n){return n===1?'قطعة واحدة':n===2?'قطعتان':n>=3&&n<=10?n+' قطع':n+' قطعة'}

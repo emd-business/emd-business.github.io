@@ -388,8 +388,8 @@ function check(){
     var p=pct();
     if(p>=70&&!(c.stSnooze>now)){show('التخزين المحلي ممتلئ بنسبة <b>'+p+'%</b>. خذ نسخة احتياطية الآن حتى لا تضيع بياناتك إذا امتلأ.',p>=90,'st');return}
     if(!c.on||c.snooze>now)return;
-    var lb=lastBk(),limit=(c.hours||24)*36e5;
-    if(!lb)show('ما أخذت <b>أي نسخة احتياطية</b> بعد. بياناتك مخزنة على هذا الجهاز فقط وقد تضيع إذا مُسح المتصفح أو تغيّر الجوال.',true);
+    var lb=lastBk(),limit=(c.hours||24)*36e5;if(document.querySelector('#cloudChip.ok'))return;
+    if(!lb)show('لم تأخذ <b>أي نسخة احتياطية</b> بعد. بياناتك مخزنة على هذا الجهاز فقط وقد تضيع إذا مُسح المتصفح أو تغيّر الهاتف.',true);
     else if(now-lb>limit)show('مرّ <b>'+ago(now-lb)+'</b> على آخر نسخة احتياطية. خذ نسخة جديدة وخزّنها خارج الجهاز.',now-lb>limit*3);
   }catch(e){}
 }

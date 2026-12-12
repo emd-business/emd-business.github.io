@@ -125,7 +125,7 @@ function openOrder(id){
   var s=status(o),t=odate(o);
   var opts=FLOW.concat(['cancelled']).map(function(k){return '<option value="'+k+'"'+(k===s?' selected':'')+'>'+ST[k].i+' '+ST[k].l+'</option>'}).join('');
   var hist=(Array.isArray(o.history)?o.history.slice(-6).reverse():[]).map(function(h){var st=ST[h.status]||{l:h.status,i:'•'};var at=new Date(h.at);return '<div>'+st.i+' '+esc(st.l)+(isNaN(at)?'':' — '+at.toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}))+'</div>'}).join('');
-  var d=openSheet('<div class="sh"><div><h3>📋 تفاصيل الطلب</h3><small>'+esc(onum(o))+(t?' — '+t.toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'')+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+  var d=openSheet('<div class="sh"><div><h3>📋 تفاصيل الطلب</h3><small><bdi>'+esc(onum(o))+'</bdi>'+(t?' — <bdi>'+t.toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'})+'</bdi>':'')+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<form id="frm" novalidate>'+ofSummary(o)+'<div class="of-edit hide"><label class="f" for="fStatus">🔄 حالة الطلب</label><select class="in" id="fStatus">'+opts+'</select>'+formHtml(o,false)+'<div class="foot"><button class="btn green" type="submit">💾 حفظ التعديلات</button><button class="btn" type="button" data-ofx="1">إلغاء التعديل</button></div></div>'+
     (hist?'<div class="hist"><b>سجل الطلب</b>'+hist+'</div>':'')+
     '<div class="foot"><button class="btn dark of-eb" type="button" data-ofe="1">✏️ تعديل الطلب</button><button class="btn" type="button" data-act="waSend" data-id="'+esc(id)+'">💬 واتساب</button><button class="btn" type="button" data-act="copyNum" data-id="'+esc(id)+'">📋 نسخ رقم الطلب</button></div>'+

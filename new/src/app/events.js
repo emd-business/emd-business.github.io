@@ -39,7 +39,7 @@ document.addEventListener('click',function(e){
     case 'selAllPrep':case 'selAllShip':case 'selAllRecv':{var LL=prepLists(),arr=act==='selAllPrep'?LL.ready.concat(LL.packing.filter(function(x){return x.packed!==true})):act==='selAllShip'?LL.toShip:LL.shipped;state.sel={};arr.forEach(function(x){state.sel[oid(x)]=1});refreshPrep();break}
     case 'packOpen':packSheet(id);break;
     case 'shipOpen':shipSheet(id?[id]:selIds());break;
-    case 'recvOne':{var o6=findOrder(id);if(o6&&confirm('تأكيد استلام العميل للطلب '+onum(o6)+'؟')){receiveOrder(o6);toast('📬 تم تأكيد الاستلام');afterFlow()}break}
+    case 'recvOne':{var o6=findOrder(id);if(o6)recvAsk(o6);break}
     case 'bulkStart':{var n1=0;selIds().forEach(function(k){var x=findOrder(k);if(x&&status(x)==='ready'&&setStatus(x,'packing',true))n1++});state.sel={};toast('🛠️ بدأ تجهيز '+nOrders(n1));afterFlow();break}
     case 'bulkFinish':{var ids2=selIds();if(!confirm('هل اكتمل تجهيز '+nOrders(ids2.length)+'؟ تأكد أن كل الأصناف وُضعت.'))break;var n2=0;ids2.forEach(function(k){var x=findOrder(k);if(x&&finishPacking(x))n2++});state.sel={};toast('✅ اكتمل تجهيز '+nOrders(n2)+'، وتجدها في تبويب الشحن');afterFlow();break}
     case 'bulkRecv':{var ids3=selIds();if(!confirm('تأكيد استلام '+nOrders(ids3.length)+'؟'))break;var n3=0;ids3.forEach(function(k){var x=findOrder(k);if(x&&!receiveOrder(x))n3++});state.sel={};toast('📬 تم تأكيد استلام '+nOrders(n3));afterFlow();break}

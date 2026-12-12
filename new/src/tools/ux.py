@@ -9,8 +9,15 @@ PAIRS=[
  ("نص شريط الإعلان في تبويب «الواجهة»","نص شريط الإعلان في تبويب «📝 نصوص الصفحة»"),
  # صور معاينة التصاميم من new/t/ (أُعيد تصوير ما ظهر فيه شعار مكسور، 2026-12-11)؛ t/ في الجذر للتطبيق الحي يبقى كما هو
  ("base=new URL('../t/',location.href).href","base=new URL('t/',location.href).href"),
+ # شريط النسخ الاحتياطي الأحمر لا يظهر إذا كان الحساب السحابي متصلًا (السحابة تحفظ نسخة يومية)، وبالفصحى
+ ("var lb=lastBk(),limit=(c.hours||24)*36e5;\n    if(!lb)show('ما أخذت <b>","var lb=lastBk(),limit=(c.hours||24)*36e5;if(document.querySelector('#cloudChip.ok'))return;\n    if(!lb)show('لم تأخذ <b>"),
+ ("وقد تضيع إذا مُسح المتصفح أو تغيّر الجوال.","وقد تضيع إذا مُسح المتصفح أو تغيّر الهاتف."),
+ # جملة الأسعار في المالية
+ ("حدّد سعر البيع مرة وحدة، وكل طلب جديد ياخذ السعر تلقائيًا.","حدّد سعر البيع مرة واحدة، وكل طلب جديد يأخذ السعر تلقائيًا."),
+ # «20 طلب» في التحصيل
+ ("<div class=\"eq\">'+list.length+' طلب</div>","<div class=\"eq\">'+(list.length===1?'طلب واحد':list.length===2?'طلبان':list.length<=10?list.length+' طلبات':list.length+' طلبًا')+'</div>"),
 ]
-EN={'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
+EN={'لم تأخذ':"You haven't taken",'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
 files={f:open(f,encoding='utf8').read() for f in glob.glob(os.path.join(S,'lazy','*.js'))}
 for a,b in PAIRS:
   hit=sum(s.count(a) for s in files.values());done=sum(s.count(b) for s in files.values())

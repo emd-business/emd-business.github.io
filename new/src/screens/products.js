@@ -2,9 +2,9 @@ function productsHtml(){ // مثل صفحة المنتجات في التطبيق
   var st=pStats();
   return '<div class="card pcard"><div class="prow0"><h2>📦 المنتجات</h2><span class="qe-hb"><button class="btn" data-go="stock" title="الكميات المتوفرة">🏭 المخزن</button><button class="btn" data-act="quickEdit">✏️ تعديل سريع</button><button class="btn dark" data-act="addProduct">➕ منتج</button></span></div>'+
     (mode()==='online'?'':'<div class="rowb" style="margin:0 0 10px"><button class="btn sm" data-act="posTool" data-v="xls">📥 استيراد من Excel</button><button class="btn sm" data-act="posTool" data-v="bar">🏷️ ملصقات الباركود</button></div>')+
-    '<div id="productsList">'+(db.products.length?db.products.map(function(p,i){var s=st(p),u=String(p.image||p.img||p.imageUrl||'');u=/^data:image\/|^https:\/\//.test(u)?u:'';
-      return '<div class="product"><div class="pimg52" data-act="pImg" data-pi="'+i+'">'+(u?'<img class="pim52" loading="lazy" src="'+esc(u)+'" alt="">':'<div class="pph52">📦</div>')+'</div>'+
-        '<span class="ptx">📦 <b>'+esc(p.name)+'</b><br><span class="muted">فعلي: '+s.stock+' · 🔒 محجوز: '+s.reserved+' · 🟢 متاح: '+s.available+'</span><div class="smrow"><span class="smchip">📈 مطلوب: '+s.total+'</span>'+(s.waiting?'<span class="smchip">⏳ انتظار: '+s.waiting+'</span>':'')+'</div></span>'+
+    (db.products.length>6?'<input id="prq" class="in psearch" type="search" placeholder="🔎 ابحث عن منتج" aria-label="ابحث عن منتج" autocomplete="off">':'')+'<div id="productsList">'+(db.products.length?db.products.map(function(p,i){var s=st(p),u=String(p.image||p.img||p.imageUrl||'');u=/^data:image\/|^https:\/\//.test(u)?u:'';
+      return '<div class="product" data-pn="'+esc(normTxt(p.name))+'"><div class="pimg52" data-act="pImg" data-pi="'+i+'">'+(u?'<img class="pim52" loading="lazy" src="'+esc(u)+'" alt="">':'<div class="pph52">📦</div>')+'</div>'+
+        '<span class="ptx">📦 <b class="plink" data-act="editProduct" data-pi="'+i+'" role="button" tabindex="0" title="تعديل الاسم والسعر والتكلفة والصورة">'+esc(p.name)+' ✏️</b>'+(catPrice(p)?' <span class="pprice">'+money(catPrice(p))+' '+CUR+'</span>':' <span class="smchip">بلا سعر</span>')+'<br><span class="muted">فعلي: '+s.stock+' · 🔒 محجوز: '+s.reserved+' · 🟢 متاح: '+s.available+'</span><div class="smrow"><span class="smchip" title="مجموع الكمية في كل الطلبات">📈 في الطلبات: '+s.total+'</span>'+(s.waiting?'<span class="smchip">⏳ انتظار: '+s.waiting+'</span>':'')+'</div></span>'+
         '<span class="pbt"><button class="btn" data-act="addStock" data-pi="'+i+'">➕ مخزون</button><button class="smact" data-act="orderProduct" data-pi="'+i+'">✍️ طلب جديد</button><button class="smact" data-act="pSmart" data-pi="'+i+'">🧠 تحليل</button></span></div>'}).join(''):'<div class="empty">لا توجد منتجات بعد.</div>')+'</div></div>';
 }
 /* أرقام البطاقة كما يحسبها التطبيق الحالي (V127): المطلوب = كل الكميات في الطلبات، والمحجوز = الجديدة/الجاهزة/قيد التجهيز غير المخصومة */
@@ -12,12 +12,13 @@ function pStats(){var m={};db.orders.forEach(function(o){var s=String(o.status||
     items(o).forEach(function(x){var k=String(x.name||''),q=Number(x.qty)||0,r=m[k]||(m[k]={t:0,a:0,w:0});r.t+=q;if(act)r.a+=q;if(o.status==='waiting')r.w+=q})});
   return function(p){var r=m[p.name]||{t:0,a:0,w:0},stk=Number(p.stock)||0,res=Math.max(0,r.a);return {total:r.t,waiting:r.w,reserved:res,available:Math.max(0,stk-res),stock:stk}}}
 function pSmart(i){var p=db.products[i];if(!p)return;var s=pStats()(p);
-  alert('📦 '+p.name+'\n\n🏬 المخزون الفعلي: '+s.stock+'\n🔒 المحجوز: '+s.reserved+'\n🟢 المتاح: '+s.available+'\n⏳ مطلوب للطلبات المنتظرة: '+s.waiting+'\n📈 إجمالي الكمية المطلوبة: '+s.total)}
+  var r=function(k,v){return '<div class="of-r"><span>'+k+'</span><b>'+v+'</b></div>'};
+  openSheet('<div class="sh"><h3>🧠 '+esc(p.name)+'</h3><button class="x" data-act="close">إغلاق ✕</button></div><div class="of-sum">'+r('🏬 المخزون الفعلي',s.stock)+r('🔒 المحجوز للطلبات',s.reserved)+r('🟢 المتاح للبيع',s.available)+r('⏳ مطلوب لطلبات تنتظره',s.waiting)+r('📈 إجمالي الكمية في الطلبات',s.total)+r('💰 السعر',catPrice(p)?money(catPrice(p))+' '+CUR:'غير محدد')+r('🧾 التكلفة',catCost(p)?money(catCost(p))+' '+CUR:'غير محددة')+'</div>'+(s.available<=0?'<p class="note">⚠️ لا يوجد متاح من هذا المنتج. أضف مخزونًا حتى تنتقل الطلبات المنتظرة إلى «جاهزة للتجهيز».</p>':'')+'<div class="foot"><button class="btn dark" data-act="addStock" data-pi="'+i+'">➕ مخزون</button><button class="btn" data-act="editProduct" data-pi="'+i+'">✏️ تعديل المنتج</button></div>')}
 function stockHtml(){
   /* مثل صفحة «🏭 المخزون» في التطبيق الحالي: قائمة بسيطة بالفعلي والمحجوز والمتاح */
-  var rows=db.products.map(function(p){return {p:p,a:available(p.name),r:index().reserved[normTxt(p.name)]||0}});
-  return '<div class="card"><div class="prow0"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><button class="btn" data-go="products" title="الأسعار والصور">📦 المنتجات</button></div><p class="psub">المتاح = المخزون الفعلي − المحجوز.</p>'+
-    (rows.length?rows.map(function(x){var p=x.p;return '<div class="stk"><span>📦 <b>'+esc(p.name)+'</b><br><span class="muted">فعلي: '+num(p.stock)+' · 🔒 محجوز: '+x.r+' · 🟢 متاح: '+x.a+'</span></span>'+pimg(p)+'</div>'}).join(''):'<div class="empty">لا توجد منتجات.</div>')+'</div>';
+  var rows=db.products.map(function(p,i){return {p:p,i:i,a:available(p.name),r:index().reserved[normTxt(p.name)]||0}}).sort(function(x,y){return x.a-y.a}); /* الأقل توفرًا أولًا */
+  return '<div class="card"><div class="st-hdr"><h2 class="ptitle" style="margin-top:0">🏭 المخزون</h2><button class="btn" data-go="products" title="الأسعار والصور">📦 المنتجات</button></div><p class="psub">المتاح = المخزون الفعلي − المحجوز للطلبات. الأقل توفرًا في الأعلى.</p>'+
+    (rows.length?rows.map(function(x){var p=x.p;return '<div class="stk"><span>📦 <b>'+esc(p.name)+'</b><br><span class="muted">فعلي: '+num(p.stock)+' · 🔒 محجوز: '+x.r+' · 🟢 متاح: '+x.a+'</span></span><button class="btn sm'+(x.a<=0?' dark':'')+'" data-act="addStock" data-pi="'+x.i+'">➕ مخزون</button></div>'}).join(''):'<div class="empty">لا توجد منتجات.</div>')+'</div>';
 }
 function productSheet(i,prefillName){
   var p=i!=null?db.products[i]:null,img=p?String(p.image||p.img||p.imageUrl||''):'';
@@ -100,3 +101,7 @@ function addProductSheet(){var img='';
       db.products.push(p);save();o.remove();render()}});
   o.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){var ok=o.querySelector('[data-k=ok]');ok&&ok.click()}});
 }
+
+/* بحث صفحة المنتجات (مراجعة الاستخدام 2026-12-12) */
+document.addEventListener('input',function(e){if(!e.target||e.target.id!=='prq')return;var q=normTxt(e.target.value||'');[].forEach.call(document.querySelectorAll('#productsList .product'),function(r){r.style.display=!q||String(r.getAttribute('data-pn')||'').indexOf(q)>-1?'':'none'})});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('plink'))e.target.click()});

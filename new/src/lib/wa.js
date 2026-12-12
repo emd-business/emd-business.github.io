@@ -5,7 +5,7 @@ var WA_LIVE_KEY='emd_whatsapp_templates_v189',WA_KEY='emd_rb_wa_templates';
 var WA_TYPES=[
   {k:'new_order',t:'✅ تأكيد الطلب',st:['new','waiting','ready'],d:'مرحبًا {name} 🌷\n\nاستلمنا طلبك رقم #{order} ✅\nالمنتجات: {items}\n\nسنبدأ تجهيزه ونبلغك فور شحنه.'},
   {k:'preparing',t:'🛠️ قيد التجهيز',st:['packing'],d:'مرحبًا {name} 🌷\n\nطلبك رقم #{order} قيد التجهيز الآن 🛠️\nالمنتجات: {items}\n\nسنبلغك فور شحنه.'},
-  {k:'shipped',t:'🚚 تم الشحن',st:['shipped'],d:'مرحبًا {name} 🌷\n\nتم شحن طلبك رقم #{order} بنجاح 🚚\nالمنتجات: {items}\nشركة التوصيل: {company}'},
+  {k:'shipped',t:'🚚 تم الشحن',st:['shipped'],d:'مرحبًا {name} 🌷\n\nتم شحن طلبك رقم #{order} بنجاح 🚚\nالمنتجات: {items}\nشركة التوصيل: {company}{due}'},
   {k:'received',t:'📬 تأكيد الاستلام',st:['received'],d:'مرحبًا {name} 🌷\n\nنتمنى أن يكون طلبك رقم #{order} قد وصلك بخير 📬\nيسعدنا تأكيدك للاستلام وتقييم تجربتك.'}
 ];
 function waSaved(key){try{var x=JSON.parse(lsGet(key)||'{}');return x&&typeof x==='object'?x:{}}catch(e){return {}}}
@@ -20,7 +20,7 @@ function waLink(o){return String(o.trackingUrl||o.tracking_url||'')}
 function waFill(t,o){
   var its=items(o),first=its[0]||null,nm=oid(o).replace(/^#+/,''),link=waLink(o),sn=storeName();
   var list=its.map(function(x){return iname(x)+' × '+qty(x)}).join('، ')||'—';
-  var map={name:cname(o)||'عميلنا العزيز',order:nm,items:list,company:o.company||o.deliveryCompany||'—',method:o.method||o.deliveryMethod||'—',place:cplace(o)||'—',link:link,store:sn,
+  var map={name:cname(o)||'عميلنا العزيز',order:nm,items:list,company:o.company||o.deliveryCompany||'—',method:o.method||o.deliveryMethod||'—',place:cplace(o)||'—',link:link,store:sn,due:(payState(o)!=='paid'&&remaining(o)>0.0005?'\n💵 المبلغ المطلوب عند الاستلام: '+money(remaining(o))+' '+CUR:''),
     'اسم العميل':cname(o)||'عميلنا العزيز','رقم الطلب':nm,'المنتج':first?iname(first):list,'الكمية':first?qty(first):1,'المكان':cplace(o)||'—','شركة الشحن':o.company||'—','طريقة التوصيل':o.method||o.deliveryMethod||'—','الرابط':link};
   return String(t).replace(/\{([^{}]+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(map,k)?String(map[k]):m});
 }
