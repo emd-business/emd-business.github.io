@@ -91,5 +91,11 @@ function demo(n){
 /* بحث في الإعدادات (مراجعة 2026-12-11): يعرض كل أداة يطابق اسمها أو وصفها، ومنها ما داخل المجموعات */
 function setFind(q){var b=$('setBody');if(!b)return;q=String(q||'').trim();if(!q)return setPaint();
   var n=function(x){return String(x).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()},nq=n(q);
-  var ks=Object.keys(SET_I).filter(function(k){if(k==='branches'&&mode()!=='company')return false;var it=SET_I[k],d=typeof it[1]==='function'?it[1]():it[1];return n(it[0]+' '+d).indexOf(nq)>-1});
-  b.innerHTML=ks.length?'<div class="e445-sec"><div class="e445-t">نتائج البحث</div><div class="emd327-grid">'+ks.map(setItem).join('')+'</div></div>':'<div class="empty">لا توجد إعدادات مطابقة لـ «'+esc(q)+'».</div>'}
+  var ws=nq.split(/\s+/).filter(Boolean).map(function(w){return w.length>4?w.replace(/^ال/,''):w}),hit=function(t){t=n(t);return ws.every(function(w){return t.indexOf(w)>-1})};
+  var ks=Object.keys(SET_I).filter(function(k){if(k==='branches'&&mode()!=='company')return false;var it=SET_I[k],d=typeof it[1]==='function'?it[1]():it[1];return hit(it[0]+' '+d+' '+(SET_KW[k]||''))});
+  var hs=SET_HINT.filter(function(h){return hit(h[0])});
+  var hh=hs.map(function(h){return '<div class="emd327-item" style="cursor:default"><b>📍 '+esc(h[1])+'</b><span>'+esc(h[2])+'</span></div>'}).join('');
+  b.innerHTML=ks.length||hs.length?'<div class="e445-sec"><div class="e445-t">نتائج البحث</div><div class="emd327-grid">'+ks.map(setItem).join('')+hh+'</div></div>':'<div class="empty">لا توجد إعدادات مطابقة لـ «'+esc(q)+'».</div>'}
+/* كلمات إضافية يبحث بها التاجر (مراجعة الاستخدام 2026-12-12) */
+var SET_KW={profile:'شعار رقم هاتف عنوان عمله ريال اسم المتجر',prefix:'ترقيم رقم الطلب',wizard:'شحن توصيل شركات البدايه',invd:'طباعه فاتوره قالب',quick:'طباعه ملصق حراري بلوتوث طابعه مقاس',push:'تنبيه اشعار جوال',wa:'واتساب رساله قالب نص الرساله',tpl:'نموذج طلب',dup:'تكرار مكرر',look:'لون الوان ثيم داكن ليلي خط حجم شعار',lang:'انجليزي english عربي',lock:'كلمه السر كلمه المرور رمز قفل خروج',sec:'صلاحيات سجل',staff:'موظف عامل صلاحيات',bk:'نسخه احتياطيه تصدير استيراد ملف',bk2:'تخزين مساحه',lost:'طلب ضاع اختفى مفقود',help:'دعم مشكله مساعده تواصل',pwa:'تثبيت ايفون اندرويد شاشه'};
+var SET_HINT=[['سعر اسعار السعر تسعير تكلفه','الأسعار والتكلفة','من «💰 المالية» ← «🏷️ الأسعار»، أو اضغط اسم المنتج في صفحة «📦 المنتجات».'],['رسوم التوصيل شحن شركات شركه الشحن مندوب استلام','رسوم التوصيل وطرق الاستلام في المتجر','من «🏬 المتجر» ← «🚚 التوصيل والدفع». وفي الطلب نفسه تكتب الرسوم وشركة الشحن.'],['منتج منتجات مخزون كميه','المنتجات والمخزون','من «المزيد» ← «📦 المنتجات» أو «🏬 المخزن».'],['متجر تصميم المتجر رابط المتجر','المتجر الإلكتروني','من «المزيد» ← «🏬 المتجر».']];

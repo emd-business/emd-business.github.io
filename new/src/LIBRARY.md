@@ -243,7 +243,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 صفحة العملاء وزر «📣 رسالة جماعية».
 
 **الدوال (4):** `customersHtml`، `customerProfile`، `customerEdit`، `customersManage`
-### `screens/settings.js` — 95 سطر
+### `screens/settings.js` — 101 سطر
 الإعدادات وبيانات التجربة وأقسامها (ومنها «🧾 تصميم الفاتورة»).
 
 **الدوال (14):** `invpOn`، `setItem`، `setEntry`، `setBody`، `setClose`، `setPaint`، `settingsSheet`، `setRunItem`، `setGroup`، `srcLabel`، `recopy`، `banner`، `demo`، `setFind`
