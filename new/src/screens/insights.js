@@ -6,11 +6,11 @@ function insToday(){var dk=dkey(new Date());return db.orders.filter(function(o){
 function insRow(o,btn){return '<div class="irow"><div><b>'+esc(onum(o))+'</b> — '+esc(cname(o)||'اسم غير مذكور')+'<small>📍 '+esc(cplace(o)||'غير محدد')+' · '+ST[status(o)].i+' '+ST[status(o)].l+(o.due?' · ⏰ قبل '+esc(o.due):'')+'</small></div>'+(btn||'<button class="btn sm dark" data-act="open" data-id="'+esc(oid(o))+'">التفاصيل</button>')+'</div>'}
 function insAge(o){var t=new Date(o.shippedAt||o.updatedAt||0).getTime();return t?(Date.now()-t)/36e5:0}
 function insReco(){var a=insActive(),c=function(s){return a.filter(function(o){return status(o)===s}).length},due=a.filter(function(o){return o.due}).length,w=c('waiting'),r=c('ready'),p=c('packing'),sh=c('shipped');
-  if(due)return ['⏰ الأولوية الآن: مواعيد العملاء','عندك '+due+' طلب مرتبط بموعد أو مهلة. راجع هذه الطلبات أولًا حتى تضمن تجهيزها في الوقت المطلوب.','data-go="orders"','مراجعة المواعيد'];
-  if(w)return ['📦 الأولوية الآن: توفير المنتجات','عندك '+w+' طلب بانتظار المنتجات. إضافة المخزون المناسب ستنقل الطلبات الجاهزة تلقائيًا إلى مرحلة التجهيز.','data-go="stock"','فتح المخزن'];
-  if(r)return ['🛠️ الأولوية الآن: التجهيز','عندك '+r+' طلب جاهز للتجهيز. ابدأ بها قبل وصول طلبات جديدة حتى تقلل التراكم.','data-act="prepNow"','فتح مركز التجهيز'];
-  if(p)return ['📦 الأولوية الآن: إنهاء التغليف','عندك '+p+' طلب قيد التجهيز. بعد الإنهاء حدّث الحالة للشحن حتى لا تبقى الطلبات معلقة.','data-act="prepNow"','فتح مركز الشحن'];
-  if(sh)return ['📬 الأولوية الآن: متابعة الشحن','عندك '+sh+' طلب في الشحن. تابع الاستلام حتى تُغلق الطلبات.','data-filter="shipped"','متابعة الشحن'];
+  if(due)return ['⏰ الأولوية الآن: مواعيد العملاء','لديك '+due+' طلب مرتبط بموعد أو مهلة. راجع هذه الطلبات أولًا حتى تضمن تجهيزها في الوقت المطلوب.','data-go="orders"','مراجعة المواعيد'];
+  if(w)return ['📦 الأولوية الآن: توفير المنتجات','لديك '+w+' طلب بانتظار المنتجات. إضافة المخزون المناسب ستنقل الطلبات الجاهزة تلقائيًا إلى مرحلة التجهيز.','data-go="stock"','فتح المخزن'];
+  if(r)return ['🛠️ الأولوية الآن: التجهيز','لديك '+r+' طلب جاهز للتجهيز. ابدأ بها قبل وصول طلبات جديدة حتى تقلل التراكم.','data-act="prepNow"','فتح مركز التجهيز'];
+  if(p)return ['📦 الأولوية الآن: إنهاء التغليف','لديك '+p+' طلب قيد التجهيز. بعد الإنهاء حدّث الحالة للشحن حتى لا تبقى الطلبات معلقة.','data-act="prepNow"','فتح مركز الشحن'];
+  if(sh)return ['📬 الأولوية الآن: متابعة الشحن','لديك '+sh+' طلب في الشحن. تابع الاستلام حتى تُغلق الطلبات.','data-filter="shipped"','متابعة الشحن'];
   return ['🤖 EMD يقترح عليك الآن','الوضع هادئ حاليًا. راجع الطلبات الجديدة وتأكد أن كل شيء جاهز.','data-go="orders"','فتح الطلبات']}
 function dayHtml(){
   var a=insActive(),td=insToday(),dk=dkey(new Date()),cnt=function(s){return a.filter(function(o){return status(o)===s}).length};

@@ -95,7 +95,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 حساب المبلغ: subtotal/total/paid/remaining/payState ورسوم التوصيل.
 
 **الدوال (8):** `subtotal`، `total`، `cost`، `payOld`، `legacyPaid`، `payState`، `paid`، `remaining`
-### `lib/stock.js` — 73 سطر
+### `lib/stock.js` — 74 سطر
 المخزون: available وshortage وdemand، وترقية الطلبات المنتظرة promoteWaiting.
 
 **الدوال (6):** `available`، `shortage`، `demand`، `promoteWaiting`، `stockReconcile`، `rcAlert`

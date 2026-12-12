@@ -116,7 +116,7 @@ function addSetting(){
   var box=st.closest('.emd-v80-box,.emd-v80-card')||st.parentNode;
   var row=document.createElement('div');row.id='emdV73Auto';
   row.style.cssText='margin:12px 0;padding:12px;border:1px solid #e5eaf0;border-radius:14px;background:#fafbfd;font-size:14px;direction:rtl';
-  row.innerHTML='<div style="font-weight:700;margin-bottom:6px">🔒 القفل التلقائي</div><div style="color:#687384;font-size:12px;margin-bottom:8px">يقفل التطبيق إذا تُرك بدون استخدام، أو لما ترجع له بعد غياب. يعمل فقط إذا كانت كلمة المرور مفعّلة.</div>'+
+  row.innerHTML='<div style="font-weight:700;margin-bottom:6px">🔒 القفل التلقائي</div><div style="color:#687384;font-size:12px;margin-bottom:8px">يقفل التطبيق إذا تُرك بدون استخدام، أو عند العودة إليه بعد غياب. يعمل فقط إذا كانت كلمة المرور مفعّلة.</div>'+
     '<select id="emdV73AutoSel" style="width:auto;padding:9px 10px;border:1px solid #e5eaf0;border-radius:11px;font:inherit;background:#fff"><option value="5">بعد 5 دقائق</option><option value="15">بعد 15 دقيقة</option><option value="30">بعد 30 دقيقة</option><option value="60">بعد ساعة</option><option value="0">بدون قفل تلقائي</option></select>';
   box.appendChild(row);
   var sel=document.getElementById('emdV73AutoSel');sel.value=String(mins());

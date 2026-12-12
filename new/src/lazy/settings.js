@@ -796,8 +796,8 @@ function state(){
 function dots(){var h='';for(var i=0;i<5;i++)h+='<i class="'+(i===step?'on':i<step?'done':'')+'"></i>';return '<div class="emd92-dots">'+h+'</div>'}
 function view(){
   if(step===0)return dots()+'<div class="emd92-hero">👋</div><h3 style="text-align:center">أهلًا بك في EMD Business</h3><p class="emd92-sub" style="text-align:center">نجهّز متجرك في دقيقتين، وبعدها تبدأ تستقبل طلباتك بسهولة.</p>'+
-    '<ul class="emd92-why"><li>🤖 الصق رسالة العميل من واتساب، والتطبيق يطلّع الاسم والرقم والمنتجات لحاله</li><li>🚚 تتبّع الشحنات وأرسل للعميل رابط التتبع برسالة جاهزة</li><li>💰 اعرف مبيعاتك وأرباحك والمبالغ التي لم تُحصَّل</li></ul>'+
-    '<div class="emd92-act"><button class="emd92-go" data-k="next">🚀 ابدأ الإعداد</button><button class="emd92-gh" data-k="login">☁️ عندي حساب، سجّل دخول</button><button class="emd92-gh" data-k="restore">📂 عندي ملف نسخة احتياطية</button><button class="emd92-link" data-k="skip">تخطي، بجهّز لاحقًا</button></div>';
+    '<ul class="emd92-why"><li>🤖 الصق رسالة العميل من واتساب، والتطبيق يستخرج الاسم والرقم والمنتجات تلقائيًا</li><li>🚚 تتبّع الشحنات وأرسل للعميل رابط التتبع برسالة جاهزة</li><li>💰 اعرف مبيعاتك وأرباحك والمبالغ التي لم تُحصَّل</li></ul>'+
+    '<div class="emd92-act"><button class="emd92-go" data-k="next">🚀 ابدأ الإعداد</button><button class="emd92-gh" data-k="login">☁️ لدي حساب، تسجيل الدخول</button><button class="emd92-gh" data-k="restore">📂 عندي ملف نسخة احتياطية</button><button class="emd92-link" data-k="skip">تخطي، سأجهّز لاحقًا</button></div>';
   if(step===1){var lg=lsGet(LOGO)||'';
     return dots()+'<h3>🏪 متجرك</h3><p class="emd92-sub">يظهر اسم متجرك وشعارك في التطبيق والفواتير ورسائل واتساب للعملاء.</p>'+
     '<div class="emd92-id"><button type="button" class="emd92-logo" data-k="logo">'+(lg?'<img src="'+esc(lg)+'" alt="">':'📷<span>الشعار</span>')+'</button>'+
@@ -819,7 +819,7 @@ function view(){
     '<div class="emd92-done">'+(nm?'✅ المتجر: <b>'+esc(nm)+'</b><br>':'')+'✅ المنتجات: <b>'+np+'</b><br>✅ شركات الشحن: <b>'+(S.comps.length?esc(S.comps.join('، ')):'—')+'</b></div>'+
     '<p class="emd92-sub" style="margin-top:10px">جرّب الآن أهم ميزة: لصقنا لك رسالة طلب تجريبية، اضغط «تحليل الطلب» وشاهد كيف يقرؤها التطبيق.</p>'+
     '<div class="emd92-act"><button class="emd92-go" data-k="try">🤖 جرّب أول طلب من رسالة</button><button class="emd92-gh" data-k="finish">ابدأ الاستخدام</button></div>'+
-    '<button class="emd92-gh" data-k="signup" style="width:100%;margin-top:8px">☁️ أنشئ حساب يحفظ بياناتك في السحابة</button><div class="emd92-tip">بالحساب تنحفظ بياناتك تلقائيًا، وتفتحها من أي جهاز لو ضاع جوالك.</div>';
+    '<button class="emd92-gh" data-k="signup" style="width:100%;margin-top:8px">☁️ أنشئ حسابًا يحفظ بياناتك في السحابة</button><div class="emd92-tip">بالحساب تُحفظ بياناتك تلقائيًا، وتفتحها من أي جهاز إذا ضاع هاتفك.</div>';
 }
 function nav(){return '<div class="emd92-act two"><button class="emd92-gh" data-k="back">→ رجوع</button><button class="emd92-go" data-k="next">التالي ←</button></div>'}
 function paint(){if(!ov)return;var b=ov.firstChild;b.innerHTML=view();b.scrollTop=0;var f=b.querySelector('input');if(f&&step!==3&&!f.value)setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},80)}
@@ -861,7 +861,7 @@ function open(force){
     if(b.hasAttribute('data-c')){var c=b.getAttribute('data-c'),i=S.comps.findIndex(function(x){return nrm(x)===nrm(c)});if(i>=0)S.comps.splice(i,1);else S.comps.push(c);paint();return}
     if(k==='next'){readStep();commit();step++;paint();return}
     if(k==='back'){readStep();step=Math.max(0,step-1);paint();return}
-    if(k==='skip'){if(confirm('تخطي الإعداد؟ تقدر ترجع له من الإعدادات ← معالج الإعداد السريع.'))done();return}
+    if(k==='skip'){if(confirm('تخطي الإعداد؟ يمكنك العودة إليه من الإعدادات ← معالج الإعداد السريع.'))done();return}
     if(k==='restore'){done();RW.EMDSetH.backup();return}
     if(k==='logo'){readStep();var pick=window.EMDProductImageV81&&window.EMDProductImageV81.pick;if(pick)pick(function(u){lsSet(LOGO,u);try{window.EMDLookV89&&window.EMDLookV89.apply()}catch(e){}paint()});return}
     if(k==='addp'){readStep();S.prods.push({name:'',price:'',stock:''});paint();var rs=ov.querySelectorAll('.emd92-prow .n');rs[rs.length-1]&&rs[rs.length-1].focus();return}

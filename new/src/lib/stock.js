@@ -35,7 +35,7 @@ function stockReconcile(quiet){
     var set=function(o,s,sh){if(o.status!==s||o.preparationStatus!==s||!same(o.stockShortage,sh)){o.status=s;o.preparationStatus=s;o.stockShortage=sh;ch++}};
     var fixed=[],blocked=[],promoted=[];
     os.forEach(function(o){if(o.stockDeducted===true&&['new','waiting','ready'].indexOf(st(o))>=0&&Array.isArray(o.stockShortage)&&o.stockShortage.length){
-      set(o,'shipped',[]);if(!Array.isArray(o.history))o.history=[];o.history.push({type:'status',detail:'🔧 رجع «تم الشحن» (تصحيح حماية المخزون)',at:now});fixed.push(oidf(o))}});
+      set(o,'shipped',[]);if(!Array.isArray(o.history))o.history=[];o.history.push({type:'status',detail:'🔧 أُعيد إلى «تم الشحن» (تصحيح حماية المخزون)',at:now});fixed.push(oidf(o))}});
     var oldR=ps.map(function(p){return [p.reserved,p.available]});
     ps.forEach(function(p){p.reserved=0});
     var used={};
@@ -70,4 +70,5 @@ function rcAlert(msg){
   if(e.getAttribute('data-off')===msg)return;
   e.innerHTML='<button type="button" class="x" aria-label="إغلاق">×</button><b>🔒 حماية المخزون</b><small>'+esc(msg)+'</small>';e.classList.add('show');
   e.querySelector('.x').onclick=function(){e.setAttribute('data-off',msg);e.classList.remove('show')};
+  clearTimeout(rcAlert.t);rcAlert.t=setTimeout(function(){e.setAttribute('data-off',msg);e.classList.remove('show')},9000); /* يختفي وحده حتى لا يغطي الشاشة */
 }

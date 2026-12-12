@@ -29,12 +29,12 @@ function hash(pin,salt){var s=String(salt||'emd')+':'+String(pin);try{if(window.
   var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return Promise.resolve('d'+h.toString(16))}
 function salt(){return Math.random().toString(36).slice(2,10)}
 
-/* ---------- شاشة «مين يستخدم التطبيق؟» ---------- */
+/* ---------- شاشة «من يستخدم التطبيق؟» ---------- */
 var lockEl=null,pickId=null,pin='',fails=0,blockUntil=0;
 function showLock(){var c=cfg();if(!c.enabled)return hideLock();if(!lockEl){lockEl=document.createElement('div');lockEl.className='emd108-lock';lockEl.id='emd108Lock';document.body.appendChild(lockEl);lockEl.addEventListener('click',onLock)}
   pin='';var h='<div class="card">';
   if(!pickId){var list=[{id:'owner',name:ownerName(),ic:'👑',sub:'المدير'}].concat(c.staff.filter(function(s){return s.active!==false}).map(function(s){return {id:s.id,name:s.name,ic:'👷',sub:'موظف'}}));
-    h+='<div style="font-size:34px">🔐</div><h2>مين يستخدم التطبيق؟</h2><p>اختر اسمك واكتب رمزك السري.</p><div class="emd108-users">'+list.map(function(u){return '<button type="button" data-u="'+esc(u.id)+'"><span>'+u.ic+'</span>'+esc(u.name)+'<small>'+u.sub+'</small></button>'}).join('')+'</div>'}
+    h+='<div style="font-size:34px">🔐</div><h2>من يستخدم التطبيق؟</h2><p>اختر اسمك واكتب رمزك السري.</p><div class="emd108-users">'+list.map(function(u){return '<button type="button" data-u="'+esc(u.id)+'"><span>'+u.ic+'</span>'+esc(u.name)+'<small>'+u.sub+'</small></button>'}).join('')+'</div>'}
   else{var nm=pickId==='owner'?ownerName():((c.staff.find(function(s){return s.id===pickId})||{}).name||'');
     h+='<div style="font-size:30px">'+(pickId==='owner'?'👑':'👷')+'</div><h2>'+esc(nm)+'</h2><p>اكتب رمزك السري (٤ أرقام)</p><div class="emd108-dots">'+[0,1,2,3].map(function(i){return '<i data-d="'+i+'"></i>'}).join('')+'</div><div class="emd108-err" id="emd108Err"></div>'+
       '<div class="emd108-pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-n="'+n+'">'+n+'</button>'}).join('')+'<button type="button" class="x" data-back="1">رجوع</button><button type="button" data-n="0">0</button><button type="button" class="x" data-del="1">⌫</button></div>'}
@@ -45,10 +45,10 @@ function onLock(e){var b=e.target.closest('button');if(!b)return;
   if(b.dataset.u){pickId=b.dataset.u;showLock();return}
   if(b.dataset.back){pickId=null;showLock();return}
   if(b.dataset.del){pin=pin.slice(0,-1);dots();return}
-  if(b.dataset.n!=null){if(Date.now()<blockUntil){$('emd108Err').textContent='⏳ انتظر شوي وجرّب مرة ثانية';return}if(pin.length>=4)return;pin+=b.dataset.n;dots();if(pin.length===4)check()}}
+  if(b.dataset.n!=null){if(Date.now()<blockUntil){$('emd108Err').textContent='⏳ انتظر قليلًا ثم حاول مرة أخرى';return}if(pin.length>=4)return;pin+=b.dataset.n;dots();if(pin.length===4)check()}}
 function check(){var c=cfg(),rec=pickId==='owner'?c.owner:(c.staff.find(function(s){return s.id===pickId})||{});var p=pin;
   hash(p,rec.salt).then(function(h){if(rec.pin&&h===rec.pin){fails=0;try{sessionStorage.setItem(WHO,JSON.stringify({id:pickId,at:Date.now()}))}catch(e){}var nm=pickId==='owner'?ownerName():rec.name;hideLock();apply();audit('دخول للتطبيق',nm);toast('👋 أهلاً '+nm);setTimeout(dueCheck,800)}
-    else{fails++;pin='';dots();var er=$('emd108Err');if(fails>=5){blockUntil=Date.now()+30000;fails=0;if(er)er.textContent='🚫 ٥ محاولات غلط. انتظر ٣٠ ثانية.'}else if(er)er.textContent='❌ الرمز غلط'}})}
+    else{fails++;pin='';dots();var er=$('emd108Err');if(fails>=5){blockUntil=Date.now()+30000;fails=0;if(er)er.textContent='🚫 ٥ محاولات خاطئة. انتظر ٣٠ ثانية.'}else if(er)er.textContent='❌ الرمز غير صحيح'}})}
 function switchUser(){try{sessionStorage.removeItem(WHO)}catch(e){}pickId=null;apply();showLock()}
 
 /* ---------- تطبيق الصلاحيات ---------- */
@@ -56,7 +56,7 @@ var OWNER_ONLY_RX=/^(?:👥 المستخدمون)/;
 function permFor(el){return RW.EMDPosH.permFor(el)}
 document.addEventListener('click',function(e){if(!cfg().enabled||e.target.closest('#emd108Lock'))return;var w=who();if(!w){e.preventDefault();e.stopImmediatePropagation();showLock();return}if(w.owner)return;
   var el=e.target.closest('button,[onclick],[role=button],a');if(!el)return;var p=permFor(el);if(!p)return;
-  if(p==='owner'||!can(p)){e.preventDefault();e.stopImmediatePropagation();toast('🔒 ليست لديك صلاحية: '+(p==='owner'?'إدارة الموظفين (للمدير بس)':PLABEL[p].replace(/^\S+\s/,'')))}},true);
+  if(p==='owner'||!can(p)){e.preventDefault();e.stopImmediatePropagation();toast('🔒 ليست لديك صلاحية: '+(p==='owner'?'إدارة الموظفين (للمدير فقط)':PLABEL[p].replace(/^\S+\s/,'')))}},true);
 function tag(){if(!cfg().enabled)return;[].slice.call(document.querySelectorAll('button,[onclick]')).forEach(function(el){if(el.__t108===el.textContent)return;el.__t108=el.textContent;var p=permFor(el);if(p)el.setAttribute('data-emd108',p);else el.removeAttribute('data-emd108')})}
 function apply(){var c=cfg(),w=who(),b=document.body;if(!b)return;
   PERMS.forEach(function(p){b.classList.toggle('emd108-no-'+p[0],!!(c.enabled&&w&&!w.owner&&!can(p[0])))});
@@ -80,29 +80,29 @@ function openOv(v){view=v;if(!ov){ov=document.createElement('div');ov.className=
 function closeOv(){if(ov){ov.remove();ov=null}document.body.classList.remove('emd93-open');editId=null}
 function head(t,sub){return '<div class="emd93-head"><div><h3>'+t+'</h3>'+(sub?'<small>'+sub+'</small>':'')+'</div><button type="button" class="emd93-x" data-k="x" aria-label="إغلاق">✕</button></div>'}
 function openMenu(){openOv('menu')}
-function openStaff(){var c=cfg(),w=who();if(c.enabled&&!(w&&w.owner)){toast('🔒 إدارة الموظفين للمدير بس');return}openOv('staff')}
+function openStaff(){var c=cfg(),w=who();if(c.enabled&&!(w&&w.owner)){toast('🔒 إدارة الموظفين للمدير فقط');return}openOv('staff')}
 function openClosing(){var c=cfg();if(c.enabled&&!can('closing')){toast('🔒 ليست لديك صلاحية: تقفيلة اليوم');return}closeOv();RW.EMDPosH.closing()}
 function render(){if(!ov)return;var box=ov.firstChild,h='',c=cfg(),w=who();
   if(view==='menu'){h=head((w.owner?'👑 ':'👷 ')+esc(w.name),w.owner?'المدير — كل الصلاحيات':'موظف')+
     '<button type="button" class="emd93-go" data-k="switch">🔄 تبديل المستخدم</button>'+
     (can('closing')||w.owner?'<button type="button" class="emd93-gh" data-k="closing">📊 تقفيلة اليوم</button>':'')+
     (w.owner?'<button type="button" class="emd93-gh" data-k="staff">👥 الموظفين والصلاحيات</button>':'')+
-    (!w.owner?'<div class="emd93-note">صلاحياتك: '+((w.perms||[]).map(function(p){return PLABEL[p]}).join('، ')||'عرض الطلبات بس')+'</div>':'')}
+    (!w.owner?'<div class="emd93-note">صلاحياتك: '+((w.perms||[]).map(function(p){return PLABEL[p]}).join('، ')||'عرض الطلبات فقط')+'</div>':'')}
   else if(view==='staff'){
     h=head('👥 الموظفين والصلاحيات','يدخل كل موظف باسمه ورمزه السري، ولا يرى إلا ما تسمح له به.');
-    h+='<label class="emd108-sw"><span>🔐 تفعيل نظام الموظفين<br><small style="color:#64748b">لما يكون مفعّل، التطبيق يسأل «مين يستخدم؟» كل ما ينفتح.</small></span><input type="checkbox" data-k="en"'+(c.enabled?' checked':'')+'></label>';
+    h+='<label class="emd108-sw"><span>🔐 تفعيل نظام الموظفين<br><small style="color:#64748b">عند تفعيله، يسأل التطبيق «من يستخدم؟» في كل مرة يُفتح فيها.</small></span><input type="checkbox" data-k="en"'+(c.enabled?' checked':'')+'></label>';
     if(!c.owner.pin||chOwner)h+='<div class="emd108-sec">👑 '+(chOwner?'رمز المدير الجديد':'رمز المدير (أنت)')+'</div><div class="emd93-f"><input id="emd108OP" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" autocomplete="off" style="letter-spacing:6px;text-align:center"></div><button type="button" class="emd93-go" data-k="setowner">💾 حفظ رمز المدير</button>';
     else h+='<div class="emd108-st"><div class="a"><b>👑 '+esc(ownerName())+'</b><small>المدير — كل الصلاحيات</small></div><button type="button" data-k="chowner">تغيير الرمز</button></div>';
     h+='<div class="emd108-sec">👷 الموظفين ('+c.staff.length+')</div>';
-    h+=c.staff.length?c.staff.map(function(s){return '<div class="emd108-st"><div class="a"><b>'+(s.active===false?'⏸️ ':'')+esc(s.name)+'</b><small>'+((s.perms||[]).length?(s.perms||[]).length+' صلاحيات':'عرض الطلبات بس')+'</small></div><button type="button" data-k="edit" data-id="'+esc(s.id)+'">تعديل</button></div>'}).join(''):'<div class="emd93-note">لا يوجد موظفون بعد.</div>';
+    h+=c.staff.length?c.staff.map(function(s){return '<div class="emd108-st"><div class="a"><b>'+(s.active===false?'⏸️ ':'')+esc(s.name)+'</b><small>'+((s.perms||[]).length?(s.perms||[]).length+' صلاحيات':'عرض الطلبات فقط')+'</small></div><button type="button" data-k="edit" data-id="'+esc(s.id)+'">تعديل</button></div>'}).join(''):'<div class="emd93-note">لا يوجد موظفون بعد.</div>';
     h+='<button type="button" class="emd93-gh" data-k="add">➕ إضافة موظف</button>';
     h+='<div class="emd108-sec">📊 تقفيلة اليوم</div><button type="button" class="emd93-gh" data-k="closing">فتح التقفيلة وإعداداتها</button>';
-    h+='<div class="emd93-note">🔒 الرموز تنحفظ مشفّرة. إذا الموظف نسى رمزه، غيّره له من «تعديل».</div>'}
+    h+='<div class="emd93-note">🔒 تُحفظ الرموز مشفّرة. إذا نسي الموظف رمزه، غيّره له من «تعديل».</div>'}
   else if(view==='emp'){var s=editId?c.staff.find(function(x){return x.id===editId}):null,P=s?(s.perms||[]):['create','status'];
     h=head(s?'✏️ تعديل موظف':'➕ موظف جديد','')+'<div class="emd93-f"><label>الاسم</label><input id="emd108N" maxlength="30" value="'+esc(s?s.name:'')+'" placeholder="مثال: سالم"><label>'+(s?'رمز سري جديد (اتركه فارغًا إذا كنت لا تريد تغييره)':'الرمز السري (٤ أرقام)')+'</label><input id="emd108P" inputmode="numeric" maxlength="4" autocomplete="off" style="letter-spacing:6px;text-align:center" placeholder="••••"></div>'+
       '<div class="emd108-sec">الصلاحيات</div><div class="emd108-presets">'+PRESETS.map(function(p,i){return '<button type="button" data-k="preset" data-i="'+i+'">'+p[0]+'</button>'}).join('')+'</div>'+
       PERMS.map(function(p){return '<label class="emd108-sw"><span>'+p[1]+'</span><input type="checkbox" data-perm="'+p[0]+'"'+(P.indexOf(p[0])>=0?' checked':'')+'></label>'}).join('')+
-      '<div class="emd93-note">👁️ كل الموظفين يقدرون يشوفون الطلبات. الصلاحيات تتحكم بالباقي.</div>'+
+      '<div class="emd93-note">👁️ يستطيع كل الموظفين رؤية الطلبات، والصلاحيات تتحكم في الباقي.</div>'+
       (s?'<label class="emd108-sw"><span>⏸️ إيقاف الموظف مؤقتًا</span><input type="checkbox" id="emd108Off"'+(s.active===false?' checked':'')+'></label>':'')+
       '<button type="button" class="emd93-go" data-k="saveemp">💾 حفظ</button>'+(s?'<button type="button" class="emd93-link" data-k="delemp" style="color:#be123c">🗑️ حذف الموظف</button>':'')+'<button type="button" class="emd93-link" data-k="staff">رجوع</button><div class="emd93-msg" id="emd108M"></div>'}
   else if(view==='closing'){h=closingHtml()}
@@ -268,7 +268,7 @@ function recover(){
     if(np.length!==4){er.textContent='يجب أن يتكون الرمز الجديد من ٤ أرقام.';return}
     var c2=rd();
     hash(code,c2.owner.rec.salt).then(function(h){
-      if(h!==c2.owner.rec.h){var n=(f.n||0)+1,o={n:n};if(n>=5){o={n:0,until:Date.now()+5*60000};er.textContent='🚫 ٥ محاولات غلط. انتظر ٥ دقائق.'}else er.textContent='❌ رمز الاسترجاع غير صحيح ('+(5-n)+' محاولات متبقية)';try{PLS.setItem(FK,JSON.stringify(o))}catch(e){}return}
+      if(h!==c2.owner.rec.h){var n=(f.n||0)+1,o={n:n};if(n>=5){o={n:0,until:Date.now()+5*60000};er.textContent='🚫 ٥ محاولات خاطئة. انتظر ٥ دقائق.'}else er.textContent='❌ رمز الاسترجاع غير صحيح ('+(5-n)+' محاولات متبقية)';try{PLS.setItem(FK,JSON.stringify(o))}catch(e){}return}
       var sl=c2.owner.salt||salt();
       hash(np,sl).then(function(ph){c2.owner.salt=sl;c2.owner.pin=ph;wr(c2);try{PLS.removeItem(FK)}catch(e){}
         close();toast('✅ تم تغيير رمز المدير. ادخل بالرمز الجديد');

@@ -262,7 +262,7 @@ details.more summary{font-weight:800;padding:8px 0;cursor:pointer}
 .welcome{max-width:520px;margin:40px auto;background:#fff;border-radius:20px;padding:22px;box-shadow:var(--sh);text-align:center}
 .welcome img{width:64px}
 .welcome .btn{display:block;width:100%;margin-top:10px}
-.rc-alert{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:1000001;background:#fff;color:#18202a;border:1px solid #ddd;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,.16);padding:13px 34px 13px 16px;max-width:92%;display:none}.rc-alert.show{display:block}.rc-alert b{display:block;margin-bottom:4px}.rc-alert small{opacity:.72}.rc-alert .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
+.rc-alert{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:1000001;background:#fff;color:#18202a;border:1px solid #ddd;border-radius:15px;box-shadow:0 8px 30px rgba(0,0,0,.16);padding:13px 34px 13px 16px;width:min(92vw,440px);box-sizing:border-box;display:none}.rc-alert.show{display:block}.rc-alert b{display:block;margin-bottom:4px}.rc-alert small{opacity:.72}.rc-alert .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;cursor:pointer;color:inherit}
 #lkCover{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(180deg,#f5f7fb,#eef2f7)}
 /* تعديل سريع (نافذة المنتجات V16/V51/V144 + نافذة الكمية V146) */
 .qe-hb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qe-hb .btn{white-space:nowrap}
@@ -608,7 +608,7 @@ function stockReconcile(quiet){
     var set=function(o,s,sh){if(o.status!==s||o.preparationStatus!==s||!same(o.stockShortage,sh)){o.status=s;o.preparationStatus=s;o.stockShortage=sh;ch++}};
     var fixed=[],blocked=[],promoted=[];
     os.forEach(function(o){if(o.stockDeducted===true&&['new','waiting','ready'].indexOf(st(o))>=0&&Array.isArray(o.stockShortage)&&o.stockShortage.length){
-      set(o,'shipped',[]);if(!Array.isArray(o.history))o.history=[];o.history.push({type:'status',detail:'🔧 رجع «تم الشحن» (تصحيح حماية المخزون)',at:now});fixed.push(oidf(o))}});
+      set(o,'shipped',[]);if(!Array.isArray(o.history))o.history=[];o.history.push({type:'status',detail:'🔧 أُعيد إلى «تم الشحن» (تصحيح حماية المخزون)',at:now});fixed.push(oidf(o))}});
     var oldR=ps.map(function(p){return [p.reserved,p.available]});
     ps.forEach(function(p){p.reserved=0});
     var used={};
@@ -643,6 +643,7 @@ function rcAlert(msg){
   if(e.getAttribute('data-off')===msg)return;
   e.innerHTML='<button type="button" class="x" aria-label="إغلاق">×</button><b>🔒 حماية المخزون</b><small>'+esc(msg)+'</small>';e.classList.add('show');
   e.querySelector('.x').onclick=function(){e.setAttribute('data-off',msg);e.classList.remove('show')};
+  clearTimeout(rcAlert.t);rcAlert.t=setTimeout(function(){e.setAttribute('data-off',msg);e.classList.remove('show')},9000); /* يختفي وحده حتى لا يغطي الشاشة */
 }
 
 /* ===== lib/customers.js ===== */
@@ -961,7 +962,7 @@ function archRefresh(){archLast=Date.now();return archAll().then(function(a){var
 function archTick(){if(!document.hidden&&Date.now()-archLast>6e4)archRefresh()}
 /* نافذة «🗄️ أرشيف الطلبات» (V67) تُحمَّل عند الطلب من lazy/archive.js (tools/port-archive.py) */
 var ARCH_P=null;
-function archLoad(){if(!ARCH_P){window.EMDPosH=window.EMDPosH||posHelpers();ARCH_P=loadScript('archive.js?v=6ae65d5b').catch(function(e){ARCH_P=null;throw e})}return ARCH_P}
+function archLoad(){if(!ARCH_P){window.EMDPosH=window.EMDPosH||posHelpers();ARCH_P=loadScript('archive.js?v=b5c62d27').catch(function(e){ARCH_P=null;throw e})}return ARCH_P}
 function archWin(q){archLoad().then(function(){EMDArchiveV67.open(q==null?undefined:q)},function(){toast('تعذّر فتح الأرشيف. تحقّق من الاتصال.')})}
 /* الأرشفة التلقائية مثل التطبيق الحالي: بعد 9 ثوانٍ من الفتح ثم كل 6 ساعات (لا تعمل في التجربة) */
 function archAutoRun(){if(!cloudCanWrite())return;archLoad().then(function(){return EMDArchiveV67.reconcile().then(function(){return EMDArchiveV67.archiveNow(false)})}).then(function(n){if(n){toast('🗄️ نُقل '+n+' طلب مستلم إلى الأرشيف');dirty();render();archRefresh()}}).catch(function(e){console.warn('archive',e)})}
@@ -1553,7 +1554,7 @@ function setHelpers(){var h=posHelpers(),L=h.ls;
     get length(){try{return LS.length}catch(e){return 0}},key:function(i){try{return LS.key(i)}catch(e){return null}}};
   h.alias.EMDArchiveV67={exportAll:function(){return archAll()}};return h}
 function setLoad(){if(window.EMDBusinessProfileV333&&window.EMDOrderTemplatesV121)return Promise.resolve();if(SET_P)return SET_P;window.EMDSetH=window.EMDSetH||setHelpers();
-  SET_P=loadScript('settings.js?v=bcf9e8ec').catch(function(e){SET_P=null;throw e});return SET_P}
+  SET_P=loadScript('settings.js?v=5088e6cd').catch(function(e){SET_P=null;throw e});return SET_P}
 function setRun(fn){setLoad().then(fn,function(){toast('تعذّر الفتح. تحقّق من الاتصال.')})}
 /* المدير = كل الصلاحيات (حتى يُنقل نظام الموظفين) */
 function stOwner(){try{var w=window.EMDStaffV108&&EMDStaffV108.who();return !window.EMDStaffV108||!!(w&&w.owner)}catch(e){return true}}
@@ -1571,7 +1572,7 @@ function pwaInstall(){
 var ST_P=null;
 function stCfgOn(){try{var c=JSON.parse(POS_LS.getItem('emd_v108_staff')||'null');return !!(c&&c.enabled)}catch(e){return false}}
 function stLoad(){if(window.EMDStaffV108)return Promise.resolve(window.EMDStaffV108);if(ST_P)return ST_P;window.EMDPosH=window.EMDPosH||posHelpers();
-  ST_P=loadScript('staff.js?v=7a9cd414').then(function(){return window.EMDStaffV108},function(e){ST_P=null;throw e});return ST_P}
+  ST_P=loadScript('staff.js?v=8a420a85').then(function(){return window.EMDStaffV108},function(e){ST_P=null;throw e});return ST_P}
 function stCan(p){try{return !window.EMDStaffV108||!EMDStaffV108.on()||EMDStaffV108.can(p)}catch(e){return true}}
 function stDeny(p){if(stCan(p))return false;toast('🔒 ليست لديك صلاحية لهذا الإجراء.');return true}
 function stWho(){try{var w=window.EMDStaffV108&&EMDStaffV108.on()&&EMDStaffV108.who();return w?{id:w.id,name:w.name}:null}catch(e){return null}}
@@ -1588,7 +1589,7 @@ function stViewGuard(can){var v={customers:'customers',perf:'finance'}[state.vie
 var LK_P=null;
 function lkHas(){try{var r=JSON.parse(POS_LS.getItem('emd_business_password_v80')||'null');return !!(r&&r.hash)}catch(e){return false}}
 function lkLoad(){if(window.unlockV80)return Promise.resolve();if(LK_P)return LK_P;window.EMDPosH=window.EMDPosH||posHelpers();
-  LK_P=loadScript('lock.js?v=d1bda2fe').then(lkCoverOff,function(e){LK_P=null;lkCoverOff();throw e});return LK_P}
+  LK_P=loadScript('lock.js?v=93d50526').then(lkCoverOff,function(e){LK_P=null;lkCoverOff();throw e});return LK_P}
 /* غطاء مؤقت حتى تُحمَّل شاشة القفل، فلا تظهر البيانات لحظة الفتح */
 function lkCover(){if(POS_LS.getItem('emd_business_locked_v80')!=='1'||$('lkCover'))return;var d=document.createElement('div');d.id='lkCover';document.body.appendChild(d)}
 function lkCoverOff(){var d=$('lkCover');if(d)d.remove()}
@@ -1637,7 +1638,7 @@ function langToggle(){langSet(langGet()==='en'?'ar':'en')}
 function langDesc(){return langGet()==='en'?'الحالية: English. اضغط للتبديل إلى العربية.':'الحالية: العربية. اضغط للتبديل إلى English.'}
 window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};
 function langBoot(){if(langGet()!=='en')return;window.EMDLangV98.lang=function(){return 'en'};window.EMDPosH=window.EMDPosH||posHelpers();
-  loadScript('lang.js?v=fc8792f4').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
+  loadScript('lang.js?v=cc5319ae').catch(function(){window.EMDLangV98={lang:function(){return 'ar'},set:langSet,t:function(s){return String(s)}};toast('تعذّر تحميل الواجهة الإنجليزية.')})}
 /* زر «🌐 English» أعلى معالج الإعداد (كما في التطبيق الحالي) */
 function langWiz(){var h=document.querySelector('#emd92Ov .emd92-hero');if(!h||h.parentNode.querySelector('.emd98-wiz'))return;var en=langGet()==='en';
   var b=document.createElement('button');b.type='button';b.className='emd98-lang emd98-wiz emd-no-i18n';b.style.cssText='display:block;margin:0 auto 10px';
@@ -2440,11 +2441,11 @@ function insToday(){var dk=dkey(new Date());return db.orders.filter(function(o){
 function insRow(o,btn){return '<div class="irow"><div><b>'+esc(onum(o))+'</b> — '+esc(cname(o)||'اسم غير مذكور')+'<small>📍 '+esc(cplace(o)||'غير محدد')+' · '+ST[status(o)].i+' '+ST[status(o)].l+(o.due?' · ⏰ قبل '+esc(o.due):'')+'</small></div>'+(btn||'<button class="btn sm dark" data-act="open" data-id="'+esc(oid(o))+'">التفاصيل</button>')+'</div>'}
 function insAge(o){var t=new Date(o.shippedAt||o.updatedAt||0).getTime();return t?(Date.now()-t)/36e5:0}
 function insReco(){var a=insActive(),c=function(s){return a.filter(function(o){return status(o)===s}).length},due=a.filter(function(o){return o.due}).length,w=c('waiting'),r=c('ready'),p=c('packing'),sh=c('shipped');
-  if(due)return ['⏰ الأولوية الآن: مواعيد العملاء','عندك '+due+' طلب مرتبط بموعد أو مهلة. راجع هذه الطلبات أولًا حتى تضمن تجهيزها في الوقت المطلوب.','data-go="orders"','مراجعة المواعيد'];
-  if(w)return ['📦 الأولوية الآن: توفير المنتجات','عندك '+w+' طلب بانتظار المنتجات. إضافة المخزون المناسب ستنقل الطلبات الجاهزة تلقائيًا إلى مرحلة التجهيز.','data-go="stock"','فتح المخزن'];
-  if(r)return ['🛠️ الأولوية الآن: التجهيز','عندك '+r+' طلب جاهز للتجهيز. ابدأ بها قبل وصول طلبات جديدة حتى تقلل التراكم.','data-act="prepNow"','فتح مركز التجهيز'];
-  if(p)return ['📦 الأولوية الآن: إنهاء التغليف','عندك '+p+' طلب قيد التجهيز. بعد الإنهاء حدّث الحالة للشحن حتى لا تبقى الطلبات معلقة.','data-act="prepNow"','فتح مركز الشحن'];
-  if(sh)return ['📬 الأولوية الآن: متابعة الشحن','عندك '+sh+' طلب في الشحن. تابع الاستلام حتى تُغلق الطلبات.','data-filter="shipped"','متابعة الشحن'];
+  if(due)return ['⏰ الأولوية الآن: مواعيد العملاء','لديك '+due+' طلب مرتبط بموعد أو مهلة. راجع هذه الطلبات أولًا حتى تضمن تجهيزها في الوقت المطلوب.','data-go="orders"','مراجعة المواعيد'];
+  if(w)return ['📦 الأولوية الآن: توفير المنتجات','لديك '+w+' طلب بانتظار المنتجات. إضافة المخزون المناسب ستنقل الطلبات الجاهزة تلقائيًا إلى مرحلة التجهيز.','data-go="stock"','فتح المخزن'];
+  if(r)return ['🛠️ الأولوية الآن: التجهيز','لديك '+r+' طلب جاهز للتجهيز. ابدأ بها قبل وصول طلبات جديدة حتى تقلل التراكم.','data-act="prepNow"','فتح مركز التجهيز'];
+  if(p)return ['📦 الأولوية الآن: إنهاء التغليف','لديك '+p+' طلب قيد التجهيز. بعد الإنهاء حدّث الحالة للشحن حتى لا تبقى الطلبات معلقة.','data-act="prepNow"','فتح مركز الشحن'];
+  if(sh)return ['📬 الأولوية الآن: متابعة الشحن','لديك '+sh+' طلب في الشحن. تابع الاستلام حتى تُغلق الطلبات.','data-filter="shipped"','متابعة الشحن'];
   return ['🤖 EMD يقترح عليك الآن','الوضع هادئ حاليًا. راجع الطلبات الجديدة وتأكد أن كل شيء جاهز.','data-go="orders"','فتح الطلبات']}
 function dayHtml(){
   var a=insActive(),td=insToday(),dk=dkey(new Date()),cnt=function(s){return a.filter(function(o){return status(o)===s}).length};
