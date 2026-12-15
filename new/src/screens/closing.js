@@ -23,7 +23,7 @@ function closingText(r){
   var t='📊 تقفيلة '+(storeName()||'المتجر')+' — '+dl+'\n\n'+
     '📦 طلبات اليوم: '+r.newO+'\n💰 مبيعات اليوم: '+money(r.sales)+' '+CUR+(r.ds.count?' (طلبات '+money(r.ordSales)+' + بيع مباشر '+money(r.ds.sales)+')':'')+'\n✅ المحصّل اليوم: '+money(r.paidToday)+' '+CUR+'\n⏳ إجمالي غير المحصّل: '+money(r.due)+' '+CUR+'\n\n'+
     '🚚 شُحن اليوم: '+r.shipped+'\n📬 استلمها العملاء: '+r.received+(r.cancelled?'\n❌ ملغى: '+r.cancelled:'')+'\n\n'+
-    '🟢 جاهز للتجهيز: '+r.ready+'\n🛠️ قيد التجهيز: '+r.packing+'\n⏳ بانتظار المنتجات: '+r.waiting+(r.ds.count?'\n\n🛍️ البيع المباشر اليوم: '+r.ds.count+' فاتورة — '+money(r.ds.sales)+' '+CUR:'');
+    '🟢 جاهزة للتجهيز: '+r.ready+'\n🛠️ قيد التجهيز: '+r.packing+'\n⏳ بانتظار المنتجات: '+r.waiting+(r.ds.count?'\n\n🛍️ البيع المباشر اليوم: '+r.ds.count+' فاتورة — '+money(r.ds.sales)+' '+CUR:'');
   if(top.length)t+='\n\n🏆 الأكثر طلبًا اليوم:\n'+top.map(function(n){return '• '+n+' × '+r.prods[n]}).join('\n');
   if(r.low.length)t+='\n\n⚠️ مخزون قليل: '+r.low.slice(0,6).join('، ');
   return t+'\n\n— EMD Business';
@@ -45,7 +45,7 @@ function closingSheet(){
   d.addEventListener('click',function(e){var b=e.target.closest('[data-cl]');if(!b)return;var k=b.dataset.cl,c=closeCfg();
     if(k==='wa'){var p=waPhone(c.wa);window.open('https://wa.me/'+(p||'')+'?text='+encodeURIComponent(txt),'_blank')}
     else if(k==='mail'){location.href='mailto:'+encodeURIComponent(c.email)+'?subject='+encodeURIComponent('تقفيلة '+(storeName()||'المتجر')+' — '+today)+'&body='+encodeURIComponent(txt)}
-    else if(k==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast('📋 نُسخ الملخص')})}
+    else if(k==='copy'){copyText(txt,'📋 نُسخ الملخص')}
     else if(k==='done'){var a=closings().filter(function(x){return x.dk!==today});a.push({dk:today,at:new Date().toISOString(),newO:r.newO,sales:r.sales,paidToday:r.paidToday});lsSet(CLOSINGS_KEY,JSON.stringify(a.slice(-120)));closeSheet(d);toast('🔒 تم تقفيل اليوم');closingSheet()}});
 }
 /* التذكير: يُفحص مع تحديث الساعة (لا مؤقت إضافي) */

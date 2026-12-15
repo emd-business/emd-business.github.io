@@ -188,6 +188,12 @@ nav#bar .plus .ic{background:var(--navy);color:#fff;width:42px;height:42px;borde
 .sheet{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
+/* نافذة الملصق على الكمبيوتر: الطباعة العادية أولًا، والبلوتوث والمشاركة للجوال (مراجعة الاستخدام 2026-12-12) */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#emd418 .hint{display:none}#emd418 .ft [data-a8=print]{order:-1;grid-column:1/-1;border:0;color:#fff;background:#1e3a8a;box-shadow:inset 0 -4px 0 #f59e0b}#emd418 .ft [data-a8=share]{grid-column:auto;color:#0f172a;background:#fff;border:1px solid #e5e7ef;box-shadow:none}#emd418 .e422-go{height:38px!important;font-size:13px!important;background:#fff!important;color:#1e3a8a!important;border:1px solid #c7d2fe!important;box-shadow:none!important}}
+/* نافذة الفاتورة على شاشة قصيرة: أزرار في صف واحد صغير، والمعاينة تأخذ المساحة (مراجعة الاستخدام 2026-12-12) */
+@media (max-height:700px) and (min-width:600px){#e443S .e443-hd{padding-top:8px;padding-bottom:8px}#e443S .e443-tp{flex:none;min-height:34px}#e443S .e443-act{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px;padding-top:6px;padding-bottom:6px}#e443S .e443-act .e443-g{display:contents!important}#e443S .e443-act .e443-b{height:38px;min-height:38px;flex:1 1 calc(25% - 6px)!important;width:auto!important;max-width:calc(25% - 4px);font-size:12.5px;padding:0 10px;margin:0}#e443S .e443-act .e443-b.p{flex-basis:100%!important;max-width:none}#e443S .e443-act .e443-b.l{flex-basis:100%!important;max-width:none;height:26px;min-height:26px}}
+/* حالة الحفظ السحابي ظاهرة في الرأس عندما تكون البيانات محفوظة (مراجعة الاستخدام 2026-12-12) */
+body:not(.hopen) .hbtns #cloudChip.ok{display:inline-flex!important;align-items:center}
 .sheet .box>.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:#fff;padding:4px 0 10px;z-index:2}
 .sheet .box>.sh h3{margin:0;font-size:21px;font-weight:900}
 .sheet .box>.sh small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}

@@ -156,3 +156,15 @@ function ofSummary(o){var s=status(o),ps=payState(o),its=items(o);
     (num(o.deliveryFee)?r('🚚 التوصيل',money(num(o.deliveryFee))):'')+(num(o.discount)?r('🏷️ الخصم',money(num(o.discount))):'')+
     r('💰 الإجمالي',money(total(o))+' '+CUR)+r('💳 الدفع',pay)+
     r('🚚 الشركة',esc(o.company||''))+r('🔢 التتبع',esc(o.tracking||''))+r('📝 ملاحظات',esc(o.notes||o.note||''))+'</div>'}
+/* اختيار المنتج مع بحث عندما تكون القائمة طويلة (مراجعة الاستخدام 2026-12-12: 37 منتجًا بلا بحث) */
+function pickProd(sel){
+  var os=[].slice.call(sel.options).filter(function(o){return o.value});
+  var d=openSheet('<div class="sh"><div><h3>📦 اختر المنتج</h3><small>'+os.length+' منتجًا</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+    '<input class="in" id="ppQ" type="search" placeholder="🔎 اكتب جزءًا من اسم المنتج" autocomplete="off" style="margin-bottom:8px"><div id="ppL" class="list"></div>');
+  var L=d.querySelector('#ppL'),Q=d.querySelector('#ppQ');
+  var paint=function(){var q=normTxt(Q.value||'');L.innerHTML=os.filter(function(o){return !q||normTxt(o.textContent).indexOf(q)>-1}).slice(0,80).map(function(o){return '<button type="button" class="btn" style="width:100%;justify-content:flex-start;margin:4px 0;'+(o.value===sel.value?'border-color:var(--navy);font-weight:900':'')+'" data-pv="'+esc(o.value)+'">'+esc(o.textContent)+'</button>'}).join('')||'<div class="empty">لا يوجد منتج بهذا الاسم.</div>'};
+  Q.addEventListener('input',paint);paint();setTimeout(function(){Q.focus()},50);
+  L.addEventListener('click',function(e){var b=e.target.closest('[data-pv]');if(!b)return;sel.value=b.getAttribute('data-pv');sel.dispatchEvent(new Event('change',{bubbles:true}));sel.dispatchEvent(new Event('input',{bubbles:true}));closeSheet(d)});
+}
+document.addEventListener('mousedown',function(e){var s=e.target&&e.target.closest&&e.target.closest('select[data-k=name]');if(!s||s.options.length<=12)return;e.preventDefault();s.blur();pickProd(s)},true);
+document.addEventListener('keydown',function(e){var s=e.target;if(!s||!s.matches||!s.matches('select[data-k=name]')||s.options.length<=12)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();pickProd(s)}},true);

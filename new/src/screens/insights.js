@@ -43,7 +43,9 @@ function nfMsg(o){return 'السلام عليكم '+(cname(o)||'عميلنا ا�
 function nfSend(o){if(!cphone(o)){alert('لا يوجد رقم واتساب محفوظ لهذا العميل.');return}waOpen(o,false,nfMsg(o));o.notifyStatus='sent_manual';o.notifySentAt=new Date().toISOString();save();render()}
 function perfHtml(){
   var all=db.orders.filter(function(o){return status(o)!=='cancelled'}),c=function(s){return all.filter(function(o){return status(o)===s}).length};
-  var rec=c('received'),pct=all.length?Math.round(rec/all.length*100):0,top={};
+  /* النسبة تشمل الأرشيف، لأن المستلمة تنتقل إليه فتبدو النسبة صغيرة (مراجعة الاستخدام 2026-12-12) */
+  var arc=(typeof ARCH_LIFE!=='undefined'&&ARCH_LIFE||[]).filter(function(o){return status(o)!=='cancelled'}),arcR=arc.filter(function(o){return status(o)==='received'}).length;
+  var rec=c('received'),pct=all.length+arc.length?Math.round((rec+arcR)/(all.length+arc.length)*100):0,top={};
   all.forEach(function(o){items(o).forEach(function(x){var n=iname(x);top[n]=(top[n]||0)+qty(x)})});
   var tops=Object.keys(top).sort(function(a,b){return top[b]-top[a]}).slice(0,5);
   var low=db.products.map(function(p){return {n:p.name,a:available(p.name)}}).filter(function(x){return x.a!==null}).sort(function(a,b){return a.a-b.a}).slice(0,5);

@@ -79,10 +79,10 @@ python3 tools/library.py          # تحديث هذا الملف
 V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة (ALPHA.has / ALPHA.png).
 
 **الدوال (0):** —
-### `lib/ui.js` — 10 سطر
+### `lib/ui.js` — 14 سطر
 النوافذ السفلية openSheet/closeSheet، التنبيه toast، تحميل الوحدات loadScript.
 
-**الدوال (4):** `toast`، `openSheet`، `closeSheetIfMenu`، `closeSheet`
+**الدوال (5):** `toast`، `openSheet`، `closeSheetIfMenu`، `closeSheet`، `copyText`
 ### `lib/orders.js` — 70 سطر
 الطلب: الحالات ST، الرقم onum، العميل cname/cphone، المنتجات items، السجل history.
 
@@ -103,7 +103,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 سجل العملاء المجمّع برقم الهاتف customersIndex، و«📣 رسالة جماعية» bulkOpen (يحمّل lazy/bulk.js).
 
 **الدوال (3):** `customersIndex`، `custByKey`، `bulkOpen`
-### `lib/wa.js` — 59 سطر
+### `lib/wa.js` — 61 سطر
 رسائل واتساب حسب الحالة waSheet، وجلب رابط التتبع مع إعادة المحاولة (V284).
 
 **الدوال (9):** `waSaved`، `waTypeFor`، `waTemplate`، `waLink`، `waFill`، `waText`، `waPhone`، `waOpen`، `waSheet`
@@ -199,14 +199,14 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 الرئيسية وصفحة الطلبات: البحث (الرقم المطابق أولًا + تلميح الأرشيف V288)، ووضع التحديد وشريطه (V36/V298).
 
 **الدوال (23):** `hay`، `render`، `homeHtml`، `filtered`، `qNum`، `idNum`، `archHint`، `ibTime`، `ibDay`، `ibTodo`، `cardHtml`، `ordersHtml`، `selBar`، `selRefresh`، `bulkActsSheet`، `exportSel`، `refreshList`، `heroSrc`، `heroImg`، `homeImgSheet`، `homeImgPicked`، `stHint`، `stHelp`
-### `screens/order-form.js` — 158 سطر
+### `screens/order-form.js` — 170 سطر
 نموذج الطلب الجديد/التعديل newOrder وحفظه.
 
-**الدوال (11):** `itemRow`، `readItems`، `feeRowHtml`، `formHtml`، `bindForm`، `suggest`، `collect`، `newOrder`، `afterSave`، `openOrder`، `ofSummary`
-### `screens/import.js` — 62 سطر
+**الدوال (12):** `itemRow`، `readItems`، `feeRowHtml`، `formHtml`، `bindForm`، `suggest`، `collect`، `newOrder`، `afterSave`، `openOrder`، `ofSummary`، `pickProd`
+### `screens/import.js` — 71 سطر
 «🤖 استيراد طلب من رسالة»: التحليل، القراءة الذكية، التعلّم، الرسائل الجاهزة.
 
-**الدوال (9):** `loadParser`، `importSheet`، `learnData`، `learnSheet`، `learnDel`، `aiReadMsg`، `doParse`، `importBar`، `learnImport`
+**الدوال (10):** `loadParser`، `importSheet`، `learnData`، `learnSheet`، `learnDel`، `aiReadMsg`، `doParse`، `importBar`، `learnImport`، `learnAsk`
 ### `screens/ai.js` — 125 سطر
 الذكاء الاصطناعي: القراءة الذكية aiRead (V254–V277: إعادة المحاولة، الاحتمالات، السلسلة، طلب الانتظار، الملاحظات) و«🤖 اسأل EMD».
 
@@ -215,23 +215,23 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 النوافذ العامة: «كل الصفحات» moreSheet، التنبيهات، قائمة البطاقة.
 
 **الدوال (3):** `cardMore`، `moreSheet`، `alertsSheet`
-### `screens/prep.js` — 145 سطر
+### `screens/prep.js` — 160 سطر
 «ماذا أجهز الآن؟»: التجهيز والشحن والاستلام.
 
-**الدوال (16):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`، `shipShortBox`
+**الدوال (17):** `byOld`، `prepLists`، `pickTotals`، `selIds`، `prepCard`، `prepHtml`، `refreshPrep`، `packSheet`، `shipSheet`، `afterFlow`، `advanceOrder`، `moveOrder`، `advanceToShip`، `printPrep`، `printHandover`، `shipShortBox`، `recvAsk`
 ### `screens/closing.js` — 57 سطر
 تقفيلة اليوم.
 
 **الدوال (8):** `closeCfg`، `closeSave`، `closings`، `dayOf`، `closingReport`، `closingText`، `closingSheet`، `closingTick`
-### `screens/insights.js` — 94 سطر
+### `screens/insights.js` — 98 سطر
 تفاصيل اليوم والأداء وتتبع الطلبات.
 
-**الدوال (20):** `insActive`، `insToday`، `insRow`، `insAge`، `insReco`، `dayHtml`، `nfMode`، `nfOk`، `nfReady`، `nfWaiting`، `nfMsg`، `nfSend`، `perfHtml`، `nfSetMode`، `trNumber`، `trToken2`، `trEnsureAll`، `trSummary`، `trackSheet`، `insCopy`
+**الدوال (21):** `insActive`، `insToday`، `insRow`، `insAge`، `insReco`، `dayHtml`، `nfMode`، `nfOk`، `nfReady`، `nfWaiting`، `nfMsg`، `nfSend`، `perfHtml`، `nfSetMode`، `trNumber`، `trToken2`، `trEnsureAll`، `trSummary`، `trackSheet`، `insCopy`، `pcs`
 ### `screens/account.js` — 76 سطر
 نافذة الحساب: دخول، حساب جديد (مع مربع الموافقة V272)، نسيت كلمة المرور.
 
 **الدوال (15):** `cloudPaint`، `clStatusHtml`، `clPw`، `clHead`، `clHtml`، `cloudMsg`، `clPaintSheet`، `cloudSheet`، `clVal`، `clBusy`، `clAfterLogin`، `clClick`، `clLoadRemote`، `clLoadHist`، `clRestore`
-### `screens/products.js` — 102 سطر
+### `screens/products.js` — 107 سطر
 صفحة المنتجات ونموذج المنتج والصور.
 
 **الدوال (12):** `productsHtml`، `pStats`، `pSmart`، `stockHtml`، `productSheet`، `shrink`، `addStockSheet`، `v81Compress`، `v81Pick`، `v81Sheet`، `pImgSheet`، `addProductSheet`
@@ -239,15 +239,15 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 «✏️ تعديل سريع» للمنتجات.
 
 **الدوال (9):** `qeOpen`، `qeN`، `qeFind`، `qeList`، `qeClear`، `qeEdit`، `qeSave`، `qeRes`، `qeQty`
-### `screens/customers.js` — 53 سطر
+### `screens/customers.js` — 64 سطر
 صفحة العملاء وزر «📣 رسالة جماعية».
 
-**الدوال (4):** `customersHtml`، `customerProfile`، `customerEdit`، `customersManage`
-### `screens/settings.js` — 95 سطر
+**الدوال (5):** `customersHtml`، `customerProfile`، `customerEdit`، `customersManage`، `customerPay`
+### `screens/settings.js` — 101 سطر
 الإعدادات وبيانات التجربة وأقسامها (ومنها «🧾 تصميم الفاتورة»).
 
 **الدوال (14):** `invpOn`، `setItem`، `setEntry`، `setBody`، `setClose`، `setPaint`، `settingsSheet`، `setRunItem`، `setGroup`، `srcLabel`، `recopy`، `banner`، `demo`، `setFind`
-### `app/events.js` — 132 سطر
+### `app/events.js` — 133 سطر
 مستمع نقرات واحد للصفحة كلها: كل data-act هنا.
 
 **الدوال (1):** `ck`
@@ -310,4 +310,4 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 - `tools/ux.py`: تحسينات «ما يُتوِّه المستخدم» (مراجعة 2026-12-11) على الوحدات المنقولة lazy/*.js — يُشغَّل من test-all.sh بعد fusha.py.
 
 ---
-المجموع: 47 ملفًا أساسيًّا، 533 دالة، 23 وحدة عند الطلب.
+المجموع: 47 ملفًا أساسيًّا، 539 دالة، 23 وحدة عند الطلب.

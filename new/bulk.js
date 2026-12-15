@@ -78,7 +78,7 @@ var window=new Proxy(RW,{get:function(t,k){if(k==='db')return PH.db();if(k==='lo
   shell().classList.add('show');
   st.hist=false;st.manage=false;st.showOut=false;
   var a=B().active;
-  if(a&&a.list&&a.idx<a.list.length){st.step=3}else{st.step=1;st.filter='all';st.area='';st.prod='';st.q='';selectAll(filtered(people()))}
+  if(a&&a.list&&a.idx<a.list.length){st.step=3}else{st.step=1;st.filter='all';st.area='';st.prod='';st.q='';st.sel={}}
   paint();
  }
  function close(){var w=$('e260W');if(w)w.classList.remove('show')}
@@ -188,7 +188,7 @@ var window=new Proxy(RW,{get:function(t,k){if(k==='db')return PH.db();if(k==='lo
   if(a==='in'){b.optOut=b.optOut.filter(function(x){return x!==k});persist();paint();return}
   if(a==='resume'){st.step=3;paint();return}
   if(a==='to1'){st.step=1;paint();return}
-  if(a==='to2'){if(!selCount())return;st.step=2;paint();return}
+  if(a==='to2'){if(!selCount()){toast('اختر فئة من الأعلى، أو اضغط «تحديد الكل».');return}st.step=2;paint();return}
   if(a==='tpl'){var tp=TPL[+v];if(tp){if(st.text.trim()&&st.text!==tp[1]&&!confirm('استبدال النص الحالي بالقالب؟'))return;st.text=tp[1];paint();var tx=$('e260Tx');if(tx)tx.focus()}return}
   if(a==='name'){var ta=$('e260Tx');if(!ta)return;var s=ta.selectionStart||0,en=ta.selectionEnd||0;st.text=ta.value.slice(0,s)+NAME+ta.value.slice(en);ta.value=st.text;ta.focus();try{ta.setSelectionRange(s+NAME.length,s+NAME.length)}catch(_){}updPv();return}
   if(a==='to3'){

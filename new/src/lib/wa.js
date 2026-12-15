@@ -18,7 +18,9 @@ function waTemplate(k){
 }
 function waLink(o){return String(o.trackingUrl||o.tracking_url||'')}
 function waFill(t,o){
-  var its=items(o),first=its[0]||null,nm=oid(o).replace(/^#+/,''),link=waLink(o),sn=storeName();
+  /* رقم الطلب في الرسالة بنفس شكله في التطبيق والفاتورة (EMD-0217) بدل #0217 (مراجعة الاستخدام 2026-12-12) */
+  t=String(t||'').replace(/#\s?\{order\}/g,'{order}');
+  var its=items(o),first=its[0]||null,nm=onum(o),link=waLink(o),sn=storeName();
   var list=its.map(function(x){return iname(x)+' × '+qty(x)}).join('، ')||'—';
   var map={name:cname(o)||'عميلنا العزيز',order:nm,items:list,company:o.company||o.deliveryCompany||'—',method:o.method||o.deliveryMethod||'—',place:cplace(o)||'—',link:link,store:sn,due:(payState(o)!=='paid'&&remaining(o)>0.0005?'\n💵 المبلغ المطلوب عند الاستلام: '+money(remaining(o))+' '+CUR:''),
     'اسم العميل':cname(o)||'عميلنا العزيز','رقم الطلب':nm,'المنتج':first?iname(first):list,'الكمية':first?qty(first):1,'المكان':cplace(o)||'—','شركة الشحن':o.company||'—','طريقة التوصيل':o.method||o.deliveryMethod||'—','الرابط':link};

@@ -3,11 +3,11 @@ function by(){var w=null,n='المدير';try{w=stWho()}catch(e){}try{if(!w)n=ds
 /* ---------- 3) نموذج الطلب (متوافق مع بيانات التطبيق الحالي) ---------- */
 var ST={
   new:{l:'جديد',s:'جديدة',i:'🆕',c:'var(--s-new)'},
-  waiting:{l:'بانتظار المنتج',s:'انتظار',i:'⏳',c:'var(--s-waiting)'},
-  ready:{l:'جاهز للتجهيز',s:'جاهزة',i:'🟢',c:'var(--s-ready)'},
-  packing:{l:'قيد التجهيز',s:'تجهيز',i:'🛠️',c:'var(--s-packing)'},
-  shipped:{l:'تم الشحن',s:'مشحونة',i:'🚚',c:'var(--s-shipped)'},
-  received:{l:'تم الاستلام',s:'مستلمة',i:'📬',c:'var(--s-received)'},
+  waiting:{l:'بانتظار المنتج',s:'بانتظار المنتجات',i:'⏳',c:'var(--s-waiting)'},
+  ready:{l:'جاهز للتجهيز',s:'جاهزة للتجهيز',i:'🟢',c:'var(--s-ready)'},
+  packing:{l:'قيد التجهيز',s:'قيد التجهيز',i:'🛠️',c:'var(--s-packing)'},
+  shipped:{l:'تم الشحن',s:'تم الشحن',i:'🚚',c:'var(--s-shipped)'},
+  received:{l:'تم الاستلام',s:'تم الاستلام',i:'📬',c:'var(--s-received)'},
   cancelled:{l:'ملغي',s:'ملغاة',i:'❌',c:'var(--s-cancelled)'}
 };
 var FLOW=['new','waiting','ready','packing','shipped','received'];

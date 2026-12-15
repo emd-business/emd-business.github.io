@@ -27,7 +27,7 @@ function customerProfile(k){
   os.forEach(function(o){if(status(o)!=='cancelled'){spent+=total(o);due+=remaining(o)}});
   openSheet('<div class="sh"><div><h3>👤 ملف العميل</h3><small>'+esc(c.name||'')+' · '+esc(c.phone)+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
     '<div class="sum"><div><span>📱 الرقم</span><span>'+esc(c.phone)+'</span></div>'+(c.place?'<div><span>📍 المكان</span><span>'+esc(c.place)+'</span></div>':'')+'<div><span>📦 الطلبات</span><span>'+os.length+'</span></div><div><span>💰 مجموع المشتريات</span><span>'+money(spent)+' '+CUR+'</span></div>'+(due?'<div style="color:var(--bad)"><span>⏳ غير محصّل</span><span>'+money(due)+' '+CUR+'</span></div>':'')+'</div>'+
-    '<div class="acts" style="margin-top:10px"><button class="btn dark" data-act="cNew" data-ck="'+esc(k)+'">✍️ طلب جديد للعميل</button><button class="btn" data-act="cAll" data-ck="'+esc(k)+'">📋 كل طلباته</button><button class="btn" data-act="cWa" data-ck="'+esc(k)+'">💬 واتساب</button></div>'+
+    '<div class="acts" style="margin-top:10px"><button class="btn dark" data-act="cNew" data-ck="'+esc(k)+'">✍️ طلب جديد للعميل</button><button class="btn" data-act="cAll" data-ck="'+esc(k)+'">📋 كل طلباته</button><button class="btn" data-act="cWa" data-ck="'+esc(k)+'">💬 واتساب</button>'+(due?'<button class="btn green" data-act="cPay" data-ck="'+esc(k)+'">💵 تسجيل الدفع</button>':'')+'</div>'+
     '<h4 style="margin:16px 0 6px">📋 سجل الطلبات</h4>'+os.slice(0,30).map(function(o){return '<div class="card" style="--sc:'+ST[status(o)].c+';padding:10px"><div class="ch"><b>'+esc(onum(o))+'</b><span class="pill">'+ST[status(o)].i+' '+ST[status(o)].l+'</span></div><div class="meta" style="margin:4px 0">'+esc(items(o).map(function(x){return iname(x)+' × '+qty(x)}).join('، '))+' · '+money(total(o))+'</div><button class="btn sm" data-act="openFromAlert" data-id="'+esc(oid(o))+'">📋 التفاصيل</button></div>'}).join(''));
 }
 function customerEdit(k){
@@ -50,4 +50,15 @@ function customersManage(){
   d.querySelector('#cmf').addEventListener('submit',function(e){e.preventDefault();var ph=$('cmPhone').value.trim();if(!phoneKey(ph)){alert('رقم العميل مطلوب');return}
     var k=phoneKey(ph),rec=db.customers.find(function(c){return phoneKey(c.phone)===k});if(!rec){rec={phone:ph,orders:[]};db.customers.push(rec)}
     rec.name=$('cmName').value.trim();rec.place=$('cmPlace').value.trim();rec.notes=$('cmNotes').value.trim();rec.updatedAt=new Date().toISOString();save();dirty();closeSheet(d);toast('💾 تم حفظ العميل');render()});
+}
+
+/* تسجيل دفع طلبات العميل غير المحصّلة من ملفه (مراجعة الاستخدام 2026-12-12) */
+function customerPay(k){
+  var c=custByKey(k);if(!c)return;var os=c.orders.filter(function(o){return status(o)!=='cancelled'&&remaining(o)>0.0005});if(!os.length)return toast('لا يوجد مبلغ غير محصّل.');
+  var d=openSheet('<div class="sh"><div><h3>💵 تسجيل الدفع</h3><small>'+esc(c.name||c.phone)+'</small></div><button class="x" data-act="close">إغلاق ✕</button></div><p class="note">حدّد الطلبات التي استلمتَ مبلغها.</p>'+
+    os.map(function(o){return '<label class="card" style="display:flex;gap:10px;align-items:center;padding:10px;margin:6px 0;cursor:pointer"><input type="checkbox" data-po="'+esc(oid(o))+'" checked style="width:20px;height:20px"><span style="flex:1"><b>'+esc(onum(o))+'</b> · '+ST[status(o)].l+'</span><b>'+money(remaining(o))+' '+CUR+'</b></label>'}).join('')+
+    '<div class="foot"><button class="btn green" type="button" data-pp="ok">✅ تم استلام المبلغ</button><button class="btn" type="button" data-act="close">إلغاء</button></div>');
+  d.querySelector('[data-pp=ok]').onclick=function(){var n=0,sum=0,now=new Date().toISOString();
+    [].forEach.call(d.querySelectorAll('[data-po]:checked'),function(x){var o=findOrder(x.getAttribute('data-po'));if(!o)return;var r=remaining(o);o.paymentStatus='paid';o.paidAmount=total(o);o.paidAt=now;if(!Array.isArray(o.history))o.history=[];o.history.push({type:'payment',detail:'تسجيل دفع '+money(r)+' '+CUR+' من ملف العميل',at:now});n++;sum+=r});
+    if(!n)return toast('حدّد طلبًا واحدًا على الأقل.');save();closeSheet(d);closeSheet();toast('✅ سُجّل دفع '+money(sum)+' '+CUR);render()};
 }

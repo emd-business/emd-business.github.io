@@ -20,6 +20,9 @@ PAIRS=[
  ("− المصروفات \'+fmt(s.ex)+\'</div></div>\';","− المصروفات \'+fmt(s.ex)+\'</div>\'+(function(){var n=arr(D()&&D().products).filter(function(p){return !catCost(p)}).length;return n?\'<div class=\"eq\" style=\"color:#b45309;font-weight:800\">⚠️ \'+n+\' \'+(n===1?\'منتج\':n<=10?\'منتجات\':\'منتجًا\')+\' بلا تكلفة، فالربح الظاهر أعلى من الحقيقي. أضف التكلفة من «🏷️ الأسعار».</div>\':\'\'})()+\'</div>\';"),
  # البيع المباشر على الكمبيوتر: المنتجات عمود كامل، والعميل والفاتورة والدفع في العمود الآخر (كانت الفاتورة والدفع تحت الشاشة)
  ("@media(min-width:860px){.emd113-cols{grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}}","@media(min-width:860px){.emd113-cols{grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}.emd113-cols>.emd113-box:has(#emd113Pl){grid-column:2;grid-row:1/span 8}.emd113-cols>.emd113-box:has(#emd113Note){order:9}}"),
+ # الرسالة الجماعية: لا يُحدَّد كل العملاء تلقائيًا عند الفتح؛ التاجر يختار فئة أو «تحديد الكل» بنفسه (مراجعة الاستخدام 2026-12-12)
+ ("st.step=1;st.filter='all';st.area='';st.prod='';st.q='';selectAll(filtered(people()))}","st.step=1;st.filter='all';st.area='';st.prod='';st.q='';st.sel={}}"),
+ ("if(a==='to2'){if(!selCount())return;","if(a==='to2'){if(!selCount()){toast('اختر فئة من الأعلى، أو اضغط «تحديد الكل».');return}"),
 ]
 EN={'لم تأخذ':"You haven't taken",'حسابي':'Account','🎨 شكل المتجر':'🎨 Store look','🏷️ الاسم والشعار':'🏷️ Name & logo','📝 نصوص الصفحة':'📝 Page texts','📞 التواصل':'📞 Contact','🚚 التوصيل والدفع':'🚚 Delivery & payment','📦 المنتجات':'📦 Products','🔗 الرابط والنشر':'🔗 Link & publish','❔ ما معنى هذه المراحل؟':'❔ What do these stages mean?','❔ مراحل الطلب':'❔ Order stages','نتائج البحث':'Search results','⚠️ المخزون لا يكفي لهذا الشحن':'⚠️ Not enough stock for this shipment','اشحن دون خصم من المخزون':'Ship without deducting stock'}
 files={f:open(f,encoding='utf8').read() for f in glob.glob(os.path.join(S,'lazy','*.js'))}

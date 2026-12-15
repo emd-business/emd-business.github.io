@@ -56,7 +56,16 @@ function learnImport(box,st,o){
     var fin={place:o.place,items:[]};
     box.querySelectorAll('.it').forEach(function(row){var nm=row.querySelector('[data-k=name]').value.trim();if(!nm)return;
       fin.items.push({p:nm,q:Math.max(1,Math.round(num(row.querySelector('[data-k=qty]').value))||1),raw:row.dataset.raw||'',added:!row.dataset.parsed})});
-    var out=window.EMDParse.learn(st.r,fin);
-    if(out&&out.length)setTimeout(function(){toast('🧠 تعلّمتُ: '+out.join('، '))},2600);
+    var P=window.EMDParse,snap=P.snap?P.snap():null,out=P.learn(st.r,fin);
+    if(out&&out.length)setTimeout(function(){learnAsk(out,snap)},900);
   }catch(e){}
+}
+
+/* سؤال قبل حفظ ما تعلّمه التحليل من تصحيحك (مراجعة الاستخدام 2026-12-12): كان يحفظ بصمت، فقد يتعلّم خطأ يتكرر */
+function learnAsk(out,snap){
+  var d=openSheet('<div class="sh"><div><h3>🧠 هل أحفظ ما تعلّمته؟</h3><small>من تصحيحك لهذا الطلب. إذا حفظته سيفهمه التحليل تلقائيًا في الطلبات القادمة.</small></div><button class="x" data-act="close">إغلاق ✕</button></div>'+
+    '<div class="list">'+out.map(function(x){return '<div class="card" style="padding:10px 12px;margin:6px 0;font-weight:700">'+esc(x)+'</div>'}).join('')+'</div>'+
+    '<div class="foot"><button class="btn green" type="button" data-lk="ok">✅ احفظ</button><button class="btn" type="button" data-lk="no">↩️ لا تحفظ</button></div>');
+  var done=false,fin=function(keep){if(done)return;done=true;if(!keep&&snap&&window.EMDParse.restore)window.EMDParse.restore(snap);closeSheet(d);toast(keep?'🧠 حُفظ، وسيُستخدم في الطلبات القادمة.':'لم يُحفظ شيء.')};
+  d.querySelector('[data-lk=ok]').onclick=function(){fin(true)};d.querySelector('[data-lk=no]').onclick=function(){fin(false)};
 }

@@ -49,7 +49,7 @@ document.addEventListener('click',function(e){
     case 'label':closeSheetIfMenu(b);openLabels(id?[id]:selIds());break;
     case 'invoice':closeSheetIfMenu(b);openInvoice(id);break;
     case 'qlabel':quickLabel(id);break;
-    case 'copyNum':{var o4=findOrder(id);if(o4&&navigator.clipboard)navigator.clipboard.writeText(onum(o4)).then(function(){toast('📋 نُسخ '+onum(o4))});break}
+    case 'copyNum':{var o4=findOrder(id);if(o4)copyText(onum(o4),'📋 نُسخ '+onum(o4));break}
     case 'cancelOrder':{var o5=findOrder(id);if(o5&&confirm('هل تريد إلغاء الطلب '+onum(o5)+'؟')){closeSheet();setStatus(o5,'cancelled');render()}break}
     case 'pinnedOnly':state.pinnedOnly=!state.pinnedOnly;state.limit=30;refreshList();break;
     case 'clearQ':state.q='';state.limit=30;render();break;
@@ -65,6 +65,7 @@ document.addEventListener('click',function(e){
     case 'stockLow':state.stockLow=!state.stockLow;render();break;
     case 'csort':state.csort=b.dataset.s;state.limit=30;render();break;
     case 'cProfile':customerProfile(ck(b));break;
+    case 'cPay':customerPay(ck(b));break;
     case 'cManage':customersManage();break;
     case 'cEdit':customerEdit(ck(b));break;
     case 'cWa':{var cc=custByKey(ck(b));if(cc)waOpen({phone:cc.phone,name:cc.name,status:'x',products:[]},true);break}

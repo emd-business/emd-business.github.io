@@ -356,6 +356,9 @@ function parseMsg(raw){
   (c.info.mentions||[]).forEach(function(m){var q=+m.q||1;
     if(m.p)r.items.push({p:KMm.toName[m.p]||m.p,q:q});else r.items.push({p:'',raw:m.raw,q:q,opts:optsFor(m.raw)})});
   try{r.left=leftovers(raw,r)}catch(e){r.left=[]}
+  /* طلبات التغليف («علبة هدية»، «تغليف هدية»…) كانت تضيع بصمت لأن «علبة» وحدة و«هدية» كلمة متجاهلة (مراجعة الاستخدام 2026-12-12) */
+  try{var gm=String(raw).match(/(?:^|[\s،,و])((?:علب[ةه]|تغليف|كيس|ك?يسه|بطاق[ةه]|كرت|ورق|شنط[ةه]|بوكس)[ \t]+(?:ال)?هدي[ةه](?:[ \t]+(?:صغير[ةه]?|كبير[ةه]?|فاخر[ةه]?|ملفوف[ةه]?))?)/);
+    if(gm){var gp=gm[1].replace(/\s+(?:و|مع|ل|الى|إلى)$/,'').trim();if(N(r.note).indexOf(N(gp.split(/\s+/).slice(0,2).join(' ')))<0)r.note=(r.note?r.note+'\n':'')+'🎁 '+gp}}catch(e){}
   r.mentions=c.info.mentions;r._t=t;
   return r}
 var ENL=/^\s*(name|phone|mobile|tel|area|city|address|location|region)\s*[:：\-]\s*(.+)$/i;
@@ -428,7 +431,7 @@ function learnFrom(st,fin){
   if(out.length){saveA(A);saveL(L)}
   return out}
 window.EMDParse={setup:function(o){if(o.prods)CFG.prods=o.prods;if(o.lk)CFG.lk=o.lk;if(o.ak)CFG.ak=o.ak;LK=CFG.lk;AK=CFG.ak;IDX=null},
-  parse:parseMsg,learn:learnFrom,places:PL,payOf:payOf};
+  parse:parseMsg,learn:learnFrom,snap:function(){return {a:lsGet(AK),l:lsGet(LK)}},restore:function(x){if(!x)return;if(x.a!=null)lsSet(AK,x.a);if(x.l!=null)lsSet(LK,x.l);IDX=null},places:PL,payOf:payOf};
 LK=CFG.lk;AK=CFG.ak;
 
 })();

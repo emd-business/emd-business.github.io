@@ -38,7 +38,7 @@ function prepHtml(){
   var h='<h2 class="ptitle">🧑‍💼 ماذا أجهز الآن؟</h2><div class="seg ptabs">'+tabs.map(function(t){return '<button data-act="ptab" data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+' <small>'+t[2]+'</small></button>'}).join('')+'</div>';
   if(tab==='prep'){
     var list=L.ready.concat(L.packing.filter(function(o){return o.packed!==true}));
-    h+='<div class="kpis k4"><div class="kpi"><b>'+L.ready.length+'</b><span>🟢 جاهز للتجهيز</span></div><div class="kpi"><b>'+(L.packing.length-L.toShip.length)+'</b><span>🛠️ قيد التجهيز</span></div><div class="kpi"><b>'+L.waiting+'</b><span>⏳ ينتظر المنتج</span></div><div class="kpi"><b>'+L.fresh+'</b><span>🆕 جديد يحتاج اعتمادًا</span></div></div>';
+    h+='<div class="kpis k4"><div class="kpi"><b>'+L.ready.length+'</b><span>🟢 جاهزة للتجهيز</span></div><div class="kpi"><b>'+(L.packing.length-L.toShip.length)+'</b><span>🛠️ قيد التجهيز</span></div><div class="kpi"><b>'+L.waiting+'</b><span>⏳ بانتظار المنتجات</span></div><div class="kpi"><b>'+L.fresh+'</b><span>🆕 جديدة (تحتاج اعتمادًا)</span></div></div>';
     var pk=pickTotals(list);
     if(pk.length)h+='<details class="pick"><summary>📋 قائمة السحب (المنتجات: '+pk.length+'، القطع: '+pk.reduce(function(s,x){return s+x.q},0)+')</summary><table><tr><th>المنتج</th><th>المطلوب</th><th>المخزون</th></tr>'+pk.map(function(x){var p=product(x.name);return '<tr><td>'+esc(x.name)+' <small class="mute">('+nOrders(x.n)+')</small></td><td><b>'+x.q+'</b></td><td>'+(p?num(p.stock):'—')+'</td></tr>'}).join('')+'</table></details>';
     h+=list.length?list.map(function(o){return prepCard(o,status(o))}).join(''):'<div class="empty">🎉 لا توجد طلبات تنتظر التجهيز الآن.</div>';
@@ -63,7 +63,12 @@ function prepHtml(){
   }
   return h;
 }
-function refreshPrep(){if(state.view==='prep')$('view').innerHTML=prepHtml()}
+/* إعادة رسم صفحة التجهيز مع بقاء مكانك (مراجعة الاستخدام 2026-12-12: بعد الشحن كانت القائمة تقفز) */
+function refreshPrep(){if(state.view!=='prep')return;var v=$('view'),anc=null,top=0;
+  [].some.call(v.querySelectorAll('[data-id]'),function(e){var r=e.getBoundingClientRect();if(r.bottom>70){anc=e.getAttribute('data-id');top=r.top;return true}});
+  var y=scrollY;v.innerHTML=prepHtml();
+  var el=null;if(anc)[].some.call(v.querySelectorAll('[data-id]'),function(e){if(e.getAttribute('data-id')===anc){el=e;return true}});
+  if(el)scrollTo(0,Math.max(0,scrollY+el.getBoundingClientRect().top-top));else scrollTo(0,y)}
 /* قائمة تجهيز الطلب: تحديد كل صنف بعد وضعه */
 function packSheet(id){
   var o=findOrder(id);if(!o)return;
