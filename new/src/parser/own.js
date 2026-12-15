@@ -52,6 +52,7 @@ function parseMsg(raw){
     if(m.p)r.items.push({p:KMm.toName[m.p]||m.p,q:q});else r.items.push({p:'',raw:m.raw,q:q,opts:optsFor(m.raw)})});
   try{r.left=leftovers(raw,r)}catch(e){r.left=[]}
   /* طلبات التغليف («علبة هدية»، «تغليف هدية»…) كانت تضيع بصمت لأن «علبة» وحدة و«هدية» كلمة متجاهلة (مراجعة الاستخدام 2026-12-12) */
+  r.note=String(r.note||'').replace(/(📝 تفاصيل:\s*)(?:و|مع)\s+/g,'$1');
   try{var gm=String(raw).match(/(?:^|[\s،,و])((?:علب[ةه]|تغليف|كيس|ك?يسه|بطاق[ةه]|كرت|ورق|شنط[ةه]|بوكس)[ \t]+(?:ال)?هدي[ةه](?:[ \t]+(?:صغير[ةه]?|كبير[ةه]?|فاخر[ةه]?|ملفوف[ةه]?))?)/);
     if(gm){var gp=gm[1].replace(/\s+(?:و|مع|ل|الى|إلى)$/,'').trim();if(N(r.note).indexOf(N(gp.split(/\s+/).slice(0,2).join(' ')))<0)r.note=(r.note?r.note+'\n':'')+'🎁 '+gp}}catch(e){}
   r.mentions=c.info.mentions;r._t=t;

@@ -65,7 +65,7 @@ function ibDay(t){ // عنوان المجموعة: اليوم / أمس / الت�
   if(!FMT_D)FMT_D=new Intl.DateTimeFormat('ar-OM-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
   if(k===dkey(now))return 'اليوم · '+FMT_D.format(t);if(k===dkey(y))return 'أمس · '+FMT_D.format(t);return FMT_D.format(t)}
 function ibTodo(ix){ // الطلبات التي تنتظر خطوة من التاجر، مع تفصيل الحالات
-  var n=0,parts=[];['new','waiting','ready','packing','shipped'].forEach(function(k){var c=ix.counts[k]||0;if(c){n+=c;parts.push(c+' '+ST[k].l)}});return {n:n,txt:parts.join(' · ')}}
+  var n=0,parts=[];['new','waiting','ready','packing','shipped'].forEach(function(k){var c=ix.counts[k]||0;if(c){n+=c;parts.push(c+' '+ST[k].s)}});return {n:n,txt:parts.join(' · ')}}
 function cardHtml(o,pins){
   var s=status(o),id=oid(o),its=items(o),n=0;its.forEach(function(x){n+=qty(x)});
   var nx=NEXT[s],ps=payState(o),pin=pins[id],t=odate(o);
