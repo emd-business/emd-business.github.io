@@ -98,7 +98,10 @@ function clApply(row,label){var keys=row.data.keys,nd;try{nd=JSON.parse(keys[LIV
   var nk=clCollect();cSetMeta({lastRemote:row.updated_at,lastHash:clHash(nk),lastData:clDataHash(nk),conflict:null});clSetBase(nk);clPrevF=null;clTouchDb();
   render();if(label)toast(label);return Promise.resolve(true)}
 function cloudPull(label){if(!cUid())return Promise.resolve(false);cState('saving');
-  return clRemoteFull().then(function(r){if(!r){cState('ok');return false}return clApply(r,label).then(function(x){cState('ok');return x})}).catch(function(e){cState(e.net?'offline':'error',e.message);return false})}
+  var h0=cMeta().lastHash;
+  return clRemoteFull().then(function(r){if(!r){cState('ok');return false}
+    // حُفظ تعديل هنا أثناء التنزيل: ادمج بدل الاستبدال كي لا يضيع
+    if(h0&&clHash(clCollect())!==h0)return cloudMerge();return clApply(r,label).then(function(x){cState('ok');return x})}).catch(function(e){cState(e.net?'offline':'error',e.message);return false})}
 /* تعديل هنا وتعديل في جهاز آخر: دمج على مستوى السجل ثم حفظ النتيجة */
 function cloudMerge(){if(cs.merging||!cUid())return Promise.resolve(false);cs.merging=true;cs.busy=true;cState('saving');var row=null;
   return clRemoteFull().then(function(r){row=r;if(!r)throw new Error('no remote');return archAll()}).then(function(arch){

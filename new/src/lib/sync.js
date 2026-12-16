@@ -13,7 +13,10 @@ function syKeepShip(w,other){if(!w||!other||w===other)return w;var a=syRk(w),b=s
   if(String(w.status)==='cancelled'||b<5||b<=a||a<1)return w;
   if(sySetAt(w,String(w.status||''))>syAdvAt(other))return w;
   var x=clone(other);x.history=syUnion(other.history,w.history);if(Array.isArray(other.events)||Array.isArray(w.events))x.events=syUnion(other.events,w.events);
+  // الحقول غير المتعلقة بالمرحلة تُؤخذ من التعديل الأحدث (ملاحظة، هاتف، عنوان…) حتى لا تضيع
+  Object.keys(w).forEach(function(k){if(SY_SHIPF[k]||hv(w[k])===hv(other[k]))return;x[k]=clone(w[k])});
   x._u=Math.max(+w._u||0,+other._u||0);x._keep285=Date.now();return x}
+var SY_SHIPF={status:1,shippedAt:1,receivedAt:1,customerConfirmedAt:1,handedToCourierAt:1,history:1,events:1,stockDeducted:1,stockReturned:1,_u:1,_keep285:1,trackingNumber:1,courier:1};
 var SY_RECS={orders:1,products:1,customers:1,_tomb139:1,_tomb179:1};
 var SY_DROP={o:{_u:1,recoveredAt:1},p:{_u:1,stock:1,updatedAt:1},c:{_u:1,orders:1,updatedAt:1}};
 var SY_TOMB_DAYS=90,SY_TOMB_MAX=10;

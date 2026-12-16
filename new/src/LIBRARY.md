@@ -115,7 +115,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 الطباعة بإطار مخفي printDoc، وفتح الفاتورة openInvoice (يحمّل lazy/invoice.js).
 
 **الدوال (13):** `printDoc`، `printHead`، `loadScript`، `withDocs`، `lbLoad`، `lbRun`، `openLabels`، `isDesk`، `quickLabel`، `quickLabelSettings`، `qlOpt`، `invLoad`، `openInvoice`
-### `lib/sync.js` — 133 سطر
+### `lib/sync.js` — 136 سطر
 دمج البيانات بين الأجهزة سجلًا سجلًا mergeDb، مع حماية حالة الشحن (V285).
 
 **الدوال (32):** `syTm`، `syRk`، `syAdvAt`، `sySetAt`، `syUnion`، `syKeepShip`، `fnv`، `hv`، `syArr`، `isObj`، `clone`، `syNorm`، `kO`، `kP`، `kPT`، `kC`، `oIdent`، `oNum`، `sigOf`، `syStocks`، `syDed`، `syItems`، `syStampList`، `syTomb`، `syPrime`، `syStamp`، `subHashes`، `syBase`، `merge3`، `syRenumber`، `syMerge`، `syMergeKeys`
@@ -123,7 +123,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 أرشيف الطلبات القديمة في IndexedDB وفتح طلب مؤرشف archWin.
 
 **الدوال (12):** `archOpen`، `archAll`، `archIds`، `archTs`، `archRecord`، `archImport`، `archRefresh`، `archTick`، `archLoad`، `archWin`، `archAutoRun`، `archAutoTick`
-### `lib/cloud.js` — 155 سطر
+### `lib/cloud.js` — 158 سطر
 الحساب والسحابة (Supabase auth + الحفظ)، وموافقة سياسة الخصوصية PDPL (V272: consentCheck/consentBar).
 
 **الدوال (44):** `cloudCanWrite`، `cJ`، `cMeta`، `cSetMeta`، `cDel`، `clSynced`، `clCollect`، `clHash`، `clDataHash`، `clCounts`، `clCnt`، `clEmpty`، `clKeyHashes`، `clSetBase`، `clBase`، `clTouchDb`، `clErrText`، `clCall`، `cSession`، `cSaveSession`، `cToken`، `cUid`، `clSite`، `cloudReadHash`، `cState`، `clRemoteMeta`، `clRemoteFull`، `clToday`، `cloudPush`، `clApply`، `cloudPull`، `cloudMerge`، `cloudCheck`، `cloudDirty`، `cloudTick`، `clDevice`، `clFmt`، `clAgo`، `nDays`، `cloudBoot`، `consentLocal`، `consentSave`، `consentBar`، `consentCheck`
