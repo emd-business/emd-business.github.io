@@ -7488,7 +7488,7 @@ if(DEMO){document.documentElement.classList.add('demo');
      px:{'صحن العزيمة':{serves:'7 أشخاص'},'دجاج بخاري':{serves:'شخصين'},'لحم بخاري':{serves:'4 أشخاص'}}},
     p:[['صحن العزيمة',13.3,'الصحون الكبيرة','🍗','#f7d774','#e2a92b','دجاج على الحطب مع أرز بخاري وبطاطس'],['لحم بخاري',9.5,'الصحون الكبيرة','🍖','#f7d774','#d9952a','لحم مطهو على الحطب'],['دجاج بخاري - نصف',2.8,'الأطباق الفردية','🍛','#fbe08a','#e7b23a','نصف دجاجة مع أرز بخاري'],['دجاج بخاري - كامل',5,'الأطباق الفردية','🍛','#fbe08a','#e7b23a','دجاجة كاملة مع أرز بخاري'],['بطاطس مقلية',0.8,'الإضافات','🍟','#fde6a0','#eab949',''],['سلطة الدقوس',0.5,'الإضافات','🥗','#e7efc0','#b9c96a','']]}};
   var cur=(location.hash.match(/^#demo-(\w+)/)||[])[1];if(!D[cur])cur='royal';
-  function demoData(){var d=D[cur];return {slug:'demo',brand:Object.assign({wa:'99887766'},d.brand),ship:2,free_over:20,products:d.p.map(function(x,i){return {key:'d'+i,name:x[0],price:x[1],old_price:null,in_stock:i!==4||cur!=='ig',cat:x[2],descr:x[6]||'',image:/^https:/.test(x[3])?x[3]:demoImg(x[3],x[4],x[5])}})}}
+  function demoData(){var d=D[cur];return {slug:'demo',brand:Object.assign({wa:'99887766'},d.brand),ship:(/^#demo-jelly-solo/.test(location.hash)?null:2),free_over:(/^#demo-jelly-solo/.test(location.hash)?null:20),products:d.p.map(function(x,i){return {key:'d'+i,name:x[0],price:x[1],old_price:null,in_stock:i!==4||cur!=='ig',cat:x[2],descr:x[6]||'',image:/^https:/.test(x[3])?x[3]:demoImg(x[3],x[4],x[5])}})}}
   rpc=function(fn){if(fn==='emd_store_get')return Promise.resolve(demoData());return Promise.resolve({id:1024,total:totals().tot,wa:''})};
   SLUG='demo';
   safeUrl=function(u){u=String(u||'');return /^(https:\/\/|data:image\/svg\+xml,)/i.test(u)?u:''};
@@ -8533,7 +8533,7 @@ if(DEMO&&typeof D!=='undefined'){
 if(DEMO&&typeof D!=='undefined'){(function(){
   /* عرض تجريبي خاص بقرموشة (test فقط) */
   if(!/^#demo-jelly-solo/.test(location.hash))return;var EW='96876787752';
-  Object.assign(D.jelly.brand,{name:'قرموشة',sub:'سناكات قرموشة',desc:'حلويات وفواكه مجففة بالتبريد، علشان تقرمشها بلذاذة\nالتوصيل لجميع محافظات السلطنة',accent:'#b0185e',
+  Object.assign(D.jelly.brand,{name:'قرموشة',sub:'سناكات قرموشة',desc:'حلويات وفواكه مجففة بالتبريد، علشان تقرمشها بلذاذة\nالتوصيل لجميع محافظات السلطنة',accent:'#b0185e',zones:[{n:'جميع محافظات السلطنة'}],
    info:[{t:'التوصيل',b:'التوصيل لجميع محافظات السلطنة خلال 3 إلى 5 أيام، ولا يوجد شحن يوم الجمعة.'},{t:'طريقة الطلب',b:'اختاروا العلب اللي تبونها، واكتبوا الولاية ثم المنطقة، ويوصلنا طلبكم مرتب ونأكده لكم.'},{t:'المنتجات',b:'فواكه وحلويات مجففة بالتبريد، خفيفة ومقرمشة ومحفوظة في علب محكمة.'}]},{wa:EW});
   D.jelly.p=[
    ['مشكل فواكه VIP',3.5,'فواكه','🍓','#ffe1ea','#e2557f','تشكيلة من أطيب الفواكه المجففة بالتبريد في علبة وحدة.'],
