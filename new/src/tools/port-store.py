@@ -110,7 +110,7 @@ body='\n'.join(mods)
 
 # صفحات التصاميم: 8 أقسام بدل 3 (طلب عماد 2026-12-11 «قسمهم صفحات لكل قسم»)
 SECS=['☕ قهوة ومخابز','🍰 حلويات','🍔 مطاعم وأكل','🌿 عطور وبخور','👗 أزياء وخياطة','💄 تجميل وعناية','🎁 هدايا ومناسبات','🖨 طباعة وخدمات']
-SEC={1:'awning bottlerack chalet dough enso homecorner infusion majlis marble mihmas oven rainy slowbrew arch calm',
+SEC={1:'awning bottlerack chalet dough enso homecorner infusion majlis marble mihmas oven rainy slowbrew arch calm roastdrum pourover mihbaj espressobar latteart',
 2:'bake bite candy cbox cookie3d crumble cutout engrave fort gazette globe hive hotel jelly lab mosaic orbit patisserie plan ripen souq tale tiers tray wish moon story factory',
 3:'camp combo cornfield crew dawn deli dukkan falaj fishboat foodcart foodvan fries gearworks grandma grill harbor heat iftar jukebox popcorn rest scale scrubjar spicesouk stack truck vending wonderworks',
 4:'apothecary blend coil dune ember excavate frankincense hafah incenseroute jars jasmine luban mabkhara majlis2 moonphase mortar oud oudlog prism pyramid ripple roseterrace royal smartburner smoke vitrine champ',
