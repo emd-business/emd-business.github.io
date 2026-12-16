@@ -123,7 +123,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 أرشيف الطلبات القديمة في IndexedDB وفتح طلب مؤرشف archWin.
 
 **الدوال (12):** `archOpen`، `archAll`، `archIds`، `archTs`، `archRecord`، `archImport`، `archRefresh`، `archTick`، `archLoad`، `archWin`، `archAutoRun`، `archAutoTick`
-### `lib/cloud.js` — 158 سطر
+### `lib/cloud.js` — 161 سطر
 الحساب والسحابة (Supabase auth + الحفظ)، وموافقة سياسة الخصوصية PDPL (V272: consentCheck/consentBar).
 
 **الدوال (44):** `cloudCanWrite`، `cJ`، `cMeta`، `cSetMeta`، `cDel`، `clSynced`، `clCollect`، `clHash`، `clDataHash`، `clCounts`، `clCnt`، `clEmpty`، `clKeyHashes`، `clSetBase`، `clBase`، `clTouchDb`، `clErrText`، `clCall`، `cSession`، `cSaveSession`، `cToken`، `cUid`، `clSite`، `cloudReadHash`، `cState`، `clRemoteMeta`، `clRemoteFull`، `clToday`، `cloudPush`، `clApply`، `cloudPull`، `cloudMerge`، `cloudCheck`، `cloudDirty`، `cloudTick`، `clDevice`، `clFmt`، `clAgo`، `nDays`، `cloudBoot`، `consentLocal`، `consentSave`، `consentBar`، `consentCheck`
@@ -251,7 +251,7 @@ V274: إبقاء الصور الشفافة PNG، والعادية JPG خفيفة
 مستمع نقرات واحد للصفحة كلها: كل data-act هنا.
 
 **الدوال (1):** `ck`
-### `app/boot.js` — 30 سطر
+### `app/boot.js` — 32 سطر
 التشغيل: التحميل الأول، المؤقتات (التتبع، الموافقة، التنبيهات، الأرشيف).
 
 **الدوال (4):** `welcome`، `boot`، `firstRun`، `startEmpty`

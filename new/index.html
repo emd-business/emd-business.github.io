@@ -1059,9 +1059,10 @@ function cloudReadHash(){var h=location.hash||'';if(h.indexOf('access_token=')<0
 var cs={state:'idle',err:'',busy:false,merging:false};
 function cState(s,e){cs.state=s;cs.err=e||'';cloudPaint()}
 function clRemoteMeta(){return cToken().then(function(t){return clCall('/rest/v1/emd_vaults?select=updated_at,counts&user_id=eq.'+cUid(),{token:t})}).then(function(a){return a&&a[0]||null})}
-function clRemoteFull(){return cToken().then(function(t){return clCall('/rest/v1/emd_vaults?select=data,updated_at&user_id=eq.'+cUid(),{token:t})}).then(function(a){var r=a&&a[0];return r&&r.data&&r.data.keys&&r.data.keys[LIVE_KEY]?r:null})}
+/* light: البيانات بلا الأرشيف (أخف بكثير)؛ الأرشيف يُنزَّل فقط عند الاسترجاع أو إن تغيّر عدده */
+function clRemoteFull(light){return cToken().then(function(t){return clCall('/rest/v1/emd_vaults?select='+(light?'keys:data->keys,counts':'data')+',updated_at&user_id=eq.'+cUid(),{token:t})}).then(function(a){var r=a&&a[0];if(r&&light&&!r.data)r.data={keys:r.keys};return r&&r.data&&r.data.keys&&r.data.keys[LIVE_KEY]?r:null})}
 function clToday(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function cloudPush(force){
+function cloudPush(force,cond){ // cond: بعد الدمج نحفظ بشرط ألا تكون السحابة تغيّرت مرة أخرى
   if(cs.busy||!cUid())return Promise.resolve(false);
   var keys=clCollect(),h=clHash(keys),m=cMeta();if(!force&&h===m.lastHash)return Promise.resolve(false);
   if(!cloudCanWrite()){cSetMeta({lastDry:Date.now()});cState('dry');return Promise.resolve(false)}
@@ -1070,7 +1071,7 @@ function cloudPush(force){
     var body={user_id:cUid(),data:data,counts:c,updated_at:now,device:clDevice(),app_version:CL_VERSION};
     return cToken().then(function(t){
       /* الحفظ المشروط: لا نكتب فوق نسخة السحابة إلا إن كانت هي آخر نسخة رأيناها */
-      var up=m.lastRemote&&!force?clCall('/rest/v1/emd_vaults?user_id=eq.'+cUid()+'&updated_at=eq.'+encodeURIComponent(m.lastRemote),{method:'PATCH',token:t,prefer:'return=representation',body:body})
+      var up=m.lastRemote&&(!force||cond)?clCall('/rest/v1/emd_vaults?user_id=eq.'+cUid()+'&updated_at=eq.'+encodeURIComponent(m.lastRemote),{method:'PATCH',token:t,prefer:'return=representation',body:body})
         .then(function(rows){if(rows&&rows.length)return rows;throw Object.assign(new Error('changed'),{changed:true})})
         :clCall('/rest/v1/emd_vaults?on_conflict=user_id',{method:'POST',token:t,prefer:'resolution=merge-duplicates,return=representation',body:body});
       return up.then(function(rows){var row=rows&&rows[0]||{updated_at:now};cSetMeta({lastHash:h,lastData:clDataHash(keys),lastRemote:row.updated_at,lastPush:Date.now(),conflict:null});clSetBase(keys);
@@ -1086,12 +1087,14 @@ function clApply(row,label){var keys=row.data.keys,nd;try{nd=JSON.parse(keys[LIV
   render();if(label)toast(label);return Promise.resolve(true)}
 function cloudPull(label){if(!cUid())return Promise.resolve(false);cState('saving');
   var h0=cMeta().lastHash;
-  return clRemoteFull().then(function(r){if(!r){cState('ok');return false}
+  return clRemoteFull(!!h0).then(function(r){if(!r||!h0||!cloudCanWrite())return r;
+    return archAll().then(function(a){return r.counts&&+r.counts.archived===a.length?r:clRemoteFull()})}).then(function(r){if(!r){cState('ok');return false}
     // حُفظ تعديل هنا أثناء التنزيل: ادمج بدل الاستبدال كي لا يضيع
+    if(saveT)saveNow();   // حفظ مؤجل لم يُكتب بعد: اكتبه أولًا
     if(h0&&clHash(clCollect())!==h0)return cloudMerge();return clApply(r,label).then(function(x){cState('ok');return x})}).catch(function(e){cState(e.net?'offline':'error',e.message);return false})}
 /* تعديل هنا وتعديل في جهاز آخر: دمج على مستوى السجل ثم حفظ النتيجة */
 function cloudMerge(){if(cs.merging||!cUid())return Promise.resolve(false);cs.merging=true;cs.busy=true;cState('saving');var row=null;
-  return clRemoteFull().then(function(r){row=r;if(!r)throw new Error('no remote');return archAll()}).then(function(arch){
+  return clRemoteFull(true).then(function(r){row=r;if(!r)throw new Error('no remote');return archAll()}).then(function(arch){
     var keys=row.data.keys,remote=JSON.parse(keys[LIVE_KEY]),base=clBase(),tl=cJ(CK.times,{}),tr={};try{tr=JSON.parse(keys.emd179_times||'{}')||{}}catch(e){}
     syStamp(db,cJ(CK.known,null));
     var res=syMerge(db,remote,{base:base,archived:archIds(arch),times:{local:tl,remote:tr}});
@@ -1100,9 +1103,9 @@ function cloudMerge(){if(cs.merging||!cUid())return Promise.resolve(false);cs.me
     Object.keys(tr).forEach(function(k){if((+tr[k]||0)>(+tl[k]||0))tl[k]=tr[k]});lsSet(CK.times,JSON.stringify(tl));clPrevF=null;clTouchDb();
     cSetMeta({lastRemote:row.updated_at,conflict:null});cs.merging=false;cs.busy=false;render();
     var st=res.stats,n=st.added+st.updated+st.deleted+st.fields;if(st.renumbered.length)toast('☁️ أُنشئ طلب بالرقم نفسه في جهازك الآخر، فتغيّر رقم طلبك: '+st.renumbered.map(function(x){return x.from+' ← '+x.to}).join('، '));else if(n)toast('☁️ دُمج '+n+' تعديلًا من جهازك الآخر');
-    return cloudPush(true).then(function(){return true})})
+    return cloudPush(true,true).then(function(){return true})})
   .catch(function(e){cs.merging=false;cs.busy=false;cState(e&&e.net?'offline':'error',e&&e.message||'');return false})}
-/* الفحص: عند الفتح، والعودة إلى التطبيق، وكل 10 ثوانٍ مع الساعة */
+/* الفحص: عند الفتح، والعودة إلى التطبيق، وكل 3 ثوانٍ */
 function cloudCheck(){if(!cUid()||cs.busy)return Promise.resolve();var m=cMeta(),keys=clCollect(),h=clHash(keys),lc=clCounts(keys);
   return clRemoteMeta().then(function(r){
     if(!r){if(!clEmpty(lc))return cloudPush(true);cState('ok');return}
@@ -1112,7 +1115,7 @@ function cloudCheck(){if(!cUid()||cs.busy)return Promise.resolve();var m=cMeta()
     if(!m.lastHash&&clEmpty(lc))return cloudPull('☁️ استُرجعت بياناتك من السحابة');
     return cloudMerge()}).catch(function(e){cState(e.net?'offline':'error',e.message)})}
 var clPushT=0;
-function cloudDirty(){clTouchDb();if(!cUid())return;clearTimeout(clPushT);clPushT=setTimeout(function(){cloudPush()},1500)}
+function cloudDirty(){clTouchDb();if(!cUid())return;clearTimeout(clPushT);clPushT=setTimeout(function(){cloudPush()},600)}
 function cloudTick(){if(!cUid()||document.hidden||cs.busy)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;cloudCheck()}
 function clDevice(){var u=navigator.userAgent;return /iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?(/Mobile/.test(u)?'جوال أندرويد':'جهاز لوحي أندرويد'):/Windows/.test(u)?'حاسوب Windows':/Mac/.test(u)?'Mac':'جهاز'}
 function clFmt(ts){if(!ts)return '—';var d=new Date(ts);return d.toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('ar-OM-u-nu-latn',{hour:'numeric',minute:'2-digit'})}
@@ -3169,8 +3172,10 @@ function startEmpty(){adopt({orders:[],products:[],customers:[]},'new');try{POS_
 if('serviceWorker' in navigator&&/^\/(index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){})}catch(e){}})}
 langBoot();icApply();boot();lkBoot();bkBoot();lookBoot();if(stCfgOn())stLoad().catch(function(){});cloudBoot();storeBoot();puBoot();
 setTimeout(function(){nfLoad().then(nfBadge,function(){})},900);setTimeout(trBoot,6000);setTimeout(consentCheck,9000);setTimeout(trPill,2500);setTimeout(function(){setLoad().catch(function(){})},2000);setTimeout(archRefresh,2500);setTimeout(trEnsureAll,3000);
-setInterval(function(){coTick();lkTick();lookTick();bkTick();cloudTick();storeTick();trTick();puTick();supTick();archTick();archAutoTick();if(!$('sheets').children.length)closingTick();},10000);
+setInterval(function(){coTick();lkTick();lookTick();bkTick();storeTick();trTick();puTick();supTick();archTick();archAutoTick();if(!$('sheets').children.length)closingTick();},10000);
 /* الساعة في الرئيسية: الثواني كل ثانية مثل V88 (تحديث نص فقط) */
+/* السحابة: فحص خفيف كل 3 ثوانٍ ما دام التطبيق ظاهرًا، ليصل تعديل الجهاز الآخر خلال ثوانٍ */
+setInterval(cloudTick,3000);
 setInterval(function(){if(document.hidden||state.view!=='home')return;var c=document.querySelector('#view .clock');if(!c)return;var n=new Date(),h=n.getHours();c.innerHTML='<bdi>'+pad(h%12||12)+':'+pad(n.getMinutes())+'<span class="s">:'+pad(n.getSeconds())+'</span></bdi> <span>'+(h<12?'ص':'م')+'</span>'},1000);
 window.EMDRebuild={db:function(){return db},save:save,cloudCheck:cloudCheck,trPoll:trPoll,render:render,index:index,total:total,payState:payState,status:status};
 
